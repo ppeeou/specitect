@@ -5,7 +5,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { BASE_CSS, IconRegistry, buildTheme, builtinThemes, formatDiagnostics, guide, parse, render, summarize } from 'specitect';
 import type { Diagnostic, RenderOptions } from 'specitect';
-import { DEFAULT_PACK_PACKAGES, loadInstalledPacks, loadThemeLayer, svgToPng } from 'specitect/node';
+import { DEFAULT_PACK_PACKAGES, hasColorEmoji, loadInstalledPacks, loadThemeLayer, svgToPng } from 'specitect/node';
 import { z } from 'zod';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
@@ -102,7 +102,7 @@ export async function createServer(options: ServerOptions = {}): Promise<McpServ
         theme: z.array(z.string()).optional().describe(`Themes layered in order: a built-in name (${Object.keys(builtinThemes).join(', ')}), the path of a CSS file, or CSS text.`),
         vars: z.record(z.string(), z.string()).optional().describe('Theme variables to override, for example {"--sp-font-size": "16px"}.'),
         compact: z.boolean().optional().describe('Lay the inside of groups out across the flow: narrower and taller.'),
-        max_width: z.number().positive().optional().describe('Widest acceptable diagram in px. If it is wider, compact and then the other direction are tried.'),
+        max_width: z.number().positive().optional().describe('Widest acceptable diagram in px. If it is wider, compact, the other direction and then tighter spacing are tried. If nothing fits, the report says what makes it wide.'),
         preview: z.boolean().optional().describe('Return a picture of the result. Default true. Set false to save tokens when you do not need to look.'),
       },
       annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
@@ -145,7 +145,7 @@ export async function createServer(options: ServerOptions = {}): Promise<McpServ
         }
       }
 
-      const arrangement = `${drawn.direction}${drawn.compact ? ', compact' : ''}`;
+      const arrangement = `${drawn.direction}${drawn.compact ? ', compact' : ''}${drawn.spacing !== 1 ? `, spacing at ${Math.round(drawn.spacing * 100)}%` : ''}`;
       lines.push(
         `${input.name}: rendered ${drawn.width}x${drawn.height} px (${arrangement}), ${spec.nodes.length} nodes, ${spec.groups.length} groups, ${spec.edges.length} edges, ${summarize(all)}.`,
       );
@@ -156,6 +156,7 @@ export async function createServer(options: ServerOptions = {}): Promise<McpServ
           const scale = Math.min(1, PREVIEW_MAX / Math.max(drawn.width, drawn.height));
           const image = await png(scale);
           if (scale < 1) lines.push(`The picture below is scaled to ${Math.round(scale * 100)}%.`);
+          if (hasColorEmoji(drawn.svg)) lines.push('The picture leaves out emoji, which the PNG converter cannot draw. The SVG keeps them.');
           result.content.push({ type: 'image', data: Buffer.from(image).toString('base64'), mimeType: 'image/png' });
         } catch (error) {
           lines.push(`No picture: ${(error as Error).message}`);

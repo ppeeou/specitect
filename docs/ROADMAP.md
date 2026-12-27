@@ -11,6 +11,7 @@
 - [x] MCP server (`packages/mcp`): `guide`, `validate`, `render`, `icons`, `theme` as tools, with a picture returned from `render`
 - [x] An own icon set: the `generic` pack, 28 concept icons under MIT that follow the theme color
 - [x] Edges that return (webhooks, a queue feeding back into a VPC) are laid out like forward edges instead of around the diagram; unconnected nodes sit below it
+- [x] `--max-width` tightens spacing after trying the arrangements, and names what makes a diagram wide when nothing fits
 - [x] PNG output, icon variants for dark themes, styles tied to the theme so diagrams can share a page, a browser bundle check, file patterns expanded by the CLI
 
 Verified: every example renders in four themes without overlap or overflow, with every label clear of nodes, other labels and other edges' lines (tests). Several were also checked by eye. The same input gives the same SVG.
@@ -21,7 +22,8 @@ Verified: every example renders in four themes without overlap or overflow, with
 - [x] Compact layout (`--compact`): the inside of every group runs across the flow, and `--max-width` tries it
 - [ ] In compact layouts an edge leaves a group on the side that faces the outer flow, which adds a detour inside the group. Letting ELK choose the side gave straight inner edges and bent outer ones; neither is clean
 - [ ] Compact is wider, not narrower, for diagrams with few groups and many edges between them. `--max-width` skips it then, but `--compact` on its own does not warn
-- [ ] Large diagrams (30 nodes and more) are still tall or wide: 32 nodes are 1367 x 2944 compact
+- [ ] About 20 nodes with many edges between groups still do not fit 1000 px: an agent-written spec reaches 1235 px at best, because its VPC is 1187 px wide on its own. Laying out the inside of a group in several rows would be the next step
+- [ ] Large diagrams (30 nodes and more) are tall: 32 nodes are 1188 x 2520 at best
 
 ### Expressiveness
 - [x] Text that is visible in an image (`sublabel`), replica counts (`count`), a numbered flow (`step`), edges in both directions (`bidirectional`), edges that end at a group

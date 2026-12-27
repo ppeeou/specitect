@@ -77,7 +77,7 @@ Warnings (the spec still renders; with `--strict` they fail the run):
 
 - Nonexistent icons or icon packs. Draw without icon.
 - Empty groups (not reported while a group reference is broken, since that is the likelier cause) and duplicate edges.
-- Found while drawing: a label with no free spot (`label-overlap`) and a diagram wider than `--max-width` in both directions (`too-wide`).
+- Found while drawing: a label with no free spot (`label-overlap`), a diagram wider than `--max-width` in every arrangement (`too-wide`, which names the row that makes it wide), `--compact` giving a wider diagram (`compact-wider`), and emoji left out of a PNG (`png-emoji`).
 
 All issues are reported at once. Each entry has location, fixed code, cause, and fix suggestion.
 
@@ -96,7 +96,7 @@ order.specitect.yaml:12:9 error unknown-reference edges[0].to
 With `--json`, same content is returned in `{ ok, results: [{ file, ok, diagnostics: [{ severity, code, message, path, line, column, hint }] }] }` format.
 
 Error codes: `syntax`, `invalid-type`, `missing-field`, `unknown-field`, `invalid-value`, `invalid-id`, `invalid-tag`, `invalid-icon`, `empty-list`, `empty-value`, `duplicate-id`, `unknown-reference`, `edge-inside-group`, `group-cycle`.
-Warning codes: `unknown-icon`, `unknown-icon-pack`, `empty-group`, `duplicate-edge`, `label-overlap`, `too-wide`, `invalid-theme-value`, `theme-font-size`, `unknown-theme-variable`, `theme-unscoped-rule`.
+Warning codes: `unknown-icon`, `unknown-icon-pack`, `empty-group`, `duplicate-edge`, `label-overlap`, `too-wide`, `compact-wider`, `png-emoji`, `invalid-theme-value`, `theme-font-size`, `unknown-theme-variable`, `theme-unscoped-rule`.
 
 ## LLM Writing Guide
 

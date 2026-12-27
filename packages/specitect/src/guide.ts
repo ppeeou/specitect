@@ -143,7 +143,9 @@ Add \`--json\` to any command for machine-readable output.
 - **Several identical instances:** set \`count\`, for example \`count: 3\` for three replicas or
   \`count: many\` for "several", instead of repeating the node or writing it in the label.
 - **Tags:** nodes, groups and edges all take \`tags\`. Use \`critical\` only for what the source
-  calls critical or a single point of failure, not for whatever seems important.
+  calls critical or a single point of failure, not for whatever seems important. For another
+  distinction the source makes, such as new versus existing parts, use a tag of your own
+  (\`tags: [new]\`) and say so: a theme can style it.
 - **Which icon:** use a vendor icon (\`aws:\`, \`k8s:\`) when the source names that product. When
   the source names only a role (a database, a queue, a service), or the product has no icon,
   use the vendor-neutral \`generic:\` pack: \`generic:database\`, \`generic:queue\`,
@@ -250,8 +252,9 @@ The spec stays the same; the look comes from a theme, which is a CSS file.
 - \`specitect render <file> --set sp-font-size=16px\` changes one variable.
 - \`specitect render <file> --compact\` keeps the top level in the direction of the diagram and
   lays the inside of every group out across it: narrower and taller, good for nested groups.
-- \`specitect render <file> --max-width 1200\` tries compact and then the other direction when
-  the diagram is wider than that.
+- \`specitect render <file> --max-width 1200\` tries compact, the other direction and then
+  tighter spacing when the diagram is wider than that. If nothing fits, the warning names the
+  row of elements that makes it wide: split the diagram there.
 - \`specitect theme\` prints the base theme with every variable, as a starting point.
 
 Sizes (fonts, icons, padding, spacing) are variables in the \`.specitect\` block of the theme.

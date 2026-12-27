@@ -150,8 +150,38 @@ A sixth run used a new brief that names roles only and no products (`eval/briefs
 
 One finding from round 5: the microservices run tagged the database `critical`, which the brief does not say. The guide now says to use `critical` only for what the source calls critical. It also now says that groups and edges take tags, and gives an example of an edge to a group, both asked for in the multi-region report.
 
+## Second independent review
+
+The review ran the same specs again after the changes above, wrote one more with the new fields, and repeated its agent run. It confirmed the earlier findings as fixed and raised new ones, which were reproduced before acting on them:
+
+| Finding | Change |
+|---|---|
+| `--max-width 1000` gave 1470 px, and tightening six spacing variables by hand still gave 1333 px | `--max-width` now tightens spacing itself, to 75% and then 55%, after trying the arrangements |
+| The hint on failure said "shorten labels" when the cause was elsewhere, and the output said "drawn down to fit" although it did not fit | The warning names the widest row of elements and any lines outside the boxes; the output says "narrowest is ..." when it does not fit |
+| Returning edges (a webhook, a queue feeding back into the VPC) ran around the whole diagram | Cycles are broken before layout, per container, and the returning edge is laid out as a forward edge and drawn reversed |
+| In a PNG a label with an emoji became a row of empty boxes | Color emoji are left out of PNG output with a `png-emoji` warning. The cause is in the converter: one emoji breaks its whole line |
+| Planned edges were almost invisible | Planned edges are dotted at full strength; only planned boxes are faded |
+| An unconnected planned node sat beside the entry point and read as one | Unconnected top-level nodes are placed in a row below the diagram |
+| No hint for `kind: bidirectional`, `status: planned`, `bidirectional: yes` | Each now says what to write instead |
+| "Several" instances could not be written | `count: many` |
+| A shared step number was allowed but not explained | The guide says that edges forming one step share its number |
+
+Width in px for the review's specs, before and after this round:
+
+| Spec | Before | After | After, `--max-width 1000` |
+|---|---|---|---|
+| 20 nodes, written by the review's agent (`down`) | 1635 x 1816 | 1353 x 1782 | 1235 x 1612, does not fit: the VPC beside the image store is 1187 px |
+| 17 nodes, the first review's agent run (`right`) | 1680 x 1329 | 1694 x 1307 | 1322 x 1591, does not fit |
+| `examples/saas-platform`, 20 nodes | 2970 x 922 | 3016 x 887 | 976 x 1914, fits (`down`, spacing 55%) |
+| 32 nodes, 7 groups, `--max-width 1200` | 1318 x 3059 | | 1188 x 2520, fits (compact, spacing 55%) |
+
+Without options the widths are about the same as before; the gain there is that returning edges no longer circle the diagram. With `--max-width`, one of the two agent-written 20-node diagrams still does not reach 1000 px.
+
+Not addressed from this review: overlapping boundaries. Marking new against existing parts is left to a tag of the author's own and a theme rule, which the guide and THEMING.md now show.
+
 ## Not verified
 
+- None of the changes from the second review were tried with an LLM.
 - The MCP server has not been used by an agent. All runs above used the CLI. Its tools return the same text, but the tool descriptions and the returned picture are untested with an LLM.
 - The two message changes made after round 3 and the guide changes made after round 5 have not been tried with an LLM.
 - `count`, `bidirectional` and edges to a group were not used by any run, so only the tests and the feature-tour example exercise them.

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { IconRegistry, createPack } from '../src/index.ts';
-import { directoryPack } from '../src/node.ts';
+import { directoryPack, hasColorEmoji, withoutColorEmoji } from '../src/node.ts';
 import { icons } from './helpers.ts';
 
 test('installed packs are loaded', () => {
@@ -44,6 +44,17 @@ test('an Iconify pack uses per-icon and default sizes', () => {
   assert.equal(pack.get('a')?.width, 24);
   assert.deepEqual([pack.get('c')?.width, pack.get('c')?.height], [10, 20]);
   assert.match(pack.get('a')!.svg, /^<svg [^>]*viewBox="0 0 24 24"[^>]*><path d="M0 0"\/><\/svg>$/);
+});
+
+test('color emoji are taken out for PNG output, text symbols are kept', () => {
+  assert.equal(withoutColorEmoji('<text x="1">Deploy \u{1F680} now</text>'), '<text x="1">Deploy now</text>');
+  assert.equal(withoutColorEmoji('<tspan>\u2705 \uBC30\uD3EC \uC644\uB8CC</tspan>'), '<tspan>\uBC30\uD3EC \uC644\uB8CC</tspan>');
+  assert.equal(withoutColorEmoji('<text>dev \u{1F469}\u200D\u{1F4BB} \u{1F1F0}\u{1F1F7}</text>'), '<text>dev</text>');
+  const kept = '<text>\u2714 \u2605 \u2192 \u00A9 \u2122 \u00D73 caf\u00E9</text>';
+  assert.equal(withoutColorEmoji(kept), kept);
+  assert.equal(hasColorEmoji(kept), false);
+  assert.equal(hasColorEmoji('go \u{1F680}'), true);
+  assert.equal(hasColorEmoji('go \u{1F680}'), true, 'the check keeps no state between calls');
 });
 
 test('a folder of SVG files becomes a pack', () => {

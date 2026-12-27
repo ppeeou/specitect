@@ -49,8 +49,28 @@ export async function loadInstalledPacks(packages: string[] = DEFAULT_PACK_PACKA
   return packs.filter((pack): pack is IconPack => pack !== undefined);
 }
 
+// Characters drawn as color emoji, and what joins them into sequences. The PNG converter cannot
+// draw these, and one of them makes it draw the whole line as empty boxes. Symbols with a text
+// form, such as \u2714 \u2605 \u2192 \u00a9, are not matched: they convert fine.
+const COLOR_EMOJI = /\p{Emoji_Presentation}|[\u{1F3FB}-\u{1F3FF}]|\u200D|\u20E3/gu;
+
+/** Whether text holds a color emoji, which PNG output leaves out. */
+export function hasColorEmoji(text: string): boolean {
+  COLOR_EMOJI.lastIndex = 0;
+  return COLOR_EMOJI.test(text);
+}
+
+/** The SVG with color emoji taken out of its text, and the gaps they leave closed up. */
+export function withoutColorEmoji(svg: string): string {
+  return svg.replace(/>([^<]+)</g, (whole, text: string) => {
+    if (!hasColorEmoji(text)) return whole;
+    return `>${text.replace(COLOR_EMOJI, '').replace(/ {2,}/g, ' ').replace(/^ +| +$/g, '')}<`;
+  });
+}
+
 /**
- * Convert an SVG from `render` to a PNG. Render it with `inlineVars: true`: the converter does
+ * Convert an SVG from `render` to a PNG. Color emoji in the text are left out, because the
+ * converter cannot draw them; use `hasColorEmoji` to tell the user. Render it with `inlineVars: true`: the converter does
  * not know CSS variables. Needs the optional package `@resvg/resvg-js`, which is looked for
  * from the folder `from`.
  */
@@ -71,7 +91,7 @@ export async function svgToPng(svg: string, from: string = process.cwd()): Promi
     }
   }
   if (!resvg?.Resvg) throw new Error('PNG output needs the package @resvg/resvg-js. Install it with: npm install @resvg/resvg-js');
-  return new resvg.Resvg(svg, { font: { loadSystemFonts: true } }).render().asPng();
+  return new resvg.Resvg(withoutColorEmoji(svg), { font: { loadSystemFonts: true } }).render().asPng();
 }
 
 /** Turn a `--theme` value into a CSS layer: a built-in name, or a path to a CSS file. */

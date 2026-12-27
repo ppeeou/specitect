@@ -65,6 +65,17 @@ test('render writes a PNG of the right size', () => {
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [result.width * 2, result.height * 2]);
 });
 
+test('a PNG says when it had to leave out emoji; the SVG keeps them', () => {
+  const dir = tmp();
+  const source = VALID.replace('label: API', 'label: "Deploy \u{1F680} now"');
+  const png = run(['render', '-', '-o', join(dir, 'e.png'), '--json'], source);
+  assert.equal(png.code, 0, png.err);
+  assert.deepEqual(JSON.parse(png.out).results[0].diagnostics.map((d: { code: string }) => d.code), ['png-emoji']);
+  const svg = run(['render', '-', '-o', join(dir, 'e.svg'), '--json'], source);
+  assert.deepEqual(JSON.parse(svg.out).results[0].diagnostics, []);
+  assert.ok(readFileSync(join(dir, 'e.svg'), 'utf8').includes('Deploy \u{1F680} now'));
+});
+
 test('--png names the output after the input', () => {
   const dir = tmp();
   const r = run(['render', example('k8s-web.specitect.yaml'), '--out-dir', dir, '--png']);

@@ -23,7 +23,8 @@ export interface RenderOptions {
   /**
    * Widest acceptable diagram, in px. If the diagram is wider, other arrangements are tried
    * in this order and the first that fits is used: compact, the other direction, the other
-   * direction compact. If none fits, the narrowest is used and a warning says so.
+   * direction compact; then all of them again with the spacing tightened to 75% and to 55%.
+   * If none fits, the narrowest is used and a warning says what makes it wide.
    */
   maxWidth?: number;
   /** Multiplies the pixel size of the output. The viewBox, and so the drawing, is unchanged. */
@@ -43,6 +44,8 @@ export interface RenderResult {
   direction: Spec['direction'];
   /** Whether groups were laid out across the flow, by `compact` or to meet `maxWidth`. */
   compact: boolean;
+  /** 1, or the factor by which `maxWidth` tightened the theme's spacing. */
+  spacing: number;
   layout: Layout;
   /** Theme problems, layout problems such as a label with no free spot, and spec warnings when a plain object was passed. */
   diagnostics: Diagnostic[];
@@ -258,6 +261,61 @@ export function toSvg(spec: Spec, layout: Layout, theme: Theme, options: Pick<Re
   return out.filter((part) => part !== '').join('\n') + '\n';
 }
 
+/** Spacing factors that `maxWidth` tries, in order. */
+const SPACING_STEPS = [1, 0.75, 0.55];
+
+/** The theme with the space between and around elements scaled. Text, icons and node padding keep their size. */
+function tighten(theme: Theme, factor: number): Theme {
+  if (factor === 1) return theme;
+  const t = theme.tokens;
+  const scale = (value: number) => Math.round(value * factor);
+  return { ...theme, tokens: { ...t, gap: scale(t.gap), layerGap: scale(t.layerGap), groupPadding: scale(t.groupPadding), canvasPadding: scale(t.canvasPadding) } };
+}
+
+/**
+ * What makes a layout as wide as it is, for the author to act on: the widest row of elements
+ * that sit side by side, followed into a group when one group is the whole row, and any lines
+ * that run outside the boxes.
+ */
+function widthReason(layout: Layout): string {
+  type Item = { id: string; x: number; y: number; width: number; height: number; group: boolean };
+  const itemsIn = (container: string | undefined): Item[] => [
+    ...layout.groups.filter((g) => g.group.parent === container).map((g) => ({ id: g.group.id, x: g.x, y: g.y, width: g.width, height: g.height, group: true })),
+    ...layout.nodes.filter((n) => n.node.group === container).map((n) => ({ id: n.node.id, x: n.x, y: n.y, width: n.width, height: n.height, group: false })),
+  ];
+  const widestRow = (items: Item[]): { row: Item[]; width: number } => {
+    let best: { row: Item[]; width: number } = { row: [], width: 0 };
+    for (const item of items) {
+      const row = items.filter((other) => other.y < item.y + item.height && item.y < other.y + other.height);
+      const width = Math.max(...row.map((r) => r.x + r.width)) - Math.min(...row.map((r) => r.x));
+      if (width > best.width) best = { row: row.sort((a, b) => a.x - b.x), width };
+    }
+    return best;
+  };
+  const path: string[] = [];
+  let found = widestRow(itemsIn(undefined));
+  while (found.row.length === 1 && found.row[0]!.group) {
+    path.push(found.row[0]!.id);
+    const inner = widestRow(itemsIn(found.row[0]!.id));
+    if (inner.row.length === 0) break;
+    found = inner;
+  }
+  const names = found.row.slice(0, 8).map((item) => `"${item.id}"`).join(', ') + (found.row.length > 8 ? ', ...' : '');
+  const where = path.length ? `Inside ${path.map((id) => `"${id}"`).join(' > ')}, ` : '';
+  let reason = found.row.length > 1 ? `${where}${where ? 'the' : 'The'} widest row holds ${names} and is ${Math.round(found.width)} px wide.` : `${where}${where ? 'the' : 'The'} element ${names} alone is ${Math.round(found.width)} px wide.`;
+
+  const boxes = [...layout.nodes, ...layout.groups];
+  const left = Math.min(...boxes.map((b) => b.x));
+  const right = Math.max(...boxes.map((b) => b.x + b.width));
+  const outside = layout.edges.filter((e) => e.points.some((p) => p.x < left - 4 || p.x > right + 4));
+  if (outside.length > 0) {
+    const extra = Math.round(Math.max(0, left - Math.min(...outside.flatMap((e) => e.points.map((p) => p.x)))) + Math.max(0, Math.max(...outside.flatMap((e) => e.points.map((p) => p.x))) - right));
+    const edges = outside.slice(0, 4).map((e) => `${e.edge.from} -> ${e.edge.to}`).join(', ') + (outside.length > 4 ? ', ...' : '');
+    reason += ` Another ${extra} px is taken by lines that run outside the boxes (${edges}).`;
+  }
+  return reason;
+}
+
 function resolveTheme(options: RenderOptions): Theme {
   const theme = options.theme;
   if (theme && typeof theme === 'object' && !Array.isArray(theme)) return theme;
@@ -284,24 +342,29 @@ export async function render(input: Spec | SpecInput, options: RenderOptions = {
     diagnostics.push(...result.diagnostics);
   }
   let compact = options.compact === true;
-  const arrange = (direction: Spec['direction'], crossed: boolean) => {
+  const arrange = (direction: Spec['direction'], crossed: boolean, spacing = 1) => {
     const arranged: Spec = direction === spec.direction ? spec : { ...spec, direction };
-    return computeLayout(arranged, theme, icons, { groups: crossed ? 'cross' : 'same' }).then((layout) => ({ spec: arranged, layout, compact: crossed }));
+    return computeLayout(arranged, tighten(theme, spacing), icons, { groups: crossed ? 'cross' : 'same' }).then((layout) => ({ spec: arranged, layout, compact: crossed, spacing }));
   };
   let chosen = await arrange(spec.direction, compact);
   const limit = options.maxWidth;
   if (limit !== undefined && chosen.layout.width > limit) {
     const other = spec.direction === 'right' ? 'down' : 'right';
     const hasGroups = spec.groups.length > 0;
-    const alternatives: [Spec['direction'], boolean][] = [];
-    if (!compact && hasGroups) alternatives.push([spec.direction, true]);
-    alternatives.push([other, compact]);
-    if (!compact && hasGroups) alternatives.push([other, true]);
+    const arrangements: [Spec['direction'], boolean][] = [[spec.direction, compact]];
+    if (!compact && hasGroups) arrangements.push([spec.direction, true]);
+    arrangements.push([other, compact]);
+    if (!compact && hasGroups) arrangements.push([other, true]);
+    // Every arrangement at the theme's spacing first, then again with the spacing tightened:
+    // rearranging keeps the look of the theme, tightening does not.
     let narrowest = chosen;
-    for (const [direction, crossed] of alternatives) {
-      const candidate = await arrange(direction, crossed);
-      if (candidate.layout.width < narrowest.layout.width) narrowest = candidate;
-      if (candidate.layout.width <= limit) break;
+    search: for (const spacing of SPACING_STEPS) {
+      for (const [direction, crossed] of arrangements) {
+        if (spacing === 1 && direction === spec.direction && crossed === compact) continue;
+        const candidate = await arrange(direction, crossed, spacing);
+        if (candidate.layout.width < narrowest.layout.width) narrowest = candidate;
+        if (candidate.layout.width <= limit) break search;
+      }
     }
     chosen = narrowest;
     if (chosen.layout.width > limit) {
@@ -309,7 +372,7 @@ export async function render(input: Spec | SpecInput, options: RenderOptions = {
         severity: 'warning',
         code: 'too-wide',
         message: `The diagram is ${chosen.layout.width} px wide in its narrowest arrangement, more than the ${limit} px asked for.`,
-        hint: 'Split it into several diagrams, remove a level of nested groups, or shorten labels.',
+        hint: `${widthReason(chosen.layout)} Put fewer elements side by side, or split the diagram.`,
       });
     }
   }
@@ -329,5 +392,5 @@ export async function render(input: Spec | SpecInput, options: RenderOptions = {
   spec = chosen.spec;
   compact = chosen.compact;
   diagnostics.push(...layout.diagnostics);
-  return { svg: toSvg(spec, layout, theme, options), width: layout.width, height: layout.height, direction: spec.direction, compact, layout, diagnostics };
+  return { svg: toSvg(spec, layout, tighten(theme, chosen.spacing), options), width: layout.width, height: layout.height, direction: spec.direction, compact, spacing: chosen.spacing, layout, diagnostics };
 }

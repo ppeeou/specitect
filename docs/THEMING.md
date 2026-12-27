@@ -57,7 +57,7 @@ Notes:
 | `--scale 2` | Double pixel size only. The canvas remains the same |
 | `--fluid` | Remove fixed size to fit container width |
 | `--compact` | The top level keeps the direction of the diagram and the inside of every group runs across it. Narrower and taller; two regions stand side by side with each one running top-down |
-| `--max-width 1200` | If the diagram is wider than this, other arrangements are tried and the first that fits is used: compact, the other direction, the other direction compact. If none fits, the narrowest is used and a `too-wide` warning is reported |
+| `--max-width 1200` | If the diagram is wider than this, other arrangements are tried and the first that fits is used: compact, the other direction, the other direction compact, then all of these again with the spacing (`--sp-gap`, `--sp-layer-gap`, `--sp-group-padding`, `--sp-canvas-padding`) at 75% and at 55%. Text, icons and node padding keep their size. If none fits, the narrowest is used and a `too-wide` warning names the row of elements that makes it wide |
 | `size: sm \| md \| lg` in spec | Relative size of individual nodes |
 | Size variables | Change font, icons, spacing, and recalculate layout |
 
@@ -95,12 +95,12 @@ When variables aren't enough, use standard CSS rules. All rules must start with 
 .specitect .sp-node[data-id="order-db"] .sp-node-box { fill: #fef3c7; }
 ```
 
-Tag names are yours to choose. The base theme styles three: `critical` (highlighted border), `external` (dashed border) and `planned` (nodes and groups faded with a dotted border; edges dotted but at full strength, because a thin line fades much faster than a box). Group borders are solid except for zones, so a dashed gray line is always an asynchronous edge.
+Tag names are yours to choose: `tags: [new]` in the spec and `.specitect .sp-node[data-tags~="new"] .sp-node-box { stroke: #16a34a; }` in the theme mark what is new. The base theme styles three: `critical` (highlighted border), `external` (dashed border) and `planned` (nodes and groups faded with a dotted border; edges dotted but at full strength, because a thin line fades much faster than a box). Group borders are solid except for zones, so a dashed gray line is always an asynchronous edge.
 
 A variable that does not exist (`unknown-theme-variable`) and a rule that does not start with `.specitect` (`theme-unscoped-rule`) are reported as warnings.
 
 ## Limitations
 
 - **Embedded icons cannot be restyled.** The AWS and Kubernetes icons are embedded as images, so CSS can't affect them. The `generic` pack is different: it is drawn into the diagram and follows `--sp-icon-color`. The AWS icon license also forbids modifying them. For different artwork, add your own SVG folder with `--icons ./icons=acme`.
-- **PNG:** `specitect render a.specitect.yaml -o a.png` (or `--png`) writes a PNG. It needs the optional package `@resvg/resvg-js`. Fonts come from the system, so weights can differ from a browser.
+- **PNG:** `specitect render a.specitect.yaml -o a.png` (or `--png`) writes a PNG. It needs the optional package `@resvg/resvg-js`. Fonts come from the system, so weights can differ from a browser. Color emoji are left out, with a `png-emoji` warning, because the converter cannot draw them and one emoji would turn its whole line into empty boxes; text symbols such as ✔ ★ → are kept.
 - **Other converters:** use `--flatten`, which writes variable values out, because many converters do not support `var()`. Variables redefined in narrower selectors are not followed, so write the property directly there, as in `stroke: #dc2626`. macOS `sips` ignores attribute selectors such as `[data-kind="async"]` and applies their rules to every element (checked on 2026-12-27), so it cannot be used.

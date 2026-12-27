@@ -279,6 +279,33 @@ test('maxWidth tries compact, then the other direction, and says so when nothing
   assert.deepEqual((await render(spec, { icons, maxWidth: 300 })).diagnostics.map((d) => d.code).filter((c) => c === 'too-wide'), ['too-wide']);
 });
 
+test('maxWidth tightens the spacing when rearranging is not enough, and keeps text and icons', async () => {
+  // Four layers of four: about as wide left to right as top to bottom, so turning does not help.
+  const ids = ['a', 'b', 'c', 'd'].flatMap((layer) => [1, 2, 3, 4].map((i) => `${layer}${i}`));
+  const edges = ['a', 'b', 'c'].flatMap((layer, l) => [1, 2, 3, 4].map((i) => `  - from: ${layer}${i}\n    to: ${['b', 'c', 'd'][l]}${i}`));
+  const source = `specitect: 1\ntitle: Grid\ndirection: down\nnodes:\n${ids.map((id) => `  - id: ${id}\n    label: Node ${id}`).join('\n')}\nedges:\n${edges.join('\n')}\n`;
+  const spec = specOf(source);
+  const down = await render(spec);
+  const right = await render(specOf(source.replace('direction: down', 'direction: right')));
+  const limit = Math.min(down.width, right.width) - 30;
+  const fitted = await render(spec, { maxWidth: limit });
+  assert.ok(fitted.spacing < 1 && fitted.width <= limit, `${fitted.width} px at spacing ${fitted.spacing}, limit ${limit}`);
+  assert.deepEqual(fitted.diagnostics, []);
+  const [a, b] = [down.layout.nodes[1]!, fitted.layout.nodes[1]!];
+  assert.deepEqual([b.width, b.height, b.label.fontSize], [a.width, a.height, a.label.fontSize]);
+});
+
+test('when nothing fits, the warning names the row that makes the diagram wide', async () => {
+  const row = [1, 2, 3, 4, 5].map((i) => `  - id: store-${i}\n    label: Store number ${i}\n    group: data`).join('\n');
+  const edges = [1, 2, 3, 4, 5].map((i) => `  - from: api\n    to: store-${i}`).join('\n');
+  const spec = specOf(`specitect: 1\ntitle: Fan out\ngroups:\n  - id: data\n    label: Data\nnodes:\n  - id: api\n    label: API\n    group: data\n${row}\nedges:\n${edges}\n`);
+  const result = await render(spec, { maxWidth: 150 });
+  const warning = result.diagnostics.find((d) => d.code === 'too-wide')!;
+  assert.match(warning.message, /is \d+ px wide in its narrowest arrangement, more than the 150 px asked for\./);
+  assert.match(warning.hint!, /^Inside "data", the widest row holds ("[a-z0-9-]+", )+"[a-z0-9-]+" and is \d+ px wide\. Put fewer elements side by side, or split the diagram\.$/);
+  assert.equal(result.spacing, 0.55);
+});
+
 for (const file of exampleFiles) {
   test(`${file} is sound when groups run across the flow`, async () => {
     const spec = specOf(readExample(file));

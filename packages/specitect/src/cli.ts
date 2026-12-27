@@ -7,7 +7,7 @@ import { formatDiagnostics, hasErrors, summarize } from './diagnostics.ts';
 import type { Diagnostic } from './diagnostics.ts';
 import { guide } from './guide.ts';
 import { IconRegistry } from './icons.ts';
-import { directoryPack, loadInstalledPacks, loadThemeLayer, svgToPng } from './node.ts';
+import { directoryPack, hasColorEmoji, loadInstalledPacks, loadThemeLayer, svgToPng } from './node.ts';
 import { parse } from './parse.ts';
 import { render } from './render.ts';
 import { jsonSchema } from './schema.ts';
@@ -39,7 +39,7 @@ Render options
   --theme <name|file>    Built-in theme (${Object.keys(builtinThemes).join(', ')}) or a CSS file. Repeatable; later ones win.
   --set <var=value>      Override one theme variable, e.g. --set sp-font-size=16px. Repeatable.
   --compact              Lay the inside of groups out across the flow. Much narrower with nested groups.
-  --max-width <px>       If the diagram is wider than this, try compact, then the other direction.
+  --max-width <px>       If the diagram is wider than this, try compact, the other direction, then tighter spacing.
   --scale <number>       Multiply the pixel size of the output.
   --fluid                No fixed pixel size; the SVG fills its container.
   --flatten              Write variable values into the CSS, for converters that lack CSS variables.
@@ -243,6 +243,14 @@ async function main(argv: string[]): Promise<number> {
         }
         const output = outputPath(file, values.output, values['out-dir'], png ? 'png' : 'svg');
         let image: Uint8Array | undefined;
+        if (png && hasColorEmoji(rendered.svg)) {
+          all.push({
+            severity: 'warning',
+            code: 'png-emoji',
+            message: 'The PNG leaves out the emoji in this diagram: the converter cannot draw color emoji.',
+            hint: 'The SVG output keeps them. For a PNG, use a text symbol or words instead.',
+          });
+        }
         if (png) {
           try {
             image = await svgToPng(rendered.svg);
@@ -266,8 +274,11 @@ async function main(argv: string[]): Promise<number> {
           height: rendered.height,
           direction: rendered.direction,
           compact: rendered.compact,
+          spacing: rendered.spacing,
           turned: rendered.direction !== spec.direction,
-          fitted: rendered.direction !== spec.direction || rendered.compact !== (values.compact === true),
+          // Whether --max-width changed anything, and whether that was enough.
+          rearranged: rendered.direction !== spec.direction || rendered.compact !== (values.compact === true) || rendered.spacing !== 1,
+          fits: !rendered.diagnostics.some((d) => d.code === 'too-wide'),
           nodes: spec.nodes.length,
           groups: spec.groups.length,
           edges: spec.edges.length,
@@ -283,7 +294,7 @@ async function main(argv: string[]): Promise<number> {
         for (const r of results) {
           if (r.diagnostics.length) report(formatDiagnostics(r.diagnostics, r.file));
           if (!r.ok) report(`${r.file}: not rendered (${summarize(r.diagnostics)})`);
-          else if ('output' in r && r.output) report(`${r.file} -> ${r.output} (${r.width}x${r.height}, ${r.nodes} nodes, ${r.groups} groups, ${r.edges} edges${r.fitted ? `, drawn ${r.direction}${r.compact ? ' compact' : ''} to fit` : ''})`);
+          else if ('output' in r && r.output) report(`${r.file} -> ${r.output} (${r.width}x${r.height}, ${r.nodes} nodes, ${r.groups} groups, ${r.edges} edges${r.rearranged ? `, ${r.fits ? 'drawn' : 'narrowest is'} ${r.direction}${r.compact ? ' compact' : ''}${r.spacing !== 1 ? ` with spacing at ${Math.round(r.spacing * 100)}%` : ''}${r.fits ? ' to fit' : ''}` : ''})`);
         }
       }
       return ok ? 0 : 1;
