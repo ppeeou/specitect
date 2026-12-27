@@ -51,13 +51,15 @@ export async function loadInstalledPacks(packages: string[] = DEFAULT_PACK_PACKA
 
 /**
  * Convert an SVG from `render` to a PNG. Render it with `inlineVars: true`: the converter does
- * not know CSS variables. Needs the optional package `@resvg/resvg-js`.
+ * not know CSS variables. Needs the optional package `@resvg/resvg-js`, which is looked for
+ * from the folder `from`.
  */
-export async function svgToPng(svg: string): Promise<Uint8Array> {
+export async function svgToPng(svg: string, from: string = process.cwd()): Promise<Uint8Array> {
   type ResvgModule = { Resvg: new (svg: string, options?: object) => { render(): { asPng(): Uint8Array } } };
   let resvg: ResvgModule | undefined;
+  // Looked for where the caller says (by default the project), then next to this package.
   for (const load of [
-    () => import(pathToFileURL(createRequire(join(process.cwd(), 'noop.js')).resolve('@resvg/resvg-js')).href),
+    () => import(pathToFileURL(createRequire(join(from, 'noop.js')).resolve('@resvg/resvg-js')).href),
     () => import('@resvg/resvg-js' as string),
   ]) {
     try {

@@ -21,8 +21,8 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm build
       # The core must stay free of Node-only modules.
       - run: pnpm --filter specitect check:browser

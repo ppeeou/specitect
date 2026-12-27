@@ -15,6 +15,7 @@ YAML/JSON ─ parse ─▶ Spec ─ computeLayout ─▶ Layout ─ toSvg ─▶
 | `@specitect/icons-aws` | AWS icon pack | Icons CC-BY-ND 2.0, code MIT |
 | `@specitect/icons-k8s` | Kubernetes icon pack | Icons Apache-2.0 or CC-BY-4.0, code MIT |
 | `@specitect/icons-generic` | Vendor-neutral concept icons, drawn for this project | MIT |
+| `@specitect/mcp` | MCP server: the CLI's steps as tools, with a picture returned from `render` | MIT |
 
 The core does not depend on icon packs. If no pack is present, it draws boxes with only labels. Packs export data only and do not import the core.
 
@@ -56,6 +57,12 @@ specitect icons [query] [--json] [--limit n]
 Common: --icons <dir>=<prefix>, --no-default-icons, use "-" for standard input instead of a file
 Exit codes: 0 normal, 1 spec issues, 2 invalid usage
 ```
+
+## MCP server (`packages/mcp`)
+
+A thin layer over the public API, built with the official SDK (`@modelcontextprotocol/sdk`) so that the protocol is not ours to keep up with. `tools.ts` registers five tools; their text output is the same as the CLI's, which is what the LLM evaluation exercised. `render` adds one thing the CLI cannot: it returns the result as a PNG image, scaled to at most 1600 px on its longest side, so an agent can look at the diagram and correct the spec. It writes a file only when `output` is given, and only `.svg` or `.png`. The server's `instructions` tell the client the order of work: `guide`, `validate`, `render`.
+
+It is a separate package because the SDK brings a web server stack that the core should not depend on, and because `npx -y @specitect/mcp` should work without further installs. It imports the built core (`specitect`, `specitect/node`), so the core is built before this package is type-checked or tested.
 
 ## Size and Layout
 

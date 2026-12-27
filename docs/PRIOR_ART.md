@@ -6,7 +6,7 @@ Investigated on 2026-12-27. No widely used tool was found that combines a YAML s
 |---|---|---|
 | [Mermaid architecture](https://mermaid.js.org/syntax/architecture) | Simple model with groups, services, and connections. 200,000 icons through Iconify packs | Same three elements. Adopted Iconify JSON as icon pack format |
 | [D2](https://d2lang.com) | Nested containers, themes, errors with line and column, several layout engines | Nested groups, layered themes, errors with line and column, ELK layout |
-| [Structurizr](https://docs.structurizr.com/as-code) | Separation of model and representation. Style by tags. Provides MCP server for validation and lookup | Semantics in spec, appearance in themes. Connect styles via `tags`. MCP server on roadmap |
+| [Structurizr](https://docs.structurizr.com/as-code) | Separation of model and representation. Style by tags. Provides MCP server for validation and lookup | Semantics in spec, appearance in themes. Connect styles via `tags`. An MCP server with validation, rendering and a picture of the result |
 | [diagrams (mingrammer)](https://diagrams.mingrammer.com) | Built-in icons for AWS, Azure, GCP, Kubernetes | Icon packs with short aliases (`aws:ecs`) |
 | [awslabs/diagram-as-code](https://github.com/awslabs/diagram-as-code) | YAML input. Works without browser, suitable for CI | YAML input. SVG generation with Node only |
 | [drawthe.net](https://github.com/mishews/drawthe.net) | YAML to SVG. Reports missing icons and overlapping groups | A warning for a missing icon, with similar names suggested. Overlap is checked by tests |
@@ -23,6 +23,5 @@ Investigated on 2026-12-27. No widely used tool was found that combines a YAML s
 
 - Creating multiple views from one model (Structurizr, LikeC4)
 - Auto-formatter and redrawing on save (D2)
-- MCP server (Structurizr)
 - PNG, PDF output (D2)
 - Bidirectional connections, direct group connections (D2, Mermaid)

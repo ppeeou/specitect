@@ -72,6 +72,11 @@ if (spec) {
 }
 ```
 
+## Use from an agent
+
+- **With a shell:** give the agent the output of `specitect guide`. It writes the spec, runs `validate` until it is clean, then `render`.
+- **Without a shell:** the MCP server in [packages/mcp](packages/mcp/README.md) offers the same steps as tools, and `render` returns a picture the agent can look at.
+
 ## Documentation
 
 - [Spec Format](docs/SPEC_FORMAT.md)

@@ -1,0 +1,30 @@
+{
+  "name": "@specitect/mcp",
+  "version": "0.0.0",
+  "description": "MCP server for Specitect: lets an agent read the guide, validate a spec, render a diagram and look at it.",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "specitect-mcp": "./dist/server.js" },
+  "files": ["dist"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@specitect/icons-aws": "workspace:*",
+    "@specitect/icons-generic": "workspace:*",
+    "@specitect/icons-k8s": "workspace:*",
+    "specitect": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "optionalDependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

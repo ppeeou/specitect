@@ -152,6 +152,7 @@ One finding from round 5: the microservices run tagged the database `critical`, 
 
 ## Not verified
 
+- The MCP server has not been used by an agent. All runs above used the CLI. Its tools return the same text, but the tool descriptions and the returned picture are untested with an LLM.
 - The two message changes made after round 3 and the guide changes made after round 5 have not been tried with an LLM.
 - `count`, `bidirectional` and edges to a group were not used by any run, so only the tests and the feature-tour example exercise them.
 - Added after round 3, see round 4 below: `sublabel`, `count`, `step`, `bidirectional`, and edges that end at a group.

@@ -46,10 +46,11 @@ How "the language is chosen where the library is used" is read: text in a spec (
 | Width | Tight default spacing, labeled edges share the layer gap, a compact layout where groups run across the flow, and `--max-width`, which picks the first arrangement that fits | Nested groups make a left-to-right diagram wide, and ELK alone can neither fold it nor turn the groups. See ARCHITECTURE.md |
 | Visible detail | `sublabel`, `count` and `step` are fields, not label text | Labels had grown long because `description` is invisible in an image, and numbers written in labels cannot be styled or checked |
 | Planned items | A `planned` tag, drawn faded | Leaving undecided items out hid the fact that a decision is pending |
-| Packages | pnpm workspace, four packages | Core and icons have different licenses |
+| Agent access | A CLI and an MCP server with the same steps and the same text output | Agents with a shell use the CLI; agents without one use the tools. One wording to evaluate |
+| Packages | pnpm workspace, five packages | Core and icons have different licenses |
 | Tests | `node --test` running the `.ts` sources | No extra tooling |
 
-Optional: `@resvg/resvg-js` 2.6.2 (MPL-2.0), only for PNG output and only when installed. Development only: `esbuild` (MIT), for the browser bundle check.
+Optional: `@resvg/resvg-js` 2.6.2 (MPL-2.0), only for PNG output and only when installed. The MCP package also depends on `@modelcontextprotocol/sdk` 1.32.3 (MIT). Development only: `esbuild` (MIT), for the browser bundle check.
 
 Dependencies: `elkjs` 0.12.2 (EPL-2.0 OR GPL-3.0-or-later), `yaml` 2.9.1 (ISC), `zod` 4.6.7 (MIT). elkjs is used unmodified as a dependency, which we take to be compatible with MIT code. This has not had legal review.
 

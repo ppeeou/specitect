@@ -1,0 +1,46 @@
+# @specitect/mcp
+
+An [MCP](https://modelcontextprotocol.io) server for [Specitect](../../README.md). It gives an agent the tools to write an architecture diagram without a shell: read the guide, check a spec, draw it and look at the result.
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `guide` | Returns the complete guide to the spec format. The server's instructions tell the agent to call it first |
+| `validate` | Checks a spec (`spec` text or `file` path) and reports every problem with its location, cause and fix |
+| `render` | Draws a valid spec. Writes `output` (`.svg` or `.png`) when given, and returns a PNG of the result so the agent can look at it. Options: `theme`, `vars`, `compact`, `max_width`, `preview` |
+| `icons` | Lists the icon packs, or finds icon names by words |
+| `theme` | Returns the CSS of a built-in theme to start a theme from |
+
+`render` writes only files ending in `.svg` or `.png`. The picture it returns is scaled so its longest side is at most 1600 px; `preview: false` leaves it out.
+
+File paths are relative to the folder the server is started in. The server uses the icon packs installed in that folder's project first, then the three that come with this package (`aws`, `k8s`, `generic`).
+
+## Setup
+
+The package is not published yet. From a checkout of this repository:
+
+```sh
+pnpm install && pnpm build
+```
+
+Then register the server with your MCP client. Most clients take this shape, for example in a project's `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "specitect": {
+      "command": "node",
+      "args": ["/path/to/specitect/packages/mcp/dist/server.js"]
+    }
+  }
+}
+```
+
+Once published, the command becomes `npx` with the arguments `["-y", "@specitect/mcp"]`.
+
+The picture needs the optional package `@resvg/resvg-js`, which is installed with this package when the platform has a build for it. Without it `render` still works and says that no picture is available.
+
+## Development
+
+`src/tools.ts` builds the server, `src/server.ts` connects it to standard input and output. The tests join a client and the server in memory, and one test starts the server as a process. The package uses the built core, so run `pnpm --filter specitect build` before its tests; `pnpm test` at the root does that.

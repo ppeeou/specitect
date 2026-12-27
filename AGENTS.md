@@ -4,16 +4,16 @@ A library and CLI that draws system architecture diagrams from a spec with a fix
 
 ## Current state (2026-12-27)
 
-- Works: spec parsing and validation, layout (normal and compact), SVG and PNG output, CSS themes, AWS, Kubernetes and generic icon packs, CLI, guide for LLMs
-- Checked: 145 tests, type check and build pass. The guide and error messages were tried with real LLMs ([docs/EVAL.md](docs/EVAL.md))
-- Not there yet: npm release, public repository (no remote, so CI has never run), web editor, MCP server, several views from one spec
+- Works: spec parsing and validation, layout (normal and compact), SVG and PNG output, CSS themes, AWS, Kubernetes and generic icon packs, CLI, MCP server, guide for LLMs
+- Checked: 157 tests, type check and build pass. The guide and error messages were tried with real LLMs ([docs/EVAL.md](docs/EVAL.md))
+- Not there yet: npm release, public repository (no remote, so CI has never run), web editor, several views from one spec
 - Next: [docs/ROADMAP.md](docs/ROADMAP.md)
 
 ## Commands
 
 ```sh
 pnpm install
-pnpm typecheck && pnpm test && pnpm build    # run after every change
+pnpm build && pnpm typecheck && pnpm test    # run after every change. The MCP package uses the built core
 pnpm --filter specitect check:browser        # the core must bundle for a browser
 pnpm specitect <command>                      # runs the CLI from source, no build needed
 pnpm examples                                 # regenerates examples/out
@@ -29,6 +29,7 @@ packages/specitect/test  tests
 packages/icons-aws       AWS icon pack (CC-BY-ND 2.0, artwork must not be modified)
 packages/icons-k8s       Kubernetes icon pack
 packages/icons-generic   vendor-neutral concept icons drawn for this project (MIT, change freely)
+packages/mcp             MCP server: guide, validate, render, icons, theme as tools
 examples                 example specs, an example theme, rendered output (out)
 eval                     briefs and prompts for testing the guide with an LLM
 docs                     documentation
