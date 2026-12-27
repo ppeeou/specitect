@@ -73,6 +73,10 @@ if (spec) {
 }
 ```
 
+## Try it in a browser
+
+`pnpm build`, then open `packages/web/dist/index.html`: an editor that redraws as you type, lists problems with their fixes, and downloads SVG or PNG. See [packages/web](packages/web/README.md).
+
 ## Use from an agent
 
 - **With a shell:** give the agent the output of `specitect guide`. It writes the spec, runs `validate` until it is clean, then `render`.

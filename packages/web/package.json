@@ -1,0 +1,23 @@
+{
+  "name": "@specitect/web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A browser editor for Specitect: type a spec, see the diagram and its problems.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@specitect/icons-aws": "workspace:*",
+    "@specitect/icons-generic": "workspace:*",
+    "@specitect/icons-k8s": "workspace:*",
+    "specitect": "workspace:*"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

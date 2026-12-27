@@ -257,6 +257,28 @@ importers:
         specifier: ^7.1.2
         version: 7.1.2
 
+  packages/web:
+    dependencies:
+      '@specitect/icons-aws':
+        specifier: workspace:*
+        version: link:../icons-aws
+      '@specitect/icons-generic':
+        specifier: workspace:*
+        version: link:../icons-generic
+      '@specitect/icons-k8s':
+        specifier: workspace:*
+        version: link:../icons-k8s
+      specitect:
+        specifier: workspace:*
+        version: link:../specitect
+    devDependencies:
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+
 packages:
 
   '@esbuild/aix-ppc64@0.28.2':

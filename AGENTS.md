@@ -4,9 +4,9 @@ A library and CLI that draws system architecture diagrams from a spec with a fix
 
 ## Current state (2026-12-27)
 
-- Works: spec parsing and validation, layout (normal and compact), SVG and PNG output, CSS themes, AWS, Kubernetes and generic icon packs, CLI, MCP server, guide for LLMs
-- Checked: 187 tests, type check and build pass. The guide and error messages were tried with real LLMs ([docs/EVAL.md](docs/EVAL.md))
-- Not there yet: npm release, public repository (no remote, so CI has never run), web editor
+- Works: spec parsing and validation, layout (normal and compact), views, markers, SVG and PNG output, CSS themes, AWS, Kubernetes and generic icon packs, CLI, MCP server, browser editor, guide for LLMs
+- Checked: 188 tests, type check and build pass. The guide and error messages were tried with real LLMs ([docs/EVAL.md](docs/EVAL.md))
+- Not there yet: npm release, public repository (no remote, so CI has never run). What is left needs the project owner; see the roadmap
 - Next: [docs/ROADMAP.md](docs/ROADMAP.md)
 
 ## Commands
@@ -30,6 +30,7 @@ packages/icons-aws       AWS icon pack (CC-BY-ND 2.0, artwork must not be modifi
 packages/icons-k8s       Kubernetes icon pack
 packages/icons-generic   vendor-neutral concept icons drawn for this project (MIT, change freely)
 packages/mcp             MCP server: guide, validate, render, icons, theme as tools
+packages/web             browser editor, built into packages/web/dist (private, not published)
 examples                 example specs, an example theme, rendered output (out)
 eval                     briefs and prompts for testing the guide with an LLM
 docs                     documentation

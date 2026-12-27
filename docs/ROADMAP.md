@@ -10,6 +10,7 @@
 - [x] From the independent review: `planned` tag, distinct strokes for groups and async edges, theme warnings, object input, narrower defaults, edge label wrapping and placement, first node pinned in cycles, `--max-width`, `--compact`
 - [x] Several views from one spec: nodes carry a `role`, and each view chooses role or product icons and what to hide, so one spec gives a logical and a deployment diagram
 - [x] Azure and Google Cloud icons: not bundled, because their terms do not clearly allow redistribution. The official downloads work as folders (`--icons <dir>=azure`, or `SPECITECT_ICONS`), with nested folders read and Azure's file numbering dropped. See [ASSETS.md](ASSETS.md)
+- [x] Browser editor (`packages/web`): redraws as you type, lists problems, switches views and themes, downloads SVG and PNG, shares a spec in a link
 - [x] MCP server (`packages/mcp`): `guide`, `validate`, `render`, `icons`, `theme` as tools, with a picture returned from `render`
 - [x] An own icon set: the `generic` pack, 28 concept icons under MIT that follow the theme color
 - [x] Edges that return (webhooks, a queue feeding back into a VPC) are laid out like forward edges instead of around the diagram; unconnected nodes sit below it
@@ -34,10 +35,10 @@ Open, each tried and not solved. What was tried is in ARCHITECTURE.md, "What did
 - [x] Overlapping boundaries: `markers` put a second boundary (an availability zone across subnets, the owning team) on nodes as colored dots with a legend. Groups stay a tree
 
 ### M4. Getting ready to publish
+
+Each of these needs the project owner: an approval, a remote repository, or access this work did not have.
+
 - [ ] Evaluate with models from other vendors and with briefs not written by the guide's author
 - [ ] Try the MCP server in real clients. It is tested with the SDK's own client, in memory and as a process, but no agent has used it yet, so whether the tool descriptions lead an agent well is unknown
 - [ ] Run the CI workflow. It is written (`.github/workflows/ci.yml`: Linux, macOS and Windows, Node 22 and 24) but has never run, because the repository has no remote. Windows and Linux are untested until it does
 - [ ] Check the name and trademarks again, then publish to GitHub and npm with the project owner's approval
-
-### Later
-- Web editor

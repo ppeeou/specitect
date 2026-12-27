@@ -16,6 +16,7 @@ YAML/JSON ─ parse ─▶ Spec ─ computeLayout ─▶ Layout ─ toSvg ─▶
 | `@specitect/icons-k8s` | Kubernetes icon pack | Icons Apache-2.0 or CC-BY-4.0, code MIT |
 | `@specitect/icons-generic` | Vendor-neutral concept icons, drawn for this project | MIT |
 | `@specitect/mcp` | MCP server: the CLI's steps as tools, with a picture returned from `render` | MIT |
+| `@specitect/web` | Browser editor built on the core's browser entry. Private, built into `dist/` | MIT |
 
 The core does not depend on icon packs. If no pack is present, it draws boxes with only labels. Packs export data only and do not import the core.
 

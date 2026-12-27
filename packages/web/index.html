@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Specitect editor</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Specitect</h1>
+  <label>Example <select id="example"><option value="">Choose...</option></select></label>
+  <label>View <select id="view"><option value="">Whole spec</option></select></label>
+  <label>Theme <select id="theme"><option value="default">Light</option><option value="dark">Dark</option></select></label>
+  <label class="check"><input id="compact" type="checkbox"> Compact</label>
+  <label>Max width <input id="max-width" type="number" min="200" step="50" placeholder="px"></label>
+  <label class="check"><input id="fit" type="checkbox" checked> Fit to pane</label>
+  <span class="spacer"></span>
+  <button id="copy-link" type="button">Copy link</button>
+  <button id="download-svg" type="button">Download SVG</button>
+  <button id="download-png" type="button">Download PNG</button>
+</header>
+<main>
+  <section class="editor" aria-label="Spec">
+    <textarea id="source" spellcheck="false" aria-label="Spec in YAML"></textarea>
+    <details id="theme-panel">
+      <summary>Theme CSS</summary>
+      <textarea id="css" spellcheck="false" aria-label="Theme CSS" placeholder=".specitect { --sp-font-size: 16px; --sp-node-border: #2563eb; }"></textarea>
+    </details>
+    <div id="summary" role="status"></div>
+    <ol id="problems" aria-label="Problems"></ol>
+  </section>
+  <section class="preview" aria-label="Diagram">
+    <div id="status" role="status"></div>
+    <div id="canvas"></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
