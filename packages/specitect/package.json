@@ -4,17 +4,30 @@
   "description": "Write the spec. Get the architecture. Renders system architecture diagrams from a fixed-grammar spec.",
   "license": "MIT",
   "type": "module",
-  "bin": { "specitect": "./dist/cli.js" },
-  "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-    "./node": { "types": "./dist/node.d.ts", "default": "./dist/node.js" }
+  "bin": {
+    "specitect": "./dist/cli.js"
   },
-  "files": ["dist"],
-  "engines": { "node": ">=20" },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"test/**/*.test.ts\""
+    "test": "node --test \"test/**/*.test.ts\"",
+    "check:browser": "esbuild src/index.ts --bundle --platform=browser --format=esm --outfile=node_modules/.cache/specitect-browser.js --log-level=warning"
   },
   "dependencies": {
     "elkjs": "^0.12.2",
@@ -23,16 +36,26 @@
   },
   "peerDependencies": {
     "@specitect/icons-aws": "workspace:*",
-    "@specitect/icons-k8s": "workspace:*"
+    "@specitect/icons-k8s": "workspace:*",
+    "@resvg/resvg-js": "^2.6.2"
   },
   "peerDependenciesMeta": {
-    "@specitect/icons-aws": { "optional": true },
-    "@specitect/icons-k8s": { "optional": true }
+    "@specitect/icons-aws": {
+      "optional": true
+    },
+    "@specitect/icons-k8s": {
+      "optional": true
+    },
+    "@resvg/resvg-js": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@specitect/icons-aws": "workspace:*",
     "@specitect/icons-k8s": "workspace:*",
     "@types/node": "^26.6.12",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "@resvg/resvg-js": "^2.6.2",
+    "esbuild": "^0.28.2"
   }
 }

@@ -5,8 +5,8 @@ A library and CLI that draws system architecture diagrams from a spec with a fix
 ## Current state (2026-12-27)
 
 - Works: spec parsing and validation, layout, SVG rendering, CSS themes, AWS and Kubernetes icon packs, CLI, guide for LLMs
-- Checked: 128 tests, type check and build pass. The guide and error messages were tried with real LLMs ([docs/EVAL.md](docs/EVAL.md))
-- Not there yet: npm release, public repository (no remote), PNG output, web editor, own icon set
+- Checked: 134 tests, type check and build pass. The guide and error messages were tried with real LLMs ([docs/EVAL.md](docs/EVAL.md))
+- Not there yet: npm release, public repository (no remote, so CI has never run), web editor, own icon set, MCP server
 - Next: [docs/ROADMAP.md](docs/ROADMAP.md)
 
 ## Commands
@@ -14,6 +14,7 @@ A library and CLI that draws system architecture diagrams from a spec with a fix
 ```sh
 pnpm install
 pnpm typecheck && pnpm test && pnpm build    # run after every change
+pnpm --filter specitect check:browser        # the core must bundle for a browser
 pnpm specitect <command>                      # runs the CLI from source, no build needed
 pnpm examples                                 # regenerates examples/out
 ```
@@ -62,8 +63,7 @@ docs                     documentation
 Tests check overlap and overflow geometrically. They cannot tell whether a diagram reads well. After changing layout or themes, look at it:
 
 ```sh
-pnpm specitect render examples/web-3tier.specitect.yaml -o /tmp/a.svg
-chrome --headless=new --hide-scrollbars --window-size=1371,447 --screenshot=/tmp/a.png file:///tmp/a.svg
+pnpm specitect render examples/web-3tier.specitect.yaml -o /tmp/a.png
 ```
 
-`chrome` stands for any Chrome or Chromium binary. Use the size that `render` prints for `--window-size`. Check a spec with a cycle (`examples/rag-chatbot.specitect.yaml`), one without (`examples/data-pipeline.specitect.yaml`) and a large one (`examples/saas-platform.specitect.yaml`): layout options that fix one have broken another before. Look at a `--compact` render too.
+Then open the PNG. Fonts differ a little from a browser; for the exact look, open the SVG in a browser. Check a spec with a cycle (`examples/rag-chatbot.specitect.yaml`), one without (`examples/data-pipeline.specitect.yaml`) and a large one (`examples/saas-platform.specitect.yaml`): layout options that fix one have broken another before. Look at a `--compact` render too.

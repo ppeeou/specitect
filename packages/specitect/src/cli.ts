@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import * as fs from 'node:fs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -6,7 +7,7 @@ import { formatDiagnostics, hasErrors, summarize } from './diagnostics.ts';
 import type { Diagnostic } from './diagnostics.ts';
 import { guide } from './guide.ts';
 import { IconRegistry } from './icons.ts';
-import { directoryPack, loadInstalledPacks, loadThemeLayer } from './node.ts';
+import { directoryPack, loadInstalledPacks, loadThemeLayer, svgToPng } from './node.ts';
 import { parse } from './parse.ts';
 import { render } from './render.ts';
 import { jsonSchema } from './schema.ts';
@@ -32,6 +33,8 @@ Options
 
 Render options
   -o, --output <file>    Output file ("-" for stdout). Default: next to the input, with .svg.
+                         A name ending in .png gives a PNG (needs @resvg/resvg-js).
+  --png                  Write PNG instead of SVG, for several inputs or the default name.
   --out-dir <dir>        Output directory, for several inputs.
   --theme <name|file>    Built-in theme (${Object.keys(builtinThemes).join(', ')}) or a CSS file. Repeatable; later ones win.
   --set <var=value>      Override one theme variable, e.g. --set sp-font-size=16px. Repeatable.
@@ -57,10 +60,20 @@ function readSource(file: string): string {
   }
 }
 
-function outputPath(file: string, output: string | undefined, outDir: string | undefined): string {
+/** Shells on Windows pass "examples/*.yaml" through unexpanded, so patterns are expanded here too. */
+function expand(files: string[]): string[] {
+  const glob = (fs as { globSync?: (pattern: string) => string[] }).globSync;
+  return files.flatMap((file) => {
+    if (!/[*?]/.test(file) || fs.existsSync(file) || !glob) return [file];
+    const found = glob(file).sort();
+    return found.length ? found : [file];
+  });
+}
+
+function outputPath(file: string, output: string | undefined, outDir: string | undefined, extension: string): string {
   if (output) return output;
   if (file === '-') return '-';
-  const name = `${basename(file).replace(/(\.specitect)?\.(ya?ml|json)$/i, '')}.svg`;
+  const name = `${basename(file).replace(/(\.specitect)?\.(ya?ml|json)$/i, '')}.${extension}`;
   return join(outDir ?? dirname(file), name);
 }
 
@@ -82,12 +95,14 @@ async function main(argv: string[]): Promise<number> {
       scale: { type: 'string' },
       'max-width': { type: 'string' },
       compact: { type: 'boolean' },
+      png: { type: 'boolean' },
       fluid: { type: 'boolean' },
       flatten: { type: 'boolean' },
       limit: { type: 'string' },
     },
   });
-  const [command, ...args] = positionals;
+  const [command, ...rawArgs] = positionals;
+  const args = command === 'validate' || command === 'render' ? expand(rawArgs) : rawArgs;
   const print = (text: string) => process.stdout.write(text.endsWith('\n') ? text : `${text}\n`);
 
   if (values.version) {
@@ -216,7 +231,9 @@ async function main(argv: string[]): Promise<number> {
           results.push({ file, ok: false, diagnostics: all });
           continue;
         }
-        const options = { theme, icons, scale, ...(maxWidth ? { maxWidth } : {}), ...(values.compact ? { compact: true } : {}), ...(values.fluid ? { fluid: true } : {}), ...(values.flatten ? { inlineVars: true } : {}) };
+        const png = values.png === true || /\.png$/i.test(values.output ?? '');
+        // The PNG converter knows neither CSS variables nor a size in percent.
+        const options = { theme, icons, scale, ...(maxWidth ? { maxWidth } : {}), ...(values.compact ? { compact: true } : {}), ...(values.fluid && !png ? { fluid: true } : {}), ...(values.flatten || png ? { inlineVars: true } : {}) };
         const rendered = await render(spec, options);
         // Some problems only show once everything is placed: a label with no free spot, a diagram that is too wide.
         all.push(...rendered.diagnostics.filter((d) => !theme.diagnostics.includes(d)));
@@ -224,18 +241,27 @@ async function main(argv: string[]): Promise<number> {
           results.push({ file, ok: false, diagnostics: all });
           continue;
         }
-        const output = outputPath(file, values.output, values['out-dir']);
+        const output = outputPath(file, values.output, values['out-dir'], png ? 'png' : 'svg');
+        let image: Uint8Array | undefined;
+        if (png) {
+          try {
+            image = await svgToPng(rendered.svg);
+          } catch (error) {
+            throw new UsageError((error as Error).message);
+          }
+        }
         if (output === '-') {
-          if (!values.json) process.stdout.write(rendered.svg);
+          if (image) process.stdout.write(image);
+          else if (!values.json) process.stdout.write(rendered.svg);
         } else {
           mkdirSync(dirname(output), { recursive: true });
-          writeFileSync(output, rendered.svg);
+          writeFileSync(output, image ?? rendered.svg);
         }
         results.push({
           file,
           ok: true,
           output: output === '-' ? null : output,
-          ...(output === '-' && values.json ? { svg: rendered.svg } : {}),
+          ...(output === '-' && values.json && !image ? { svg: rendered.svg } : {}),
           width: rendered.width,
           height: rendered.height,
           direction: rendered.direction,

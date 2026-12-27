@@ -49,6 +49,8 @@ How "the language is chosen where the library is used" is read: text in a spec (
 | Packages | pnpm workspace, three packages | Core and icons have different licenses |
 | Tests | `node --test` running the `.ts` sources | No extra tooling |
 
+Optional: `@resvg/resvg-js` 2.6.2 (MPL-2.0), only for PNG output and only when installed. Development only: `esbuild` (MIT), for the browser bundle check.
+
 Dependencies: `elkjs` 0.12.2 (EPL-2.0 OR GPL-3.0-or-later), `yaml` 2.9.1 (ISC), `zod` 4.6.7 (MIT). elkjs is used unmodified as a dependency, which we take to be compatible with MIT code. This has not had legal review.
 
 ## Name check (2026-12-27)

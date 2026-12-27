@@ -87,6 +87,7 @@ You describe what the system consists of. Specitect decides positions, sizes and
 2. Run \`specitect validate <file>\`. Fix every error it reports and run it again.
 3. Run \`specitect render <file>\` to produce the SVG. It can report warnings that only show
    once the diagram is laid out, such as a label with no free spot. Fix those and render again.
+   To look at the result yourself, render a PNG: \`specitect render <file> -o diagram.png\`.
 
 Add \`--json\` to any command for machine-readable output.
 
@@ -101,8 +102,9 @@ Add \`--json\` to any command for machine-readable output.
 - An id uses lowercase letters, digits and hyphens and starts with a letter: \`order-db\`.
   Ids are unique across groups and nodes.
 - Every \`group\`, \`parent\`, \`from\` and \`to\` must name an id that exists.
-- An edge ends at a node. It may end at a group when it concerns everything in the group, but
-  it may not join a group and something inside that group.
+- An edge ends at a node. It may end at a group when it concerns everything in the group, such
+  as a monitor that scrapes a whole cluster, but it may not join a group and something inside
+  that group.
 - Direct an edge from the side that initiates the call to the side that receives it.
 - Order matters: elements appear in the diagram roughly in the order they are listed.
   List nodes in the order a request travels, starting with whoever starts it.
@@ -139,6 +141,8 @@ Add \`--json\` to any command for machine-readable output.
   label \`Order DB\`, sublabel \`Aurora PostgreSQL\`.
 - **Several identical instances:** set \`count\`, for example \`count: 3\` for three replicas,
   instead of repeating the node or writing the number in the label.
+- **Tags:** nodes, groups and edges all take \`tags\`. Use \`critical\` only for what the source
+  calls critical or a single point of failure, not for whatever seems important.
 - **No icon exists:** many products (most SaaS and third-party APIs) have no icon. Leave \`icon\`
   out; a labeled box is the expected result.
 

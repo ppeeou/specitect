@@ -23,6 +23,7 @@ export const BASE_CSS = `.specitect {
   --sp-icon-size: 48px;
   --sp-group-icon-size: 20px;
   --sp-node-layout: stack;
+  --sp-icon-variant: none;
   --sp-node-padding: 12px;
   --sp-node-min-width: 104px;
   --sp-node-max-width: 176px;
@@ -94,6 +95,7 @@ export const BASE_CSS = `.specitect {
 `;
 
 const DARK_CSS = `.specitect {
+  --sp-icon-variant: dark;
   --sp-bg: #0b1220;
   --sp-text: #e2e8f0;
   --sp-muted: #94a3b8;
@@ -126,6 +128,8 @@ export interface Tokens {
   iconSize: number;
   groupIconSize: number;
   nodeLayout: 'stack' | 'row';
+  /** A suffix tried on every icon name first, such as `dark`: `aws:user` then resolves to `aws:user-dark` when the pack has it. Empty for none. */
+  iconVariant: string;
   nodePadding: number;
   nodeMinWidth: number;
   nodeMaxWidth: number;
@@ -141,7 +145,7 @@ export interface Tokens {
   sizeLg: number;
 }
 
-type NumericToken = Exclude<keyof Tokens, 'nodeLayout'>;
+type NumericToken = Exclude<keyof Tokens, 'nodeLayout' | 'iconVariant'>;
 
 const NUMERIC_VARS: Record<NumericToken, string> = {
   fontSize: '--sp-font-size',
@@ -170,7 +174,7 @@ const NUMERIC_VARS: Record<NumericToken, string> = {
 };
 
 /** Names of the variables that change layout. */
-export const SIZE_VARIABLES: string[] = [...Object.values(NUMERIC_VARS), '--sp-node-layout'];
+export const SIZE_VARIABLES: string[] = [...Object.values(NUMERIC_VARS), '--sp-node-layout', '--sp-icon-variant'];
 
 export interface Theme {
   /** Base CSS, theme layers and variable overrides, in that order. */
@@ -244,7 +248,16 @@ function readTokens(vars: Record<string, string>, diagnostics: Diagnostic[]): To
       hint: 'Use stack (icon above the label) or row (icon beside the label).',
     });
   }
-  return { ...tokens, nodeLayout: layoutValue === 'row' ? 'row' : 'stack' };
+  const variant = vars['--sp-icon-variant'] ?? 'none';
+  if (!/^[a-z0-9-]+$/.test(variant)) {
+    diagnostics.push({
+      severity: 'warning',
+      code: 'invalid-theme-value',
+      message: `Theme variable --sp-icon-variant is "${variant}". No variant is used instead.`,
+      hint: 'Use none, or a suffix that icon names in the pack end with, such as dark.',
+    });
+  }
+  return { ...tokens, nodeLayout: layoutValue === 'row' ? 'row' : 'stack', iconVariant: /^[a-z0-9-]+$/.test(variant) && variant !== 'none' ? variant : '' };
 }
 
 /** Combine the base stylesheet with theme layers and variable overrides. */

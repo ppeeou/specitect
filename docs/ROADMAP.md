@@ -8,6 +8,7 @@
 - [x] M3. LLM guide: CLI `guide`, `schema`, `icons`, `theme`, `--json` output, and three rounds of evaluation with real LLMs ([EVAL.md](EVAL.md))
 - [x] Examples: eleven specs, four of them written by an LLM from a planning document, one with 20 nodes, one that shows every optional feature
 - [x] From the independent review: `planned` tag, distinct strokes for groups and async edges, theme warnings, object input, narrower defaults, edge label wrapping and placement, first node pinned in cycles, `--max-width`, `--compact`
+- [x] PNG output, icon variants for dark themes, styles tied to the theme so diagrams can share a page, a browser bundle check, file patterns expanded by the CLI
 
 Verified: every example renders in four themes without overlap or overflow, with every label clear of nodes, other labels and other edges' lines (tests). Several were also checked by eye. The same input gives the same SVG.
 
@@ -27,16 +28,12 @@ Verified: every example renders in four themes without overlap or overflow, with
 - [ ] Evaluate with models from other vendors and with briefs not written by the guide's author
 - [ ] A node outside a group that both calls into the group and is called from it gets a line around the diagram when it is not the first node (`serverless-thumbnails`, CloudFront to web app)
 - [ ] Back edges form large dashed rectangles that can still be read as a boundary (`saas-platform`, Kafka to report worker)
-- [ ] Confirm the core runs in a browser (bundle `index.ts`)
-- [ ] CSS collisions when diagrams with different themes are inlined in one page
-- [ ] Test on Windows and Linux. Set up CI
+- [ ] Run the CI workflow. It is written (`.github/workflows/ci.yml`: Linux, macOS and Windows, Node 22 and 24) but has never run, because the repository has no remote. Windows and Linux are untested until it does
 - [ ] Check the name and trademarks again, then publish to GitHub and npm with the project owner's approval
 
 ### Later
-- PNG output. Two of six evaluation agents converted the SVG to PNG on their own to look at it, and `--flatten` does not help with macOS `sips`
 - MCP server exposing `guide`, `validate`, `render` and `icons` as tools
 - An own, freely modifiable icon set for abstract layers. Design notes in [ASSETS.md](ASSETS.md)
 - Several views from one spec, designed together with linking abstract and concrete layers
-- Automatic `-dark` icon variants in dark themes
 - GCP and Azure icon packs
 - Web editor

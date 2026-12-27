@@ -234,6 +234,48 @@ for (const file of exampleFiles) {
   });
 }
 
+test('compact says so when it is wider than the normal layout', async () => {
+  const source = `specitect: 1
+title: Few groups, edges straight across
+groups:
+  - id: left
+    label: Left
+  - id: right
+    label: Right
+nodes:
+${[1, 2, 3, 4].map((i) => `  - id: a${i}\n    label: Service ${i}\n    group: left`).join('\n')}
+${[1, 2, 3, 4].map((i) => `  - id: b${i}\n    label: Store ${i}\n    group: right`).join('\n')}
+edges:
+${[1, 2, 3, 4].map((i) => `  - from: a1\n    to: b${i}\n    label: reads and writes`).join('\n')}
+`;
+  const spec = specOf(source);
+  const compact = await render(spec, { compact: true });
+  assert.deepEqual(compact.diagnostics.map((d) => d.code), ['compact-wider']);
+  assert.deepEqual((await render(spec)).diagnostics, []);
+});
+
+test('a dark theme uses the dark variant of an icon when the pack has one', async () => {
+  const spec = specOf(VALID.replace('label: API', 'label: API\n    icon: aws:user').replace('label: Order DB', 'label: Order DB\n    icon: aws:rds'));
+  const icon = (r: Awaited<ReturnType<typeof render>>, id: string) => r.layout.nodes.find((n) => n.node.id === id)!.icon!.icon;
+  const light = await render(spec, { icons });
+  const dark = await render(spec, { icons, theme: ['dark'] });
+  assert.equal(icon(light, 'api'), icons.resolve('aws:user'));
+  assert.equal(icon(dark, 'api'), icons.resolve('aws:user-dark'));
+  assert.notEqual(icons.resolve('aws:user-dark'), icons.resolve('aws:user'));
+  assert.equal(icon(dark, 'order-db'), icons.resolve('aws:rds'), 'an icon without a variant is used as it is');
+});
+
+test('rules are tied to the theme, so diagrams with different themes can share a page', async () => {
+  const spec = specOf(VALID);
+  const [light, same, dark] = await Promise.all([render(spec), render(spec), render(spec, { theme: ['dark'] })]);
+  const id = (svg: string) => /data-theme="([a-z0-9]+)"/.exec(svg)![1]!;
+  assert.equal(id(light.svg), id(same.svg));
+  assert.notEqual(id(light.svg), id(dark.svg));
+  const css = /<!\[CDATA\[([\s\S]*?)\]\]>/.exec(dark.svg)![1]!;
+  assert.ok(css.includes(`.specitect[data-theme="${id(dark.svg)}"] .sp-node-box`));
+  assert.ok(!/\.specitect(?!\[data-theme=)/.test(css), 'no rule applies to every diagram on the page');
+});
+
 test('compact keeps the top level in the direction of the diagram and stacks the inside of groups', async () => {
   const spec = specOf(readExample('multi-region-dr.specitect.yaml'));
   const normal = await render(spec, { icons });

@@ -55,6 +55,29 @@ test('render writes an SVG and reports it as JSON', () => {
   assert.ok(svg.startsWith('<svg') && svg.includes('--sp-font-size: 16px'));
 });
 
+test('render writes a PNG of the right size', () => {
+  const file = join(tmp(), 'out.png');
+  const r = run(['render', example('k8s-web.specitect.yaml'), '-o', file, '--scale', '2', '--json']);
+  assert.equal(r.code, 0, r.err);
+  const result = JSON.parse(r.out).results[0];
+  const png = readFileSync(file);
+  assert.deepEqual([...png.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [result.width * 2, result.height * 2]);
+});
+
+test('--png names the output after the input', () => {
+  const dir = tmp();
+  const r = run(['render', example('k8s-web.specitect.yaml'), '--out-dir', dir, '--png']);
+  assert.equal(r.code, 0, r.err);
+  assert.ok(existsSync(join(dir, 'k8s-web.png')));
+});
+
+test('a file pattern is expanded by the tool, for shells that do not', () => {
+  const r = run(['validate', example('*.specitect.yaml'), '--json']);
+  assert.equal(r.code, 0, r.err);
+  assert.ok(JSON.parse(r.out).results.length >= 11);
+});
+
 test('render -o - prints only the SVG on stdout', () => {
   const r = run(['render', '-', '-o', '-'], VALID);
   assert.equal(r.code, 0, r.err);

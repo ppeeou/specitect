@@ -29,6 +29,7 @@ Write them inside the `.specitect { ... }` block. Values are in px or unitless n
 | `--sp-text-width-factor` | 1 | Character width correction. Use greater than 1 for wide fonts |
 | `--sp-icon-size` | 48px | Node icon |
 | `--sp-group-icon-size` | 20px | Group icon |
+| `--sp-icon-variant` | none | A suffix tried on every icon name first. The dark theme sets `dark`, so `aws:user` is drawn with `aws:user-dark` when the pack has it |
 | `--sp-node-layout` | stack | `stack` puts label below icon, `row` puts label beside icon |
 | `--sp-node-padding` | 12px | Inner padding of node |
 | `--sp-node-min-width` | 104px | Minimum node width |
@@ -74,7 +75,7 @@ Notes:
 
 ## Element Selection
 
-When variables aren't enough, use standard CSS rules. All rules must start with `.specitect`.
+When variables aren't enough, use standard CSS rules. All rules must start with `.specitect`. In the SVG each rule is tied to its theme (`.specitect[data-theme="..."]`), so diagrams with different themes can be inlined in one page.
 
 | Element | Class | Attributes |
 |---|---|---|
@@ -100,5 +101,5 @@ A variable that does not exist (`unknown-theme-variable`) and a rule that does n
 ## Limitations
 
 - **Icon images cannot be changed.** Icons are embedded as images, so CSS can't affect them. The AWS icon license also forbids modifying them. For different artwork, add your own SVG folder with `--icons ./icons=acme`.
-- **Converters that don't understand CSS variables:** Some SVG → PNG converters don't support `var()`. Use `--flatten` to expand values into literals. Variables redefined in narrower selectors are not followed, so write the property directly there, as in `stroke: #dc2626`.
-- **Converters that ignore attribute selectors:** `--flatten` does not help with macOS `sips`. It ignores selectors such as `[data-kind="async"]` and applies their rules to every element (checked on 2026-12-27). Convert with a browser instead. Other converters have not been tried.
+- **PNG:** `specitect render a.specitect.yaml -o a.png` (or `--png`) writes a PNG. It needs the optional package `@resvg/resvg-js`. Fonts come from the system, so weights can differ from a browser.
+- **Other converters:** use `--flatten`, which writes variable values out, because many converters do not support `var()`. Variables redefined in narrower selectors are not followed, so write the property directly there, as in `stroke: #dc2626`. macOS `sips` ignores attribute selectors such as `[data-kind="async"]` and applies their rules to every element (checked on 2026-12-27), so it cannot be used.

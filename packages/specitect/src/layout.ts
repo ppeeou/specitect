@@ -97,6 +97,11 @@ interface Measured {
 const STACK_STEP = 5;
 const STACK_CARDS = 2;
 
+/** The theme's variant of an icon when the pack has one (`aws:user-dark` in a dark theme), else the icon itself. */
+function resolveIcon(ref: string, variant: string, icons: IconRegistry): Icon | undefined {
+  return (variant ? icons.resolve(`${ref}-${variant}`) : undefined) ?? icons.resolve(ref);
+}
+
 function fitIcon(ref: string, icon: Icon, size: number): PlacedIcon {
   const k = size / Math.max(icon.width, icon.height);
   return { ref, icon, x: 0, y: 0, width: icon.width * k, height: icon.height * k };
@@ -111,7 +116,7 @@ function measureNode(node: SpecNode, theme: Theme, icons: IconRegistry): Measure
   const subLine = subSize * t.lineHeight;
   const pad = t.nodePadding * scale;
   const gap = pad * 0.6;
-  const resolved = node.icon ? icons.resolve(node.icon) : undefined;
+  const resolved = node.icon ? resolveIcon(node.icon, t.iconVariant, icons) : undefined;
   const icon = resolved ? fitIcon(node.icon!, resolved, t.iconSize * scale) : undefined;
   const row = t.nodeLayout === 'row';
   const iconSpace = row && icon ? icon.width + gap : 0;
@@ -190,7 +195,7 @@ function measureGroup(group: SpecGroup, theme: Theme, icons: IconRegistry): Meas
   const fontSize = t.groupFontSize;
   const lineHeight = fontSize * t.lineHeight;
   const pad = t.groupPadding;
-  const resolved = group.icon ? icons.resolve(group.icon) : undefined;
+  const resolved = group.icon ? resolveIcon(group.icon, t.iconVariant, icons) : undefined;
   const icon = resolved ? fitIcon(group.icon!, resolved, t.groupIconSize) : undefined;
   const header = Math.max(lineHeight, icon?.height ?? 0);
   const labelX = pad + (icon ? icon.width + 6 : 0);

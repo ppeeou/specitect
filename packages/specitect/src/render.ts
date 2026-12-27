@@ -51,6 +51,16 @@ export interface RenderResult {
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const num = (v: number) => String(Math.round(v * 100) / 100);
 
+/** A short, stable id for a text (FNV-1a). */
+function hash(text: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(36);
+}
+
 function toBase64(text: string): string {
   if (typeof Buffer !== 'undefined') return Buffer.from(text, 'utf8').toString('base64');
   let binary = '';
@@ -125,13 +135,18 @@ export function toSvg(spec: Spec, layout: Layout, theme: Theme, options: Pick<Re
     return `<image class="sp-icon" x="${num(icon.x)}" y="${num(icon.y)}" width="${num(icon.width)}" height="${num(icon.height)}" href="data:image/svg+xml;base64,${data}"/>`;
   };
 
-  const css = (options.inlineVars ? inlineVars(theme.css, theme.vars) : theme.css).replace(/\]\]>/g, ']] >');
+  // Every rule is tied to this diagram's theme, so diagrams with different themes can be inlined
+  // in one page without styling each other. Diagrams with the same theme share the same rules.
+  const themeId = hash(theme.css);
+  const css = (options.inlineVars ? inlineVars(theme.css, theme.vars) : theme.css)
+    .replace(/\.specitect(?![\w-])/g, `.specitect[data-theme="${themeId}"]`)
+    .replace(/\]\]>/g, ']] >');
   const scale = options.scale ?? 1;
   const size = options.fluid ? '' : ` width="${num(layout.width * scale)}" height="${num(layout.height * scale)}"`;
 
   const out: string[] = [];
   out.push(
-    `<svg xmlns="http://www.w3.org/2000/svg" class="specitect" data-direction="${spec.direction}" viewBox="0 0 ${layout.width} ${layout.height}"${size} role="img" aria-label="${esc(spec.title)}">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" class="specitect" data-theme="${themeId}" data-direction="${spec.direction}" viewBox="0 0 ${layout.width} ${layout.height}"${size} role="img" aria-label="${esc(spec.title)}">`,
     `<title>${esc(spec.title)}</title>`,
   );
   if (spec.description) out.push(`<desc>${esc(spec.description)}</desc>`);
@@ -269,6 +284,18 @@ export async function render(input: Spec | SpecInput, options: RenderOptions = {
         code: 'too-wide',
         message: `The diagram is ${chosen.layout.width} px wide in its narrowest arrangement, more than the ${limit} px asked for.`,
         hint: 'Split it into several diagrams, remove a level of nested groups, or shorten labels.',
+      });
+    }
+  }
+  if (options.compact === true && limit === undefined && spec.groups.length > 0) {
+    // Compact helps when groups hold chains. With few groups and many edges between them it is wider.
+    const normal = await arrange(spec.direction, false);
+    if (normal.layout.width < chosen.layout.width) {
+      diagnostics.push({
+        severity: 'warning',
+        code: 'compact-wider',
+        message: `The compact layout is ${chosen.layout.width} px wide, wider than the normal layout (${normal.layout.width} px).`,
+        hint: 'Render without --compact, or use --max-width to have the narrowest arrangement chosen.',
       });
     }
   }

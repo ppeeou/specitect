@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="specitect" data-direction="right" viewBox="0 0 1256 381" width="1256" height="381" role="img" aria-label="Event-driven order processing">
+<svg xmlns="http://www.w3.org/2000/svg" class="specitect" data-theme="1a6w7d" data-direction="right" viewBox="0 0 1256 381" width="1256" height="381" role="img" aria-label="Event-driven order processing">
 <title>Event-driven order processing</title>
 <desc>Asynchronous edges and several consumers of one event</desc>
 <style><![CDATA[
-.specitect {
+.specitect[data-theme="1a6w7d"] {
   /* Sizes. Layout reads these. */
   --sp-font-size: 14px;
   --sp-title-font-size: 20px;
@@ -15,6 +15,7 @@
   --sp-icon-size: 48px;
   --sp-group-icon-size: 20px;
   --sp-node-layout: stack;
+  --sp-icon-variant: none;
   --sp-node-padding: 12px;
   --sp-node-min-width: 104px;
   --sp-node-max-width: 176px;
@@ -48,43 +49,44 @@
 
   font-family: var(--sp-font-family);
 }
-.specitect .sp-bg { fill: var(--sp-bg); }
-.specitect text { fill: var(--sp-text); }
-.specitect .sp-title { font-weight: 700; }
+.specitect[data-theme="1a6w7d"] .sp-bg { fill: var(--sp-bg); }
+.specitect[data-theme="1a6w7d"] text { fill: var(--sp-text); }
+.specitect[data-theme="1a6w7d"] .sp-title { font-weight: 700; }
 
-.specitect .sp-node-box { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
-.specitect .sp-label { font-weight: 500; }
-.specitect .sp-sublabel { fill: var(--sp-muted); }
-.specitect .sp-node-stack { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
-.specitect .sp-count-bg { fill: var(--sp-muted); }
-.specitect .sp-count-text { fill: var(--sp-bg); font-weight: 600; }
-.specitect .sp-node[data-tags~="critical"] .sp-node-box { stroke: var(--sp-critical); stroke-width: 2; }
-.specitect .sp-node[data-tags~="external"] .sp-node-box { stroke-dasharray: 5 4; }
-.specitect .sp-node[data-tags~="planned"], .specitect .sp-group[data-tags~="planned"], .specitect .sp-edge[data-tags~="planned"] { opacity: 0.55; }
-.specitect .sp-node[data-tags~="planned"] .sp-node-box, .specitect .sp-group[data-tags~="planned"] .sp-group-box, .specitect .sp-edge[data-tags~="planned"] .sp-edge-line { stroke-dasharray: 2 4; }
+.specitect[data-theme="1a6w7d"] .sp-node-box { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
+.specitect[data-theme="1a6w7d"] .sp-label { font-weight: 500; }
+.specitect[data-theme="1a6w7d"] .sp-sublabel { fill: var(--sp-muted); }
+.specitect[data-theme="1a6w7d"] .sp-node-stack { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
+.specitect[data-theme="1a6w7d"] .sp-count-bg { fill: var(--sp-muted); }
+.specitect[data-theme="1a6w7d"] .sp-count-text { fill: var(--sp-bg); font-weight: 600; }
+.specitect[data-theme="1a6w7d"] .sp-node[data-tags~="critical"] .sp-node-box { stroke: var(--sp-critical); stroke-width: 2; }
+.specitect[data-theme="1a6w7d"] .sp-node[data-tags~="external"] .sp-node-box { stroke-dasharray: 5 4; }
+.specitect[data-theme="1a6w7d"] .sp-node[data-tags~="planned"], .specitect[data-theme="1a6w7d"] .sp-group[data-tags~="planned"], .specitect[data-theme="1a6w7d"] .sp-edge[data-tags~="planned"] { opacity: 0.55; }
+.specitect[data-theme="1a6w7d"] .sp-node[data-tags~="planned"] .sp-node-box, .specitect[data-theme="1a6w7d"] .sp-group[data-tags~="planned"] .sp-group-box, .specitect[data-theme="1a6w7d"] .sp-edge[data-tags~="planned"] .sp-edge-line { stroke-dasharray: 2 4; }
 
-.specitect .sp-group-box { fill: var(--sp-group-bg); stroke: var(--sp-group-boundary); stroke-width: 1; }
-.specitect .sp-group-label { fill: var(--sp-group-boundary); font-weight: 600; }
-.specitect .sp-group-label-bg { fill: var(--sp-bg); fill-opacity: 0.8; }
-.specitect .sp-group[data-kind="network"] .sp-group-box { stroke: var(--sp-group-network); stroke-width: 1.5; }
-.specitect .sp-group[data-kind="network"] .sp-group-label { fill: var(--sp-group-network); }
-.specitect .sp-group[data-kind="zone"] .sp-group-box { stroke: var(--sp-group-zone); stroke-width: 1.5; stroke-dasharray: 9 4; }
-.specitect .sp-group[data-kind="zone"] .sp-group-label { fill: var(--sp-group-zone); }
-.specitect .sp-group[data-kind="cluster"] .sp-group-box { stroke: var(--sp-group-cluster); stroke-width: 1.5; }
-.specitect .sp-group[data-kind="cluster"] .sp-group-label { fill: var(--sp-group-cluster); }
+.specitect[data-theme="1a6w7d"] .sp-group-box { fill: var(--sp-group-bg); stroke: var(--sp-group-boundary); stroke-width: 1; }
+.specitect[data-theme="1a6w7d"] .sp-group-label { fill: var(--sp-group-boundary); font-weight: 600; }
+.specitect[data-theme="1a6w7d"] .sp-group-label-bg { fill: var(--sp-bg); fill-opacity: 0.8; }
+.specitect[data-theme="1a6w7d"] .sp-group[data-kind="network"] .sp-group-box { stroke: var(--sp-group-network); stroke-width: 1.5; }
+.specitect[data-theme="1a6w7d"] .sp-group[data-kind="network"] .sp-group-label { fill: var(--sp-group-network); }
+.specitect[data-theme="1a6w7d"] .sp-group[data-kind="zone"] .sp-group-box { stroke: var(--sp-group-zone); stroke-width: 1.5; stroke-dasharray: 9 4; }
+.specitect[data-theme="1a6w7d"] .sp-group[data-kind="zone"] .sp-group-label { fill: var(--sp-group-zone); }
+.specitect[data-theme="1a6w7d"] .sp-group[data-kind="cluster"] .sp-group-box { stroke: var(--sp-group-cluster); stroke-width: 1.5; }
+.specitect[data-theme="1a6w7d"] .sp-group[data-kind="cluster"] .sp-group-label { fill: var(--sp-group-cluster); }
 
-.specitect .sp-edge-line { fill: none; stroke: var(--sp-edge); stroke-width: 1.5; }
-.specitect .sp-edge-arrow { fill: var(--sp-edge); }
-.specitect .sp-edge[data-kind="async"] .sp-edge-line { stroke-dasharray: 5 4; }
-.specitect .sp-edge[data-kind="data"] .sp-edge-line { stroke: var(--sp-edge-data); }
-.specitect .sp-edge[data-kind="data"] .sp-edge-arrow { fill: var(--sp-edge-data); }
-.specitect .sp-edge-label-bg { fill: var(--sp-edge-label-bg); }
-.specitect .sp-edge-label { fill: var(--sp-muted); }
-.specitect .sp-step-badge { fill: var(--sp-edge); }
-.specitect .sp-edge[data-kind="data"] .sp-step-badge { fill: var(--sp-edge-data); }
-.specitect .sp-step { fill: var(--sp-bg); font-weight: 700; }
+.specitect[data-theme="1a6w7d"] .sp-edge-line { fill: none; stroke: var(--sp-edge); stroke-width: 1.5; }
+.specitect[data-theme="1a6w7d"] .sp-edge-arrow { fill: var(--sp-edge); }
+.specitect[data-theme="1a6w7d"] .sp-edge[data-kind="async"] .sp-edge-line { stroke-dasharray: 5 4; }
+.specitect[data-theme="1a6w7d"] .sp-edge[data-kind="data"] .sp-edge-line { stroke: var(--sp-edge-data); }
+.specitect[data-theme="1a6w7d"] .sp-edge[data-kind="data"] .sp-edge-arrow { fill: var(--sp-edge-data); }
+.specitect[data-theme="1a6w7d"] .sp-edge-label-bg { fill: var(--sp-edge-label-bg); }
+.specitect[data-theme="1a6w7d"] .sp-edge-label { fill: var(--sp-muted); }
+.specitect[data-theme="1a6w7d"] .sp-step-badge { fill: var(--sp-edge); }
+.specitect[data-theme="1a6w7d"] .sp-edge[data-kind="data"] .sp-step-badge { fill: var(--sp-edge-data); }
+.specitect[data-theme="1a6w7d"] .sp-step { fill: var(--sp-bg); font-weight: 700; }
 
-.specitect {
+.specitect[data-theme="1a6w7d"] {
+  --sp-icon-variant: dark;
   --sp-bg: #0b1220;
   --sp-text: #e2e8f0;
   --sp-muted: #94a3b8;
@@ -149,7 +151,7 @@
 <g class="sp-nodes">
 <g class="sp-node" data-id="client" data-size="md" data-icon="aws:mobile-client">
 <rect class="sp-node-box" x="28" y="175.33" width="104" height="99" rx="10"/>
-<image class="sp-icon" x="56" y="187.33" width="48" height="48" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCI+PGcgaWQ9Ikljb24tUmVzb3VyY2UvR2VuZXJhbC1SZXNvdXJjZS9SZXNfTW9iaWxlLWNsaWVudF80OCIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjEiIGZpbGw9Im5vbmUiIGZpbGwtcnVsZT0iZXZlbm9kZCI+PHBhdGggZD0iTTE5LjYwMyw2LjEwOSBDMTkuNzczLDYuMTA5IDE5LjkxMSw2LjI0NyAxOS45MTEsNi40MTcgQzE5LjkxMSw2LjU4NiAxOS43NzMsNi43MjQgMTkuNjAzLDYuNzI0IEMxOS40MzMsNi43MjQgMTkuMjk1LDYuNTg2IDE5LjI5NSw2LjQxNyBDMTkuMjk1LDYuMjQ3IDE5LjQzMyw2LjEwOSAxOS42MDMsNi4xMDkgTDE5LjYwMyw2LjEwOSBaIE0xOS42MDMsOC4yMjQgQzIwLjYsOC4yMjQgMjEuNDExLDcuNDEzIDIxLjQxMSw2LjQxNyBDMjEuNDExLDUuNDIgMjAuNiw0LjYwOSAxOS42MDMsNC42MDkgQzE4LjYwNiw0LjYwOSAxNy43OTUsNS40MiAxNy43OTUsNi40MTcgQzE3Ljc5NSw3LjQxMyAxOC42MDYsOC4yMjQgMTkuNjAzLDguMjI0IEwxOS42MDMsOC4yMjQgWiBNMjMuMDEyLDcuNDAxIEwyOC4zNzQsNy40MDEgTDI4LjM3NCw1LjQwMSBMMjMuMDEyLDUuNDAxIEwyMy4wMTIsNy40MDEgWiBNMzIuMTczLDQzLjgyNiBMMTUuODEyLDQzLjgyNiBDMTQuODEzLDQzLjgyNiAxNCw0My4wMjkgMTQsNDIuMDUgTDE0LDQwLjY0MSBMMzMuOTg2LDQwLjY0MSBMMzMuOTg2LDQyLjA1IEMzMy45ODYsNDMuMDI5IDMzLjE3Miw0My44MjYgMzIuMTczLDQzLjgyNiBMMzIuMTczLDQzLjgyNiBaIE0xNCwxMC44MDIgTDMzLjk4NiwxMC44MDIgTDMzLjk4NiwzOC42NDEgTDE0LDM4LjY0MSBMMTQsMjguOTQzIEwxNCwxMC44MDIgWiBNMTYuNjQ2LDQgTDMxLjMzOSw0IEMzMi43OTgsNCAzMy45ODYsNS4xNjcgMzMuOTg2LDYuNiBMMzMuOTg2LDguODAyIEwxNCw4LjgwMiBMMTQsNi42IEMxNCw1LjE2NyAxNS4xODcsNCAxNi42NDYsNCBMMTYuNjQ2LDQgWiBNMzEuMzU0LDIgTDMxLjMzOSwyIEwxNi42NDYsMiBDMTQuMDg0LDIgMTIsNC4wNjQgMTIsNi42IEwxMiw0Mi4wNSBDMTIsNDQuMTMyIDEzLjcxLDQ1LjgyNiAxNS44MTIsNDUuODI2IEwzMi4xNzMsNDUuODI2IEMzNC4yNzYsNDUuODI2IDM1Ljk4Niw0NC4xMzIgMzUuOTg2LDQyLjA1IEwzNS45ODYsNi42IEwzNS45ODYsNi41OTcgQzM1Ljk4Niw0LjA2NyAzMy45MSwyLjAwOCAzMS4zNTQsMiBMMzEuMzU0LDIgWiIgaWQ9IkZpbGwtMSIgZmlsbD0iIzIzMkYzRCIgLz48L2c+PC9zdmc+"/>
+<image class="sp-icon" x="56" y="187.33" width="48" height="48" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCI+PGcgaWQ9Ikljb24tUmVzb3VyY2UvR2VuZXJhbC1SZXNvdXJjZS9SZXNfTW9iaWxlLWNsaWVudF80OCIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjEiIGZpbGw9Im5vbmUiIGZpbGwtcnVsZT0iZXZlbm9kZCI+PHBhdGggZD0iTTE5LjYwMyw2LjEwOSBDMTkuNzczLDYuMTA5IDE5LjkxMSw2LjI0NyAxOS45MTEsNi40MTcgQzE5LjkxMSw2LjU4NiAxOS43NzMsNi43MjQgMTkuNjAzLDYuNzI0IEMxOS40MzMsNi43MjQgMTkuMjk1LDYuNTg2IDE5LjI5NSw2LjQxNyBDMTkuMjk1LDYuMjQ3IDE5LjQzMyw2LjEwOSAxOS42MDMsNi4xMDkgTDE5LjYwMyw2LjEwOSBaIE0xOS42MDMsOC4yMjQgQzIwLjYsOC4yMjQgMjEuNDExLDcuNDEzIDIxLjQxMSw2LjQxNyBDMjEuNDExLDUuNDIgMjAuNiw0LjYwOSAxOS42MDMsNC42MDkgQzE4LjYwNiw0LjYwOSAxNy43OTUsNS40MiAxNy43OTUsNi40MTcgQzE3Ljc5NSw3LjQxMyAxOC42MDYsOC4yMjQgMTkuNjAzLDguMjI0IEwxOS42MDMsOC4yMjQgWiBNMjMuMDEyLDcuNDAxIEwyOC4zNzQsNy40MDEgTDI4LjM3NCw1LjQwMSBMMjMuMDEyLDUuNDAxIEwyMy4wMTIsNy40MDEgWiBNMzIuMTczLDQzLjgyNiBMMTUuODEyLDQzLjgyNiBDMTQuODEzLDQzLjgyNiAxNCw0My4wMjkgMTQsNDIuMDUgTDE0LDQwLjY0MSBMMzMuOTg2LDQwLjY0MSBMMzMuOTg2LDQyLjA1IEMzMy45ODYsNDMuMDI5IDMzLjE3Miw0My44MjYgMzIuMTczLDQzLjgyNiBMMzIuMTczLDQzLjgyNiBaIE0xNCwxMC44MDIgTDMzLjk4NiwxMC44MDIgTDMzLjk4NiwzOC42NDEgTDE0LDM4LjY0MSBMMTQsMjguOTQzIEwxNCwxMC44MDIgWiBNMTYuNjQ2LDQgTDMxLjMzOSw0IEMzMi43OTgsNCAzMy45ODYsNS4xNjcgMzMuOTg2LDYuNiBMMzMuOTg2LDguODAyIEwxNCw4LjgwMiBMMTQsNi42IEMxNCw1LjE2NyAxNS4xODcsNCAxNi42NDYsNCBMMTYuNjQ2LDQgWiBNMzEuMzU0LDIgTDMxLjMzOSwyIEwxNi42NDYsMiBDMTQuMDg0LDIgMTIsNC4wNjQgMTIsNi42IEwxMiw0Mi4wNSBDMTIsNDQuMTMyIDEzLjcxLDQ1LjgyNiAxNS44MTIsNDUuODI2IEwzMi4xNzMsNDUuODI2IEMzNC4yNzYsNDUuODI2IDM1Ljk4Niw0NC4xMzIgMzUuOTg2LDQyLjA1IEwzNS45ODYsNi42IEwzNS45ODYsNi41OTcgQzM1Ljk4Niw0LjA2NyAzMy45MSwyLjAwOCAzMS4zNTQsMiBMMzEuMzU0LDIgWiIgaWQ9IkZpbGwtMSIgZmlsbD0iI0ZGRkZGRiIgLz48L2c+PC9zdmc+"/>
 <text class="sp-label" font-size="14" text-anchor="middle" x="80" y="256.88">Mobile app</text>
 </g>
 <g class="sp-node" data-id="gateway" data-size="md" data-icon="aws:api-gateway">

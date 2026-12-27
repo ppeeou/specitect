@@ -54,6 +54,7 @@ pnpm specitect render examples/web-3tier.specitect.yaml -o out.svg
 pnpm specitect render examples/web-3tier.specitect.yaml -o out.svg --theme dark --set sp-font-size=16px
 pnpm specitect render examples/multi-region-dr.specitect.yaml -o out.svg --compact       # groups run across the flow: narrower
 pnpm specitect render examples/saas-platform.specitect.yaml -o out.svg --max-width 1200   # picks the first arrangement that fits
+pnpm specitect render examples/web-3tier.specitect.yaml -o out.png                        # PNG, needs @resvg/resvg-js
 pnpm specitect icons queue                             # Find icon names
 pnpm specitect theme > company.css                     # Start a theme
 ```

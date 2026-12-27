@@ -49,6 +49,29 @@ export async function loadInstalledPacks(packages: string[] = DEFAULT_PACK_PACKA
   return packs.filter((pack): pack is IconPack => pack !== undefined);
 }
 
+/**
+ * Convert an SVG from `render` to a PNG. Render it with `inlineVars: true`: the converter does
+ * not know CSS variables. Needs the optional package `@resvg/resvg-js`.
+ */
+export async function svgToPng(svg: string): Promise<Uint8Array> {
+  type ResvgModule = { Resvg: new (svg: string, options?: object) => { render(): { asPng(): Uint8Array } } };
+  let resvg: ResvgModule | undefined;
+  for (const load of [
+    () => import(pathToFileURL(createRequire(join(process.cwd(), 'noop.js')).resolve('@resvg/resvg-js')).href),
+    () => import('@resvg/resvg-js' as string),
+  ]) {
+    try {
+      const loaded = (await load()) as ResvgModule & { default?: ResvgModule };
+      resvg = loaded.Resvg ? loaded : loaded.default;
+      if (resvg?.Resvg) break;
+    } catch {
+      // Not installed here; try the next location.
+    }
+  }
+  if (!resvg?.Resvg) throw new Error('PNG output needs the package @resvg/resvg-js. Install it with: npm install @resvg/resvg-js');
+  return new resvg.Resvg(svg, { font: { loadSystemFonts: true } }).render().asPng();
+}
+
 /** Turn a `--theme` value into a CSS layer: a built-in name, or a path to a CSS file. */
 export function loadThemeLayer(nameOrPath: string): string {
   const builtin = builtinThemes[nameOrPath];

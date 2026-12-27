@@ -58,6 +58,6 @@ Points to consider if it is built:
 - **Theme colors:** drawn in one color with `currentColor`, they can follow the theme. Today every icon is embedded with `<image>`, which CSS cannot reach, so this pack needs its SVG inlined in the diagram. Let each pack choose how it is embedded and keep the AWS pack on `<image>`. Inlining needs scripts and event attributes removed and ids made unique.
 - **Linking abstract and concrete layers:** showing one node as `generic:database` in an abstract diagram and as `aws:rds` in a concrete one needs several views from one spec. Design it together with the "several views" item in the roadmap.
 
-## Known limitations
+## Icons in dark themes
 
-- In dark themes the AWS icons drawn as black lines (`aws:user`, `aws:mobile-client`) are hard to see. The source has `-dark` variants (`aws:user-dark`), but they are not chosen automatically.
+- A theme can name an icon variant with `--sp-icon-variant`. The dark theme sets `dark`, so `aws:user` is drawn with `aws:user-dark`, which the source provides for its line icons. An icon without that variant is used as it is. This selects another original; it does not modify one.

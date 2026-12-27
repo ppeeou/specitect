@@ -137,9 +137,20 @@ Two things the runs showed, both then addressed in the guide:
 
 The microservices agent reported that the overlap warning came from `validate`. The call log shows it came from `render`; `validate` does not lay the diagram out.
 
+## Round 5: the two guide changes
+
+Two Haiku runs on the same briefs, after the guide changes from round 4:
+
+| Run | Result |
+|---|---|
+| Multi-region | Valid on first `validate`, nothing invented. The region "to be reviewed next year" is now a `planned` node with that note as its sublabel. No `step`, because the brief states no order. Chose `down`: 672 x 1833 |
+| Microservices | Valid on first `validate`, nothing invented. `step` on four edges of the order flow instead of seven, reported as its own reading of the brief. Monitoring `planned`, CI/CD left out. Chose `down`: 866 x 1884 |
+
+One new finding: the microservices run tagged the database `critical`, which the brief does not say. The guide now says to use `critical` only for what the source calls critical. It also now says that groups and edges take tags, and gives an example of an edge to a group, both asked for in the multi-region report.
+
 ## Not verified
 
-- The two message changes made after round 3 and the two guide changes made after round 4 have not been tried with an LLM.
+- The two message changes made after round 3 and the guide changes made after round 5 have not been tried with an LLM.
 - `count`, `bidirectional` and edges to a group were not used by any run, so only the tests and the feature-tour example exercise them.
 - Added after round 3, see round 4 below: `sublabel`, `count`, `step`, `bidirectional`, and edges that end at a group.
 - Not addressed from the review: overlapping boundaries. A node still belongs to one group.

@@ -30,7 +30,7 @@ The core does not depend on icon packs. If no pack is present, it draws boxes wi
 | `render.ts` | Layout to SVG string |
 | `icons.ts` | Icon packs (Iconify JSON, SVG), search, aliases |
 | `guide.ts` | Writing guide for LLMs |
-| `node.ts` | Everything that needs the file system: icon folders, installed packs, theme files |
+| `node.ts` | Everything that needs the file system or a native package: icon folders, installed packs, theme files, PNG conversion |
 | `cli.ts` | Command line |
 | `index.ts` | Public API usable in browsers. Does not use file system |
 
@@ -50,7 +50,7 @@ buildTheme(input?: { layers?: string[]; vars?: Record<string, string> }): Theme
 specitect guide | schema | theme [name]
 specitect validate <file...> [--json] [--strict]
 specitect render <file...> [-o file | --out-dir dir] [--theme name|file]... [--set var=value]...
-                           [--compact] [--max-width px] [--scale n] [--fluid] [--flatten] [--json] [--strict]
+                           [--compact] [--max-width px] [--scale n] [--fluid] [--flatten] [--png] [--json] [--strict]
 specitect icons [query] [--json] [--limit n]
 Common: --icons <dir>=<prefix>, --no-default-icons, use "-" for standard input instead of a file
 Exit codes: 0 normal, 1 spec issues, 2 invalid usage
@@ -78,4 +78,6 @@ A `font-size` set in a CSS rule is invisible to layout, so text overflows. A `th
 - **Group names are drawn above the edges** on a backdrop, in a second `.sp-group` element, because in compact layouts a line that enters a group from above would otherwise run through its name.
 - **Group-level cycles cannot be drawn well.** A node outside a group that both calls into the group and is called from it gets a line around the whole diagram. The guide steers authors away from the usual cause, a provider-wide group such as "AWS".
 - **Security:** All text in specs is escaped. Icons are inserted as `<image>` so scripts inside cannot execute. Theme CSS is wrapped in CDATA.
-- **One page, multiple diagrams with different themes:** Since all rules start with `.specitect`, inline insertion affects each other. Using `<img>` avoids this issue. This is not yet resolved.
+- **Several diagrams in one page.** Every rule in the SVG is rewritten from `.specitect` to `.specitect[data-theme="<id>"]`, where the id is a hash of the theme. Diagrams with different themes can be inlined in one page without styling each other; diagrams with the same theme carry the same rules. Themes are still written with plain `.specitect`.
+- **Browser.** `index.ts` uses no Node-only module. `pnpm --filter specitect check:browser` bundles it for a browser and fails if that changes. The bundle was run in Chrome on 2026-12-27: parse, a dark compact render and the inlined SVG all worked. It is about 4 MB before minification, most of it ELK.
+- **PNG.** `svgToPng` in `node.ts` converts with the optional package `@resvg/resvg-js`. The converter knows no CSS variables, so the CLI renders with values written out. It picks fonts from the system, so weights can differ from a browser.
