@@ -21,10 +21,12 @@ Verified: every example renders in four themes without overlap or overflow, with
 
 ### Layout quality
 - [x] Compact layout (`--compact`): the inside of every group runs across the flow, and `--max-width` tries it
-- [ ] In compact layouts an edge leaves a group on the side that faces the outer flow, which adds a detour inside the group. Letting ELK choose the side gave straight inner edges and bent outer ones; neither is clean
 - [x] Compact is wider, not narrower, for diagrams with few groups and many edges between them. `--max-width` skips it then, and `--compact` on its own warns (`compact-wider`)
-- [ ] About 20 nodes with many edges between groups still do not fit 1000 px: an agent-written spec reaches 1235 px at best, because its VPC is 1187 px wide on its own. Laying out the inside of a group in several rows would be the next step
-- [ ] Large diagrams (30 nodes and more) are tall: 32 nodes are 1188 x 2520 at best
+
+Open, each tried and not solved. What was tried is in ARCHITECTURE.md, "What did not work":
+- [ ] In compact layouts an edge leaves a group on the side that faces the outer flow, which adds a detour inside the group
+- [ ] About 20 nodes with many edges between groups still do not fit 1000 px: an agent-written spec reaches 1235 px at best, because its VPC is 1187 px wide on its own. It needs the inside of a group laid out in several rows, which ELK's layering strategies do not give reliably
+- [ ] Large diagrams (30 nodes and more) are tall: 32 nodes are 1188 x 2520 at best. The same limit: every row is one layer
 
 ### Expressiveness
 - [x] Text that is visible in an image (`sublabel`), replica counts (`count`), a numbered flow (`step`), edges in both directions (`bidirectional`), edges that end at a group

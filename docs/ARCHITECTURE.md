@@ -59,6 +59,24 @@ Common: --icons <dir>=<prefix>, --no-default-icons, use "-" for standard input i
 Exit codes: 0 normal, 1 spec issues, 2 invalid usage
 ```
 
+## What did not work
+
+Recorded so that it is not tried again without a new idea. All of it was tested on the examples and on two agent-written specs of about 20 nodes.
+
+| Goal | Tried | Result |
+|---|---|---|
+| Turn back the right edge of a cycle | ELK `MODEL_ORDER` cycle breaking | Turned back every edge that points to an earlier node, cycle or not |
+| | ELK `GREEDY_MODEL_ORDER` | Chose well, but ELK routes an edge it has turned back around the whole diagram. Replaced by breaking cycles before ELK |
+| | ELK `feedbackEdges` | Made the returning edge enter on the far side |
+| Fold a wide layout into rows | ELK `wrapping.strategy` | No effect with nested groups |
+| Fewer nodes in one row | ELK layering `STRETCH_WIDTH` | Does not terminate on a 20-node spec with nested groups |
+| | ELK layering `COFFMAN_GRAHAM` with `layerBound` | 9% narrower and 15% taller alone; does not terminate inside the `maxWidth` search |
+| | ELK layering `MIN_WIDTH`, `LONGEST_PATH` | 6 to 9% narrower, up to 30% taller. Not worth a second code path |
+| Narrower with nested groups | A direction per group under `INCLUDE_CHILDREN` | Ignored by ELK. Done instead by laying groups out separately (compact) |
+| | Alternating the direction with each level of nesting | Little width saved, edges tangled |
+| Straighter edges in compact layouts | Ports on the node, on the side of the group border the edge crosses | Edges leave on the right side, but ELK still runs them along the inner flow first. One example got narrower, the 20-node example 11% wider |
+| Unconnected nodes after the rest | ELK `considerModelOrder.components` | No effect. They are placed in a row below the diagram instead |
+
 ## MCP server (`packages/mcp`)
 
 A thin layer over the public API, built with the official SDK (`@modelcontextprotocol/sdk`) so that the protocol is not ours to keep up with. `tools.ts` registers five tools; their text output is the same as the CLI's, which is what the LLM evaluation exercised. `render` adds one thing the CLI cannot: it returns the result as a PNG image, scaled to at most 1600 px on its longest side, so an agent can look at the diagram and correct the spec. It writes a file only when `output` is given, and only `.svg` or `.png`. The server's `instructions` tell the client the order of work: `guide`, `validate`, `render`.
