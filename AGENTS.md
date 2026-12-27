@@ -47,7 +47,7 @@ docs                     documentation
 
 ## Rules
 
-1. Keep the "User requirements" in DECISIONS.md. "Design decisions" may change with a reason; update the document when they do.
+1. Keep the "Project requirements" in DECISIONS.md. "Design decisions" may change with a reason; update the document when they do.
 2. **Everything in the repository is in English:** code, comments, docs, examples, CLI output. This keeps token use low for agents reading it. The language of a diagram is chosen where the tool is used: text in a spec can be in any language. The only non-English text is `examples/localized-korean.specitect.yaml` and a few CJK strings in tests, which exist to test CJK layout.
 3. A spec carries meaning only. No coordinates, pixel sizes, colors or fonts. Size is set with `size` (sm, md, lg) and theme variables.
 4. The same spec and theme always give the same output.
@@ -55,7 +55,7 @@ docs                     documentation
 6. When the format changes, update `schema.ts`, `guide.ts`, SPEC_FORMAT.md and the examples together. `guide.test.ts` fails if the guide and the schema disagree.
 7. Theme variables and class names are public API. When they change, update THEMING.md and note the compatibility impact.
 8. Add icons only from the sources and under the terms in ASSETS.md. Never modify AWS icons.
-9. Commit, publish to npm or create a public repository only when the user asks.
+9. Commit, publish to npm or create a public repository only when the project owner asks.
 
 ## Checking the picture
 
@@ -63,8 +63,7 @@ Tests check overlap and overflow geometrically. They cannot tell whether a diagr
 
 ```sh
 pnpm specitect render examples/web-3tier.specitect.yaml -o /tmp/a.svg
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
-  --window-size=1371,447 --screenshot=/tmp/a.png file:///tmp/a.svg
+chrome --headless=new --hide-scrollbars --window-size=1371,447 --screenshot=/tmp/a.png file:///tmp/a.svg
 ```
 
-Use the size that `render` prints for `--window-size`. Check a spec with a cycle (`examples/rag-chatbot.specitect.yaml`) and one without (`examples/data-pipeline.specitect.yaml`): layout options that fix one have broken the other before.
+`chrome` stands for any Chrome or Chromium binary. Use the size that `render` prints for `--window-size`. Check a spec with a cycle (`examples/rag-chatbot.specitect.yaml`) and one without (`examples/data-pipeline.specitect.yaml`): layout options that fix one have broken the other before.

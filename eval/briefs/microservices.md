@@ -1,4 +1,4 @@
-Meeting notes - shop backend structure (attendees: team lead Park, Kim, Lee)
+Meeting notes - shop backend structure (attendees: the team lead and two engineers)
 
 1. Infrastructure
  - One VPC in the AWS Seoul region.
@@ -9,10 +9,10 @@ Meeting notes - shop backend structure (attendees: team lead Park, Kim, Lee)
  - ALB -> ingress -> routed to each service
  - Three services: order, product, payment
  - Order service: saves orders in Aurora PostgreSQL. When an order is created it publishes an event to a Kafka (MSK) topic
- - Payment service: subscribes to that Kafka event and processes the payment. It calls the API of an external payment provider (Toss Payments)
+ - Payment service: subscribes to that Kafka event and processes the payment. It calls the API of an external payment provider
  - Product service: looks in Redis (ElastiCache) first and reads from Aurora if it is not there
 
 3. Other
  - Monitoring: Datadog or CloudWatch, not decided yet. Back to this next meeting.
- - Kim: CI/CD currently runs on GitHub Actions. (Agreed not to put it in this diagram.)
+ - One engineer: CI/CD currently runs on GitHub Actions. (Agreed not to put it in this diagram.)
  - Next meeting: Thursday 2 pm

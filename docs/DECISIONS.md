@@ -1,6 +1,6 @@
 # Decision record
 
-## User requirements (confirmed)
+## Project requirements (confirmed)
 
 - Build a library that draws system architecture from a spec.
 - The tool teaches how to write the spec in a way that suits LLMs.
@@ -27,7 +27,7 @@ How "freely modifiable, flexible in size, agent-friendly" was implemented:
 | Flexible in size | Fonts, icons, padding and spacing are CSS variables, and changing them lays the diagram out again. Per node there is `size` (sm, md, lg); for the whole picture `--set`, `--scale` and `--fluid`. Long labels wrap. |
 | Agent-friendly | `guide`, `schema`, `--json`, standard input, stable error codes with fix hints, all problems reported at once, fixed exit codes, deterministic output. |
 
-How "the language is chosen where the library is used" is read: text in a spec (titles, labels, descriptions) can be in any language, and the guide tells the author to follow the language of the source material. CLI messages and the guide exist in English only, which the user confirmed is enough.
+How "the language is chosen where the library is used" is read: text in a spec (titles, labels, descriptions) can be in any language, and the guide tells the author to follow the language of the source material. CLI messages and the guide exist in English only, which is confirmed to be enough.
 
 ## Design decisions (implemented; may change with a reason)
 
@@ -52,12 +52,12 @@ Dependencies: `elkjs` 0.12.2 (EPL-2.0 OR GPL-3.0-or-later), `yaml` 2.9.1 (ISC), 
 
 - npm, PyPI, GitHub account: all unused. No GitHub repository with this name.
 - `specitect.com`, `specitect.dev`: no registration found. `.io`: not determined.
-- Trademarks (KIPRIS, USPTO): **not checked**.
+- Trademark registries: **not checked**.
 - The name has not been reserved anywhere. Check again right before publishing.
 - The JSON Schema `$id` in `schema.ts` points to `https://specitect.dev/...`. Change it if the domain is not obtained.
 
 ## Open
 
-- Where the GitHub repository lives and when to publish to npm. Needs the user's approval.
+- Where the GitHub repository lives and when to publish to npm. Needs the project owner's approval.
 - The copyright holder named in LICENSE. Currently "Specitect contributors".
-- Whether and when to build the own icon set. The user confirmed that "abstract layers" means logical diagrams drawn with vendor-neutral concepts (database, queue, service). Design notes are in [ASSETS.md](ASSETS.md).
+- Whether and when to build the own icon set. It is confirmed that "abstract layers" means logical diagrams drawn with vendor-neutral concepts (database, queue, service). Design notes are in [ASSETS.md](ASSETS.md).

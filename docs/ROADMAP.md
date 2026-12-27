@@ -21,7 +21,7 @@ Verified: every example renders without overlap or overflow in four themes (test
 - [ ] Confirm the core runs in a browser (bundle `index.ts`)
 - [ ] CSS collisions when diagrams with different themes are inlined in one page
 - [ ] Test on Windows and Linux. Set up CI
-- [ ] Check the name and trademarks again, then publish to GitHub and npm with the user's approval
+- [ ] Check the name and trademarks again, then publish to GitHub and npm with the project owner's approval
 
 ### Later
 - PNG output. Two of six evaluation agents converted the SVG to PNG on their own to look at it, and `--flatten` does not help with macOS `sips`

@@ -80,7 +80,7 @@ function balance(words: string[], count: number, width: (s: string) => number, m
 
 /**
  * Word wrap. The number of lines is the fewest that fit; within that, lines are evened out,
- * so "Toss Payments (external PG)" breaks before the parenthesis rather than inside it.
+ * so "Payment provider (external API)" breaks before the parenthesis rather than inside it.
  * Words longer than the line are broken by character, which also wraps CJK text.
  */
 export function wrapText(text: string, maxWidth: number, fontSize: number, factor = 1): string[] {

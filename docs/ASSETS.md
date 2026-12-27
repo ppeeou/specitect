@@ -49,7 +49,7 @@ A pack is either Iconify JSON (`format: 'iconify'`) or SVG documents by name (`f
 
 ## Own icon set (under review, not implemented)
 
-The user raised this on 2026-12-27. For abstract layers, that is diagrams drawn with vendor-neutral concepts ("database" rather than "AWS RDS"), there are no icons that can be changed freely. The AWS pack has `generic-database` and similar, but they may not be modified.
+Raised on 2026-12-27. For abstract layers, that is diagrams drawn with vendor-neutral concepts ("database" rather than "AWS RDS"), there are no icons that can be changed freely. The AWS pack has `generic-database` and similar, but they may not be modified.
 
 Points to consider if it is built:
 
