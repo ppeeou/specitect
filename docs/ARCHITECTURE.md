@@ -14,6 +14,7 @@ YAML/JSON ─ parse ─▶ Spec ─ computeLayout ─▶ Layout ─ toSvg ─▶
 | `specitect` | Core API and CLI | MIT |
 | `@specitect/icons-aws` | AWS icon pack | Icons CC-BY-ND 2.0, code MIT |
 | `@specitect/icons-k8s` | Kubernetes icon pack | Icons Apache-2.0 or CC-BY-4.0, code MIT |
+| `@specitect/icons-generic` | Vendor-neutral concept icons, drawn for this project | MIT |
 
 The core does not depend on icon packs. If no pack is present, it draws boxes with only labels. Packs export data only and do not import the core.
 
@@ -77,7 +78,7 @@ A `font-size` set in a CSS rule is invisible to layout, so text overflows. A `th
 - **Compact layout** (`computeLayout(..., { groups: 'cross' })`, `--compact`). ELK cannot give groups their own direction while it routes edges through group borders, so in this mode each group is laid out on its own and every edge that passes a group border is cut there: one piece inside, one outside, joined at a zero-size port on the border. The port sits on the side that faces the flow outside the group. The pieces are joined back into one line, and the label goes on the piece in the container that both ends share. The top level keeps the direction of the diagram and every group runs across it. Alternating the direction with each level of nesting was tried first: it saved little width and tangled the edges. ELK's own wrapping of a layered layout into rows does nothing with nested groups.
 - **Group names are drawn above the edges** on a backdrop, in a second `.sp-group` element, because in compact layouts a line that enters a group from above would otherwise run through its name.
 - **Group-level cycles cannot be drawn well.** A node outside a group that both calls into the group and is called from it gets a line around the whole diagram. The guide steers authors away from the usual cause, a provider-wide group such as "AWS".
-- **Security:** All text in specs is escaped. Icons are inserted as `<image>` so scripts inside cannot execute. Theme CSS is wrapped in CDATA.
+- **Security:** All text in specs is escaped. Icons are inserted as `<image>` so scripts inside cannot execute. Icons from a pack marked `themable` are drawn into the document instead, after scripts, styles, links, ids and event attributes are removed (`inlineIcon`). Theme CSS is wrapped in CDATA.
 - **Several diagrams in one page.** Every rule in the SVG is rewritten from `.specitect` to `.specitect[data-theme="<id>"]`, where the id is a hash of the theme. Diagrams with different themes can be inlined in one page without styling each other; diagrams with the same theme carry the same rules. Themes are still written with plain `.specitect`.
 - **Browser.** `index.ts` uses no Node-only module. `pnpm --filter specitect check:browser` bundles it for a browser and fails if that changes. The bundle was run in Chrome on 2026-12-27: parse, a dark compact render and the inlined SVG all worked. It is about 4 MB before minification, most of it ELK.
 - **PNG.** `svgToPng` in `node.ts` converts with the optional package `@resvg/resvg-js`. The converter knows no CSS variables, so the CLI renders with values written out. It picks fonts from the system, so weights can differ from a browser.

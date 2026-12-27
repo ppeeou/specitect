@@ -1,2 +1,7 @@
 packages:
   - packages/*
+
+# esbuild works without its install script (the binary comes from its platform package),
+# so the script is left unrun rather than approved.
+allowBuilds:
+  esbuild: false

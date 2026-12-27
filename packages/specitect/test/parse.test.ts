@@ -164,5 +164,5 @@ test('unknown icon is a warning with similar names', () => {
 
 test('unknown icon pack lists the available packs', () => {
   const d = only(parse(VALID.replace('label: API', 'label: API\n    icon: gcp:run'), { icons }).diagnostics, 'unknown-icon-pack');
-  assert.match(d.hint!, /aws, k8s/);
+  assert.match(d.hint!, /aws, k8s, generic/);
 });

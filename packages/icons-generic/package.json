@@ -1,0 +1,10 @@
+{
+  "name": "@specitect/icons-generic",
+  "version": "0.0.0",
+  "description": "Vendor-neutral concept icons for Specitect. MIT: change them freely.",
+  "license": "MIT",
+  "type": "module",
+  "exports": { ".": { "types": "./index.d.ts", "default": "./index.js" } },
+  "files": ["index.js", "index.d.ts", "icons.js", "aliases.json", "README.md"],
+  "scripts": { "test": "node --test" }
+}

@@ -15,7 +15,7 @@
 - **Learn from similar tools.** Summary in [PRIOR_ART.md](PRIOR_ART.md). (2026-12-27)
 - **Freely modifiable, flexible in size, agent-friendly.** (2026-12-27)
 - **AWS icons cannot be modified, and that limit is accepted.** "Freely modifiable" applies to everything outside the icon. (2026-12-27)
-- **An own, freely modifiable icon set is under review.** It may be needed when connecting to abstract layers. Not built yet. (2026-12-27)
+- **An own, freely modifiable icon set**, for connecting to abstract layers. Built as the `generic` pack: 28 concept icons, MIT, colored by the theme. (2026-12-27)
 - **Everything inside the library is in English** (code, docs, examples), to use fewer tokens. The language is chosen where the library is used. (2026-12-27)
 - **CLI messages and the guide are English only.** No translations are needed. (2026-12-27)
 
@@ -41,12 +41,12 @@ How "the language is chosen where the library is used" is read: text in a spec (
 | Theme | One CSS file; sizes are CSS variables too | One thing for the user to deal with. Layout reads the size variables in the `.specitect` block |
 | Sizes in the output | Sizes are SVG attributes, colors are CSS | Layout and picture cannot drift apart |
 | Icon formats | Iconify JSON and folders of SVG files | Reuses Iconify packs and company icons as they are |
-| Icon embedding | `<image>` with a data URI | Leaves the artwork untouched and isolated from outside CSS and scripts |
+| Icon embedding | `<image>` with a data URI; packs marked `themable` are drawn into the diagram | Leaves licensed artwork untouched and isolated; lets our own icons follow the theme |
 | Cycles | `GREEDY_MODEL_ORDER` cycle breaking | Nodes listed first stay in front; flows without a cycle are left alone. See ARCHITECTURE.md |
 | Width | Tight default spacing, labeled edges share the layer gap, a compact layout where groups run across the flow, and `--max-width`, which picks the first arrangement that fits | Nested groups make a left-to-right diagram wide, and ELK alone can neither fold it nor turn the groups. See ARCHITECTURE.md |
 | Visible detail | `sublabel`, `count` and `step` are fields, not label text | Labels had grown long because `description` is invisible in an image, and numbers written in labels cannot be styled or checked |
 | Planned items | A `planned` tag, drawn faded | Leaving undecided items out hid the fact that a decision is pending |
-| Packages | pnpm workspace, three packages | Core and icons have different licenses |
+| Packages | pnpm workspace, four packages | Core and icons have different licenses |
 | Tests | `node --test` running the `.ts` sources | No extra tooling |
 
 Optional: `@resvg/resvg-js` 2.6.2 (MPL-2.0), only for PNG output and only when installed. Development only: `esbuild` (MIT), for the browser bundle check.
@@ -65,4 +65,4 @@ Dependencies: `elkjs` 0.12.2 (EPL-2.0 OR GPL-3.0-or-later), `yaml` 2.9.1 (ISC), 
 
 - Where the GitHub repository lives and when to publish to npm. Needs the project owner's approval.
 - The copyright holder named in LICENSE. Currently "Specitect contributors".
-- Whether and when to build the own icon set. It is confirmed that "abstract layers" means logical diagrams drawn with vendor-neutral concepts (database, queue, service). Design notes are in [ASSETS.md](ASSETS.md).
+- How to link an abstract layer to a concrete one. "Abstract layers" means logical diagrams drawn with vendor-neutral concepts (database, queue, service), which the `generic` pack now covers. Showing the same node both ways needs several views from one spec, which is not designed yet.

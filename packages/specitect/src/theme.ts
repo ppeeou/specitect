@@ -43,6 +43,7 @@ export const BASE_CSS = `.specitect {
   --sp-bg: #ffffff;
   --sp-text: #0f172a;
   --sp-muted: #475569;
+  --sp-icon-color: #334155;
   --sp-node-bg: #ffffff;
   --sp-node-border: #cbd5e1;
   --sp-group-bg: rgba(100, 116, 139, 0.06);
@@ -63,6 +64,7 @@ export const BASE_CSS = `.specitect {
 
 .specitect .sp-node-box { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
 .specitect .sp-label { font-weight: 500; }
+.specitect .sp-icon { color: var(--sp-icon-color); }
 .specitect .sp-sublabel { fill: var(--sp-muted); }
 .specitect .sp-node-stack { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
 .specitect .sp-count-bg { fill: var(--sp-muted); }
@@ -99,6 +101,7 @@ const DARK_CSS = `.specitect {
   --sp-bg: #0b1220;
   --sp-text: #e2e8f0;
   --sp-muted: #94a3b8;
+  --sp-icon-color: #cbd5e1;
   --sp-node-bg: #111c30;
   --sp-node-border: #334155;
   --sp-group-bg: rgba(148, 163, 184, 0.07);

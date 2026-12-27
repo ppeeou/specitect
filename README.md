@@ -37,7 +37,7 @@ edges:
 - **Agent-friendly:** Reading just `specitect guide` allows LLMs to write specs. Validation errors come with location, cause, and fix suggestions, and can also be retrieved in `--json` format.
 - **Freely modifiable:** Themes are a single CSS file. All elements can be customized by specifying classes, kinds, tags, or IDs.
 - **Flexible sizing:** Font size, icons, margins, and spacing can be changed via CSS variables, which will recalculate the layout accordingly.
-- **Well-known assets:** Provides 871 AWS icons and 40 Kubernetes icons. Iconify format packs and company-specific SVG folders are also supported.
+- **Well-known assets, and our own:** Provides 871 AWS icons, 40 Kubernetes icons and 28 vendor-neutral concept icons that follow the theme color and can be changed freely. Iconify format packs and company-specific SVG folders are also supported.
 - **Consistent results:** The same spec and theme always produce the same SVG.
 - **More than boxes and arrows:** Sublabels, instance counts, numbered steps, two-way edges and edges to a group. See [examples/feature-tour.specitect.yaml](examples/feature-tour.specitect.yaml).
 - **Any language:** Text in a spec can be in any language. See [examples/localized-korean.specitect.yaml](examples/localized-korean.specitect.yaml).

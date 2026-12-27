@@ -51,6 +51,31 @@ export interface RenderResult {
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const num = (v: number) => String(Math.round(v * 100) / 100);
 
+/**
+ * A themable icon as a nested <svg>, so that `currentColor` in it resolves to the theme's icon
+ * color. Anything that could run, load or restyle is removed: the icon becomes part of the document.
+ */
+function inlineIcon(icon: PlacedIcon): string {
+  const source = icon.icon.svg;
+  const open = /<svg\b([^>]*)>/i.exec(source);
+  const close = source.lastIndexOf('</svg>');
+  if (!open || close < 0) return '';
+  const attrs = open[1]!
+    .replace(/\s(?:xmlns(?::\w+)?|width|height|x|y|class|id|style)\s*=\s*(?:"[^"]*"|'[^']*')/gi, '')
+    .replace(/\son\w+\s*=\s*(?:"[^"]*"|'[^']*')/gi, '')
+    .trim();
+  const inner = source
+    .slice(open.index + open[0].length, close)
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<(script|style|foreignObject)\b[\s\S]*?<\/\1\s*>/gi, '')
+    .replace(/<(script|style|foreignObject)\b[^>]*\/>/gi, '')
+    .replace(/\son\w+\s*=\s*(?:"[^"]*"|'[^']*')/gi, '')
+    .replace(/\s(?:xlink:)?href\s*=\s*(?:"(?!#)[^"]*"|'(?!#)[^']*')/gi, '')
+    .replace(/\sid\s*=\s*(?:"[^"]*"|'[^']*')/gi, '');
+  const viewBox = /\bviewBox\s*=/i.test(attrs) ? '' : ` viewBox="0 0 ${num(icon.icon.width)} ${num(icon.icon.height)}"`;
+  return `<svg class="sp-icon" x="${num(icon.x)}" y="${num(icon.y)}" width="${num(icon.width)}" height="${num(icon.height)}"${viewBox}${attrs ? ` ${attrs}` : ''}>${inner}</svg>`;
+}
+
 /** A short, stable id for a text (FNV-1a). */
 function hash(text: string): string {
   let h = 0x811c9dc5;
@@ -127,6 +152,7 @@ export function toSvg(spec: Spec, layout: Layout, theme: Theme, options: Pick<Re
   const t = theme.tokens;
   const encoded = new Map<string, string>();
   const image = (icon: PlacedIcon) => {
+    if (icon.icon.themable) return inlineIcon(icon);
     let data = encoded.get(icon.ref);
     if (!data) {
       data = toBase64(icon.icon.svg);

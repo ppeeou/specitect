@@ -1,0 +1,75 @@
+# A logical view: roles, not products, drawn with the vendor-neutral generic icons.
+# The same system with products named is event-driven-order.specitect.yaml.
+specitect: 1
+title: Order flow, logical view
+description: What happens to an order, without naming a vendor or product.
+direction: right
+groups:
+  - id: orders
+    label: Orders
+  - id: consumers
+    label: Event consumers
+nodes:
+  - id: customer
+    label: Customer
+    icon: generic:user
+  - id: app
+    label: Mobile app
+    icon: generic:mobile
+  - id: gateway
+    label: API gateway
+    icon: generic:gateway
+  - id: order-service
+    label: Order service
+    icon: generic:service
+    group: orders
+    size: lg
+  - id: order-store
+    label: Order store
+    icon: generic:database
+    group: orders
+    tags: [critical]
+  - id: events
+    label: Order events
+    icon: generic:stream
+  - id: payment
+    label: Payment
+    icon: generic:function
+    group: consumers
+  - id: notification
+    label: Notification
+    icon: generic:notification
+    group: consumers
+  - id: payment-provider
+    label: Payment provider
+    icon: generic:cloud
+    tags: [external]
+edges:
+  - from: customer
+    to: app
+  - from: app
+    to: gateway
+    label: place order
+    step: 1
+  - from: gateway
+    to: order-service
+  - from: order-service
+    to: order-store
+    label: save order
+    kind: data
+    step: 2
+  - from: order-service
+    to: events
+    label: order created
+    kind: async
+    step: 3
+  - from: events
+    to: payment
+    kind: async
+  - from: events
+    to: notification
+    kind: async
+  - from: payment
+    to: payment-provider
+    label: charge
+    step: 4

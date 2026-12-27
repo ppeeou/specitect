@@ -51,5 +51,6 @@ subcommand except `validate` and `render`, so the agent cannot read the guide.
 | [microservices.md](briefs/microservices.md) | CI/CD (excluded on purpose); the meeting | Monitoring (undecided) |
 | [rag.md](briefs/rag.md) | Bedrock (explicitly not used) | Redis cache, personal data filtering (undecided) |
 | [multi-region.md](briefs/multi-region.md) | The failover drill | Singapore region (next year) |
+| [logical.md](briefs/logical.md) | The budget meeting. No vendor icon should appear: the brief names roles only | Search (phase 2) |
 
 Until the `planned` tag existed (rounds 1 and 2), the items in the right column had to be left out.

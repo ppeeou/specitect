@@ -10,6 +10,7 @@ The packs are in `packages/icons-aws` and `packages/icons-k8s`. Each package REA
 |---|---|---|
 | `aws` | [awslabs/aws-icons-for-plantuml](https://github.com/awslabs/aws-icons-for-plantuml) v23.1, `dist/aws-icons-mermaid.json` (871 SVGs) | Icons CC-BY-ND 2.0, code MIT |
 | `k8s` | [kubernetes/community/icons](https://github.com/kubernetes/community/tree/master/icons) | Apache-2.0 or CC-BY-4.0, at your choice |
+| `generic` | Drawn for this project, `packages/icons-generic/icons.js` (28 icons) | MIT |
 
 ## Terms for distributing the AWS icons
 
@@ -41,22 +42,21 @@ Resources and infrastructure components use the `unlabeled` variants. The six co
 
 ## Other icon packs
 
-A pack is either Iconify JSON (`format: 'iconify'`) or SVG documents by name (`format: 'svg'`). The JSON of an `@iconify-json/*` package can be passed to `createPack`. Single-color Iconify icons use `currentColor`, which comes out black when the icon is embedded as an image. Not solved yet.
+A pack is either Iconify JSON (`format: 'iconify'`) or SVG documents by name (`format: 'svg'`). The JSON of an `@iconify-json/*` package can be passed to `createPack`. Single-color Iconify icons use `currentColor`, which comes out black when the icon is embedded as an image. Mark such a pack `themable` (see below) to have it follow the theme.
 
 ## Company icons
 
 `--icons ./icons=acme` adds a folder with a prefix, so `logo.svg` becomes `acme:logo`. In the library, use `directoryPack` from `specitect/node`.
 
-## Own icon set (under review, not implemented)
+## Own icon set: `generic`
 
-Raised on 2026-12-27. For abstract layers, that is diagrams drawn with vendor-neutral concepts ("database" rather than "AWS RDS"), there are no icons that can be changed freely. The AWS pack has `generic-database` and similar, but they may not be modified.
+`packages/icons-generic` holds 28 vendor-neutral concept icons drawn for this project: `generic:database`, `generic:queue`, `generic:service`, `generic:gateway`, `generic:user` and so on. They are for logical diagrams, where the source names a role and not a product, and for products that have no icon.
 
-Points to consider if it is built:
+- **License:** MIT. Unlike the AWS icons they may be changed freely. The artwork is one line per icon in `icons.js`.
+- **Theme colors:** they are one color, drawn with `currentColor`, and the pack is marked `themable`. A themable icon is drawn into the diagram as a nested `<svg>` instead of an embedded image, so it takes `--sp-icon-color`. Scripts, styles, links, ids and event attributes are removed first, because the icon becomes part of the document. The AWS and Kubernetes packs stay embedded images.
+- **Other one-color packs:** pass `themable: true` to `createPack` for artwork that uses `currentColor` and may be modified, for example an Iconify pack under a permissive license.
 
-- **Purpose:** concept icons for logical diagrams, such as `generic:database`, `generic:queue`, `generic:service`, `generic:cache`, `generic:storage`, `generic:user`, `generic:gateway`, `generic:function`. Prefix and list are not decided.
-- **License:** drawn by us, they can be MIT and freely modified. If an existing set is used, check first that modification and redistribution are allowed.
-- **Theme colors:** drawn in one color with `currentColor`, they can follow the theme. Today every icon is embedded with `<image>`, which CSS cannot reach, so this pack needs its SVG inlined in the diagram. Let each pack choose how it is embedded and keep the AWS pack on `<image>`. Inlining needs scripts and event attributes removed and ids made unique.
-- **Linking abstract and concrete layers:** showing one node as `generic:database` in an abstract diagram and as `aws:rds` in a concrete one needs several views from one spec. Design it together with the "several views" item in the roadmap.
+Not done: showing one node as `generic:database` in an abstract diagram and as `aws:rds` in a concrete one. That needs several views from one spec; see the roadmap. Today the two are separate specs, as in `examples/logical-order-flow` and `examples/event-driven-order`.
 
 ## Icons in dark themes
 

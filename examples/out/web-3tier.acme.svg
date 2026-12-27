@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="specitect" data-theme="1ey0en1" data-direction="right" viewBox="0 0 1234 374" width="1234" height="374" role="img" aria-label="Three-tier web service">
+<svg xmlns="http://www.w3.org/2000/svg" class="specitect" data-theme="ssfk71" data-direction="right" viewBox="0 0 1234 374" width="1234" height="374" role="img" aria-label="Three-tier web service">
 <title>Three-tier web service</title>
 <desc>Basic example with nested groups and synchronous calls</desc>
 <style><![CDATA[
-.specitect[data-theme="1ey0en1"] {
+.specitect[data-theme="ssfk71"] {
   /* Sizes. Layout reads these. */
   --sp-font-size: 14px;
   --sp-title-font-size: 20px;
@@ -35,6 +35,7 @@
   --sp-bg: #ffffff;
   --sp-text: #0f172a;
   --sp-muted: #475569;
+  --sp-icon-color: #334155;
   --sp-node-bg: #ffffff;
   --sp-node-border: #cbd5e1;
   --sp-group-bg: rgba(100, 116, 139, 0.06);
@@ -49,45 +50,46 @@
 
   font-family: var(--sp-font-family);
 }
-.specitect[data-theme="1ey0en1"] .sp-bg { fill: var(--sp-bg); }
-.specitect[data-theme="1ey0en1"] text { fill: var(--sp-text); }
-.specitect[data-theme="1ey0en1"] .sp-title { font-weight: 700; }
+.specitect[data-theme="ssfk71"] .sp-bg { fill: var(--sp-bg); }
+.specitect[data-theme="ssfk71"] text { fill: var(--sp-text); }
+.specitect[data-theme="ssfk71"] .sp-title { font-weight: 700; }
 
-.specitect[data-theme="1ey0en1"] .sp-node-box { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
-.specitect[data-theme="1ey0en1"] .sp-label { font-weight: 500; }
-.specitect[data-theme="1ey0en1"] .sp-sublabel { fill: var(--sp-muted); }
-.specitect[data-theme="1ey0en1"] .sp-node-stack { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
-.specitect[data-theme="1ey0en1"] .sp-count-bg { fill: var(--sp-muted); }
-.specitect[data-theme="1ey0en1"] .sp-count-text { fill: var(--sp-bg); font-weight: 600; }
-.specitect[data-theme="1ey0en1"] .sp-node[data-tags~="critical"] .sp-node-box { stroke: var(--sp-critical); stroke-width: 2; }
-.specitect[data-theme="1ey0en1"] .sp-node[data-tags~="external"] .sp-node-box { stroke-dasharray: 5 4; }
-.specitect[data-theme="1ey0en1"] .sp-node[data-tags~="planned"], .specitect[data-theme="1ey0en1"] .sp-group[data-tags~="planned"], .specitect[data-theme="1ey0en1"] .sp-edge[data-tags~="planned"] { opacity: 0.55; }
-.specitect[data-theme="1ey0en1"] .sp-node[data-tags~="planned"] .sp-node-box, .specitect[data-theme="1ey0en1"] .sp-group[data-tags~="planned"] .sp-group-box, .specitect[data-theme="1ey0en1"] .sp-edge[data-tags~="planned"] .sp-edge-line { stroke-dasharray: 2 4; }
+.specitect[data-theme="ssfk71"] .sp-node-box { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
+.specitect[data-theme="ssfk71"] .sp-label { font-weight: 500; }
+.specitect[data-theme="ssfk71"] .sp-icon { color: var(--sp-icon-color); }
+.specitect[data-theme="ssfk71"] .sp-sublabel { fill: var(--sp-muted); }
+.specitect[data-theme="ssfk71"] .sp-node-stack { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
+.specitect[data-theme="ssfk71"] .sp-count-bg { fill: var(--sp-muted); }
+.specitect[data-theme="ssfk71"] .sp-count-text { fill: var(--sp-bg); font-weight: 600; }
+.specitect[data-theme="ssfk71"] .sp-node[data-tags~="critical"] .sp-node-box { stroke: var(--sp-critical); stroke-width: 2; }
+.specitect[data-theme="ssfk71"] .sp-node[data-tags~="external"] .sp-node-box { stroke-dasharray: 5 4; }
+.specitect[data-theme="ssfk71"] .sp-node[data-tags~="planned"], .specitect[data-theme="ssfk71"] .sp-group[data-tags~="planned"], .specitect[data-theme="ssfk71"] .sp-edge[data-tags~="planned"] { opacity: 0.55; }
+.specitect[data-theme="ssfk71"] .sp-node[data-tags~="planned"] .sp-node-box, .specitect[data-theme="ssfk71"] .sp-group[data-tags~="planned"] .sp-group-box, .specitect[data-theme="ssfk71"] .sp-edge[data-tags~="planned"] .sp-edge-line { stroke-dasharray: 2 4; }
 
-.specitect[data-theme="1ey0en1"] .sp-group-box { fill: var(--sp-group-bg); stroke: var(--sp-group-boundary); stroke-width: 1; }
-.specitect[data-theme="1ey0en1"] .sp-group-label { fill: var(--sp-group-boundary); font-weight: 600; }
-.specitect[data-theme="1ey0en1"] .sp-group-label-bg { fill: var(--sp-bg); fill-opacity: 0.8; }
-.specitect[data-theme="1ey0en1"] .sp-group[data-kind="network"] .sp-group-box { stroke: var(--sp-group-network); stroke-width: 1.5; }
-.specitect[data-theme="1ey0en1"] .sp-group[data-kind="network"] .sp-group-label { fill: var(--sp-group-network); }
-.specitect[data-theme="1ey0en1"] .sp-group[data-kind="zone"] .sp-group-box { stroke: var(--sp-group-zone); stroke-width: 1.5; stroke-dasharray: 9 4; }
-.specitect[data-theme="1ey0en1"] .sp-group[data-kind="zone"] .sp-group-label { fill: var(--sp-group-zone); }
-.specitect[data-theme="1ey0en1"] .sp-group[data-kind="cluster"] .sp-group-box { stroke: var(--sp-group-cluster); stroke-width: 1.5; }
-.specitect[data-theme="1ey0en1"] .sp-group[data-kind="cluster"] .sp-group-label { fill: var(--sp-group-cluster); }
+.specitect[data-theme="ssfk71"] .sp-group-box { fill: var(--sp-group-bg); stroke: var(--sp-group-boundary); stroke-width: 1; }
+.specitect[data-theme="ssfk71"] .sp-group-label { fill: var(--sp-group-boundary); font-weight: 600; }
+.specitect[data-theme="ssfk71"] .sp-group-label-bg { fill: var(--sp-bg); fill-opacity: 0.8; }
+.specitect[data-theme="ssfk71"] .sp-group[data-kind="network"] .sp-group-box { stroke: var(--sp-group-network); stroke-width: 1.5; }
+.specitect[data-theme="ssfk71"] .sp-group[data-kind="network"] .sp-group-label { fill: var(--sp-group-network); }
+.specitect[data-theme="ssfk71"] .sp-group[data-kind="zone"] .sp-group-box { stroke: var(--sp-group-zone); stroke-width: 1.5; stroke-dasharray: 9 4; }
+.specitect[data-theme="ssfk71"] .sp-group[data-kind="zone"] .sp-group-label { fill: var(--sp-group-zone); }
+.specitect[data-theme="ssfk71"] .sp-group[data-kind="cluster"] .sp-group-box { stroke: var(--sp-group-cluster); stroke-width: 1.5; }
+.specitect[data-theme="ssfk71"] .sp-group[data-kind="cluster"] .sp-group-label { fill: var(--sp-group-cluster); }
 
-.specitect[data-theme="1ey0en1"] .sp-edge-line { fill: none; stroke: var(--sp-edge); stroke-width: 1.5; }
-.specitect[data-theme="1ey0en1"] .sp-edge-arrow { fill: var(--sp-edge); }
-.specitect[data-theme="1ey0en1"] .sp-edge[data-kind="async"] .sp-edge-line { stroke-dasharray: 5 4; }
-.specitect[data-theme="1ey0en1"] .sp-edge[data-kind="data"] .sp-edge-line { stroke: var(--sp-edge-data); }
-.specitect[data-theme="1ey0en1"] .sp-edge[data-kind="data"] .sp-edge-arrow { fill: var(--sp-edge-data); }
-.specitect[data-theme="1ey0en1"] .sp-edge-label-bg { fill: var(--sp-edge-label-bg); }
-.specitect[data-theme="1ey0en1"] .sp-edge-label { fill: var(--sp-muted); }
-.specitect[data-theme="1ey0en1"] .sp-step-badge { fill: var(--sp-edge); }
-.specitect[data-theme="1ey0en1"] .sp-edge[data-kind="data"] .sp-step-badge { fill: var(--sp-edge-data); }
-.specitect[data-theme="1ey0en1"] .sp-step { fill: var(--sp-bg); font-weight: 700; }
+.specitect[data-theme="ssfk71"] .sp-edge-line { fill: none; stroke: var(--sp-edge); stroke-width: 1.5; }
+.specitect[data-theme="ssfk71"] .sp-edge-arrow { fill: var(--sp-edge); }
+.specitect[data-theme="ssfk71"] .sp-edge[data-kind="async"] .sp-edge-line { stroke-dasharray: 5 4; }
+.specitect[data-theme="ssfk71"] .sp-edge[data-kind="data"] .sp-edge-line { stroke: var(--sp-edge-data); }
+.specitect[data-theme="ssfk71"] .sp-edge[data-kind="data"] .sp-edge-arrow { fill: var(--sp-edge-data); }
+.specitect[data-theme="ssfk71"] .sp-edge-label-bg { fill: var(--sp-edge-label-bg); }
+.specitect[data-theme="ssfk71"] .sp-edge-label { fill: var(--sp-muted); }
+.specitect[data-theme="ssfk71"] .sp-step-badge { fill: var(--sp-edge); }
+.specitect[data-theme="ssfk71"] .sp-edge[data-kind="data"] .sp-step-badge { fill: var(--sp-edge-data); }
+.specitect[data-theme="ssfk71"] .sp-step { fill: var(--sp-bg); font-weight: 700; }
 
 /* Example company theme: larger type, icon beside the label, brand colors.
    Use it with: specitect render <file> --theme examples/themes/acme.css */
-.specitect[data-theme="1ey0en1"] {
+.specitect[data-theme="ssfk71"] {
   /* Sizes: the diagram is laid out again for these. */
   --sp-font-size: 15px;
   --sp-icon-size: 36px;
@@ -108,8 +110,8 @@
 }
 
 /* Any element can be targeted by its class, kind, tag or id. */
-.specitect[data-theme="1ey0en1"] .sp-node[data-tags~="critical"] .sp-node-box { fill: #fde8e4; }
-.specitect[data-theme="1ey0en1"] .sp-edge[data-kind="async"] .sp-edge-line { stroke-dasharray: 2 4; }
+.specitect[data-theme="ssfk71"] .sp-node[data-tags~="critical"] .sp-node-box { fill: #fde8e4; }
+.specitect[data-theme="ssfk71"] .sp-edge[data-kind="async"] .sp-edge-line { stroke-dasharray: 2 4; }
 ]]></style>
 <rect class="sp-bg" width="1234" height="374"/>
 <text class="sp-title" font-size="20" text-anchor="start" x="28" y="48.5">Three-tier web service</text>

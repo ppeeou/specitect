@@ -143,8 +143,10 @@ Add \`--json\` to any command for machine-readable output.
   instead of repeating the node or writing the number in the label.
 - **Tags:** nodes, groups and edges all take \`tags\`. Use \`critical\` only for what the source
   calls critical or a single point of failure, not for whatever seems important.
-- **No icon exists:** many products (most SaaS and third-party APIs) have no icon. Leave \`icon\`
-  out; a labeled box is the expected result.
+- **Which icon:** use a vendor icon (\`aws:\`, \`k8s:\`) when the source names that product. When
+  the source names only a role (a database, a queue, a service), or the product has no icon,
+  use the vendor-neutral \`generic:\` pack: \`generic:database\`, \`generic:queue\`,
+  \`generic:service\`. If nothing fits, leave \`icon\` out; a labeled box is fine.
 
 ## Format
 
@@ -210,6 +212,7 @@ scheduled triggers and replication, \`data\` for reads and writes to a data stor
 ## Icons
 
 Find icon names with \`specitect icons <words>\`, for example \`specitect icons queue\`.
+\`specitect icons generic:\` lists a whole pack.
 Use a name exactly as printed; the short aliases it prints, such as \`aws:sqs\`, are valid too.
 An unknown icon is a warning and the node is drawn without one.
 A folder of your own SVG files can be added with \`--icons <dir>=<prefix>\`; \`logo.svg\` becomes \`<prefix>:logo\`.

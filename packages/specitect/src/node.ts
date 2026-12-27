@@ -9,7 +9,7 @@ import type { IconPack, PackDefinition } from './icons.ts';
 import { builtinThemes } from './theme.ts';
 
 /** Icon packages that are loaded automatically when installed. */
-export const DEFAULT_PACK_PACKAGES = ['@specitect/icons-aws', '@specitect/icons-k8s'];
+export const DEFAULT_PACK_PACKAGES = ['@specitect/icons-aws', '@specitect/icons-k8s', '@specitect/icons-generic'];
 
 /**
  * Use a folder of SVG files as an icon pack. `logo.svg` becomes `<prefix>:logo`.

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildTheme, parse, render } from '../src/index.ts';
+import { buildTheme, createPack, parse, render } from '../src/index.ts';
 import type { Box, Layout, Spec } from '../src/index.ts';
 import { VALID, exampleFiles, icons, readExample } from './helpers.ts';
 
@@ -263,6 +263,23 @@ test('a dark theme uses the dark variant of an icon when the pack has one', asyn
   assert.equal(icon(dark, 'api'), icons.resolve('aws:user-dark'));
   assert.notEqual(icons.resolve('aws:user-dark'), icons.resolve('aws:user'));
   assert.equal(icon(dark, 'order-db'), icons.resolve('aws:rds'), 'an icon without a variant is used as it is');
+});
+
+test('a themable icon is drawn into the diagram and takes the theme color', async () => {
+  const spec = specOf(VALID.replace('label: API', 'label: API\n    icon: generic:service').replace('label: Order DB', 'label: Order DB\n    icon: aws:rds'));
+  const { svg } = await render(spec, { icons, vars: { '--sp-icon-color': '#ff00aa' } });
+  assert.match(svg, /<svg class="sp-icon" x="[\d.]+" y="[\d.]+" width="48" height="48" viewBox="0 0 24 24"[^>]*stroke="currentColor"/);
+  assert.ok(svg.includes('--sp-icon-color: #ff00aa'));
+  assert.equal((svg.match(/<image class="sp-icon"/g) ?? []).length, 1, 'the AWS icon is still an embedded image');
+});
+
+test('a themable icon from another pack is stripped of anything active', async () => {
+  const hostile = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" onload="alert(1)"><style>* { fill: red }</style><script>alert(2)</script><a href="https://example.com"><rect id="x" width="10" height="10" onclick="alert(3)" fill="currentColor"/></a><use href="#x"/></svg>';
+  const pack = createPack({ prefix: 'acme', format: 'svg', themable: true, icons: { logo: hostile } });
+  const { svg } = await render(specOf(VALID.replace('label: API', 'label: API\n    icon: acme:logo')), { icons: [pack] });
+  const icon = /<svg class="sp-icon"[\s\S]*?<\/svg>/.exec(svg)![0];
+  assert.ok(!/script|<style|onload|onclick|example\.com|\sid=/.test(icon), icon);
+  assert.ok(icon.includes('fill="currentColor"') && icon.includes('href="#x"'));
 });
 
 test('rules are tied to the theme, so diagrams with different themes can share a page', async () => {

@@ -1,10 +1,15 @@
 import { closest } from './diagnostics.ts';
 
 export interface Icon {
-  /** A complete SVG document. It is embedded as-is and never modified. */
+  /** A complete SVG document. Unless `themable`, it is embedded as-is and never modified. */
   svg: string;
   width: number;
   height: number;
+  /**
+   * Drawn into the diagram instead of embedded as an image, so that `currentColor` takes the
+   * theme's icon color. Only for artwork whose license allows changing it.
+   */
+  themable?: boolean;
 }
 
 export interface PackLicense {
@@ -17,6 +22,7 @@ export interface IconPack {
   prefix: string;
   title?: string;
   license?: PackLicense;
+  themable?: boolean;
   names(): string[];
   aliases(): Record<string, string>;
   get(name: string): Icon | undefined;
@@ -41,6 +47,11 @@ export interface PackDefinition {
   license?: PackLicense;
   /** Short names, e.g. `{ ecs: 'elastic-container-service' }`. */
   aliases?: Record<string, string>;
+  /**
+   * Draw the icons into the diagram so they follow the theme color. For one-color artwork that
+   * uses `currentColor` and may be modified. Scripts, styles and links are removed from it.
+   */
+  themable?: boolean;
   format: 'iconify' | 'svg';
   /** For `format: 'iconify'`. */
   data?: IconifyJSON;
@@ -91,10 +102,19 @@ export function createPack(def: PackDefinition): IconPack {
   }
 
   const own = new Set(names);
+  const themable = def.themable === true;
+  if (themable) {
+    const plain = build;
+    build = (name) => {
+      const icon = plain(name);
+      return icon && { ...icon, themable: true };
+    };
+  }
   return {
     prefix: def.prefix,
     title: def.title,
     license: def.license,
+    themable,
     names: () => names,
     aliases: () => aliases,
     get(name) {
@@ -169,6 +189,17 @@ export class IconRegistry {
       };
       for (const name of pack.names()) consider(name);
       for (const [alias, target] of Object.entries(pack.aliases())) consider(alias, target);
+    }
+    // A query that is the name of a pack lists that pack first: "generic" means the generic pack,
+    // not every icon elsewhere with "generic" in its name.
+    const named = only === undefined ? this.packs.get(needle) : undefined;
+    if (named) {
+      for (const entry of scored) if (entry.match.ref.startsWith(`${named.prefix}:`)) entry.score -= 10;
+      const listed = new Set(scored.map((entry) => entry.match.ref));
+      for (const name of named.names()) {
+        const ref = `${named.prefix}:${name}`;
+        if (!listed.has(ref)) scored.push({ match: { ref }, score: -5 + name.length / 1000 });
+      }
     }
     scored.sort((a, b) => a.score - b.score || (a.match.ref < b.match.ref ? -1 : 1));
     return scored.slice(0, limit).map((s) => s.match);

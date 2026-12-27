@@ -37,7 +37,8 @@
   "peerDependencies": {
     "@specitect/icons-aws": "workspace:*",
     "@specitect/icons-k8s": "workspace:*",
-    "@resvg/resvg-js": "^2.6.2"
+    "@resvg/resvg-js": "^2.6.2",
+    "@specitect/icons-generic": "workspace:*"
   },
   "peerDependenciesMeta": {
     "@specitect/icons-aws": {
@@ -48,14 +49,18 @@
     },
     "@resvg/resvg-js": {
       "optional": true
+    },
+    "@specitect/icons-generic": {
+      "optional": true
     }
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@specitect/icons-aws": "workspace:*",
+    "@specitect/icons-generic": "workspace:*",
     "@specitect/icons-k8s": "workspace:*",
     "@types/node": "^26.6.12",
-    "typescript": "^7.1.2",
-    "@resvg/resvg-js": "^2.6.2",
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
   }
 }

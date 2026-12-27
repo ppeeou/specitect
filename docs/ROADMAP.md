@@ -6,8 +6,9 @@
 - [x] M1. Spec to SVG: schema, validation and messages, text width estimate, ELK layout, SVG rendering, CLI `validate` and `render`
 - [x] M2. Assets and themes: AWS and Kubernetes icon packs with aliases, own icon folders, CSS themes with size variables, default, dark and example company themes
 - [x] M3. LLM guide: CLI `guide`, `schema`, `icons`, `theme`, `--json` output, and three rounds of evaluation with real LLMs ([EVAL.md](EVAL.md))
-- [x] Examples: eleven specs, four of them written by an LLM from a planning document, one with 20 nodes, one that shows every optional feature
+- [x] Examples: twelve specs, four of them written by an LLM from a planning document, one with 20 nodes, one that shows every optional feature, one logical view
 - [x] From the independent review: `planned` tag, distinct strokes for groups and async edges, theme warnings, object input, narrower defaults, edge label wrapping and placement, first node pinned in cycles, `--max-width`, `--compact`
+- [x] An own icon set: the `generic` pack, 28 concept icons under MIT that follow the theme color
 - [x] PNG output, icon variants for dark themes, styles tied to the theme so diagrams can share a page, a browser bundle check, file patterns expanded by the CLI
 
 Verified: every example renders in four themes without overlap or overflow, with every label clear of nodes, other labels and other edges' lines (tests). Several were also checked by eye. The same input gives the same SVG.
@@ -33,7 +34,6 @@ Verified: every example renders in four themes without overlap or overflow, with
 
 ### Later
 - MCP server exposing `guide`, `validate`, `render` and `icons` as tools
-- An own, freely modifiable icon set for abstract layers. Design notes in [ASSETS.md](ASSETS.md)
-- Several views from one spec, designed together with linking abstract and concrete layers
+- Several views from one spec, so that one node can be `generic:database` in an abstract view and `aws:rds` in a concrete one
 - GCP and Azure icon packs
 - Web editor

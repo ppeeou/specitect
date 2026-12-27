@@ -4,9 +4,9 @@ A library and CLI that draws system architecture diagrams from a spec with a fix
 
 ## Current state (2026-12-27)
 
-- Works: spec parsing and validation, layout, SVG rendering, CSS themes, AWS and Kubernetes icon packs, CLI, guide for LLMs
-- Checked: 134 tests, type check and build pass. The guide and error messages were tried with real LLMs ([docs/EVAL.md](docs/EVAL.md))
-- Not there yet: npm release, public repository (no remote, so CI has never run), web editor, own icon set, MCP server
+- Works: spec parsing and validation, layout (normal and compact), SVG and PNG output, CSS themes, AWS, Kubernetes and generic icon packs, CLI, guide for LLMs
+- Checked: 145 tests, type check and build pass. The guide and error messages were tried with real LLMs ([docs/EVAL.md](docs/EVAL.md))
+- Not there yet: npm release, public repository (no remote, so CI has never run), web editor, MCP server, several views from one spec
 - Next: [docs/ROADMAP.md](docs/ROADMAP.md)
 
 ## Commands
@@ -28,6 +28,7 @@ packages/specitect/src   core and CLI (schema -> parse -> layout -> render; them
 packages/specitect/test  tests
 packages/icons-aws       AWS icon pack (CC-BY-ND 2.0, artwork must not be modified)
 packages/icons-k8s       Kubernetes icon pack
+packages/icons-generic   vendor-neutral concept icons drawn for this project (MIT, change freely)
 examples                 example specs, an example theme, rendered output (out)
 eval                     briefs and prompts for testing the guide with an LLM
 docs                     documentation

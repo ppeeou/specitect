@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="specitect" data-theme="1a6w7d" data-direction="right" viewBox="0 0 1256 381" width="1256" height="381" role="img" aria-label="Event-driven order processing">
+<svg xmlns="http://www.w3.org/2000/svg" class="specitect" data-theme="8augxs" data-direction="right" viewBox="0 0 1256 381" width="1256" height="381" role="img" aria-label="Event-driven order processing">
 <title>Event-driven order processing</title>
 <desc>Asynchronous edges and several consumers of one event</desc>
 <style><![CDATA[
-.specitect[data-theme="1a6w7d"] {
+.specitect[data-theme="8augxs"] {
   /* Sizes. Layout reads these. */
   --sp-font-size: 14px;
   --sp-title-font-size: 20px;
@@ -35,6 +35,7 @@
   --sp-bg: #ffffff;
   --sp-text: #0f172a;
   --sp-muted: #475569;
+  --sp-icon-color: #334155;
   --sp-node-bg: #ffffff;
   --sp-node-border: #cbd5e1;
   --sp-group-bg: rgba(100, 116, 139, 0.06);
@@ -49,47 +50,49 @@
 
   font-family: var(--sp-font-family);
 }
-.specitect[data-theme="1a6w7d"] .sp-bg { fill: var(--sp-bg); }
-.specitect[data-theme="1a6w7d"] text { fill: var(--sp-text); }
-.specitect[data-theme="1a6w7d"] .sp-title { font-weight: 700; }
+.specitect[data-theme="8augxs"] .sp-bg { fill: var(--sp-bg); }
+.specitect[data-theme="8augxs"] text { fill: var(--sp-text); }
+.specitect[data-theme="8augxs"] .sp-title { font-weight: 700; }
 
-.specitect[data-theme="1a6w7d"] .sp-node-box { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
-.specitect[data-theme="1a6w7d"] .sp-label { font-weight: 500; }
-.specitect[data-theme="1a6w7d"] .sp-sublabel { fill: var(--sp-muted); }
-.specitect[data-theme="1a6w7d"] .sp-node-stack { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
-.specitect[data-theme="1a6w7d"] .sp-count-bg { fill: var(--sp-muted); }
-.specitect[data-theme="1a6w7d"] .sp-count-text { fill: var(--sp-bg); font-weight: 600; }
-.specitect[data-theme="1a6w7d"] .sp-node[data-tags~="critical"] .sp-node-box { stroke: var(--sp-critical); stroke-width: 2; }
-.specitect[data-theme="1a6w7d"] .sp-node[data-tags~="external"] .sp-node-box { stroke-dasharray: 5 4; }
-.specitect[data-theme="1a6w7d"] .sp-node[data-tags~="planned"], .specitect[data-theme="1a6w7d"] .sp-group[data-tags~="planned"], .specitect[data-theme="1a6w7d"] .sp-edge[data-tags~="planned"] { opacity: 0.55; }
-.specitect[data-theme="1a6w7d"] .sp-node[data-tags~="planned"] .sp-node-box, .specitect[data-theme="1a6w7d"] .sp-group[data-tags~="planned"] .sp-group-box, .specitect[data-theme="1a6w7d"] .sp-edge[data-tags~="planned"] .sp-edge-line { stroke-dasharray: 2 4; }
+.specitect[data-theme="8augxs"] .sp-node-box { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
+.specitect[data-theme="8augxs"] .sp-label { font-weight: 500; }
+.specitect[data-theme="8augxs"] .sp-icon { color: var(--sp-icon-color); }
+.specitect[data-theme="8augxs"] .sp-sublabel { fill: var(--sp-muted); }
+.specitect[data-theme="8augxs"] .sp-node-stack { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
+.specitect[data-theme="8augxs"] .sp-count-bg { fill: var(--sp-muted); }
+.specitect[data-theme="8augxs"] .sp-count-text { fill: var(--sp-bg); font-weight: 600; }
+.specitect[data-theme="8augxs"] .sp-node[data-tags~="critical"] .sp-node-box { stroke: var(--sp-critical); stroke-width: 2; }
+.specitect[data-theme="8augxs"] .sp-node[data-tags~="external"] .sp-node-box { stroke-dasharray: 5 4; }
+.specitect[data-theme="8augxs"] .sp-node[data-tags~="planned"], .specitect[data-theme="8augxs"] .sp-group[data-tags~="planned"], .specitect[data-theme="8augxs"] .sp-edge[data-tags~="planned"] { opacity: 0.55; }
+.specitect[data-theme="8augxs"] .sp-node[data-tags~="planned"] .sp-node-box, .specitect[data-theme="8augxs"] .sp-group[data-tags~="planned"] .sp-group-box, .specitect[data-theme="8augxs"] .sp-edge[data-tags~="planned"] .sp-edge-line { stroke-dasharray: 2 4; }
 
-.specitect[data-theme="1a6w7d"] .sp-group-box { fill: var(--sp-group-bg); stroke: var(--sp-group-boundary); stroke-width: 1; }
-.specitect[data-theme="1a6w7d"] .sp-group-label { fill: var(--sp-group-boundary); font-weight: 600; }
-.specitect[data-theme="1a6w7d"] .sp-group-label-bg { fill: var(--sp-bg); fill-opacity: 0.8; }
-.specitect[data-theme="1a6w7d"] .sp-group[data-kind="network"] .sp-group-box { stroke: var(--sp-group-network); stroke-width: 1.5; }
-.specitect[data-theme="1a6w7d"] .sp-group[data-kind="network"] .sp-group-label { fill: var(--sp-group-network); }
-.specitect[data-theme="1a6w7d"] .sp-group[data-kind="zone"] .sp-group-box { stroke: var(--sp-group-zone); stroke-width: 1.5; stroke-dasharray: 9 4; }
-.specitect[data-theme="1a6w7d"] .sp-group[data-kind="zone"] .sp-group-label { fill: var(--sp-group-zone); }
-.specitect[data-theme="1a6w7d"] .sp-group[data-kind="cluster"] .sp-group-box { stroke: var(--sp-group-cluster); stroke-width: 1.5; }
-.specitect[data-theme="1a6w7d"] .sp-group[data-kind="cluster"] .sp-group-label { fill: var(--sp-group-cluster); }
+.specitect[data-theme="8augxs"] .sp-group-box { fill: var(--sp-group-bg); stroke: var(--sp-group-boundary); stroke-width: 1; }
+.specitect[data-theme="8augxs"] .sp-group-label { fill: var(--sp-group-boundary); font-weight: 600; }
+.specitect[data-theme="8augxs"] .sp-group-label-bg { fill: var(--sp-bg); fill-opacity: 0.8; }
+.specitect[data-theme="8augxs"] .sp-group[data-kind="network"] .sp-group-box { stroke: var(--sp-group-network); stroke-width: 1.5; }
+.specitect[data-theme="8augxs"] .sp-group[data-kind="network"] .sp-group-label { fill: var(--sp-group-network); }
+.specitect[data-theme="8augxs"] .sp-group[data-kind="zone"] .sp-group-box { stroke: var(--sp-group-zone); stroke-width: 1.5; stroke-dasharray: 9 4; }
+.specitect[data-theme="8augxs"] .sp-group[data-kind="zone"] .sp-group-label { fill: var(--sp-group-zone); }
+.specitect[data-theme="8augxs"] .sp-group[data-kind="cluster"] .sp-group-box { stroke: var(--sp-group-cluster); stroke-width: 1.5; }
+.specitect[data-theme="8augxs"] .sp-group[data-kind="cluster"] .sp-group-label { fill: var(--sp-group-cluster); }
 
-.specitect[data-theme="1a6w7d"] .sp-edge-line { fill: none; stroke: var(--sp-edge); stroke-width: 1.5; }
-.specitect[data-theme="1a6w7d"] .sp-edge-arrow { fill: var(--sp-edge); }
-.specitect[data-theme="1a6w7d"] .sp-edge[data-kind="async"] .sp-edge-line { stroke-dasharray: 5 4; }
-.specitect[data-theme="1a6w7d"] .sp-edge[data-kind="data"] .sp-edge-line { stroke: var(--sp-edge-data); }
-.specitect[data-theme="1a6w7d"] .sp-edge[data-kind="data"] .sp-edge-arrow { fill: var(--sp-edge-data); }
-.specitect[data-theme="1a6w7d"] .sp-edge-label-bg { fill: var(--sp-edge-label-bg); }
-.specitect[data-theme="1a6w7d"] .sp-edge-label { fill: var(--sp-muted); }
-.specitect[data-theme="1a6w7d"] .sp-step-badge { fill: var(--sp-edge); }
-.specitect[data-theme="1a6w7d"] .sp-edge[data-kind="data"] .sp-step-badge { fill: var(--sp-edge-data); }
-.specitect[data-theme="1a6w7d"] .sp-step { fill: var(--sp-bg); font-weight: 700; }
+.specitect[data-theme="8augxs"] .sp-edge-line { fill: none; stroke: var(--sp-edge); stroke-width: 1.5; }
+.specitect[data-theme="8augxs"] .sp-edge-arrow { fill: var(--sp-edge); }
+.specitect[data-theme="8augxs"] .sp-edge[data-kind="async"] .sp-edge-line { stroke-dasharray: 5 4; }
+.specitect[data-theme="8augxs"] .sp-edge[data-kind="data"] .sp-edge-line { stroke: var(--sp-edge-data); }
+.specitect[data-theme="8augxs"] .sp-edge[data-kind="data"] .sp-edge-arrow { fill: var(--sp-edge-data); }
+.specitect[data-theme="8augxs"] .sp-edge-label-bg { fill: var(--sp-edge-label-bg); }
+.specitect[data-theme="8augxs"] .sp-edge-label { fill: var(--sp-muted); }
+.specitect[data-theme="8augxs"] .sp-step-badge { fill: var(--sp-edge); }
+.specitect[data-theme="8augxs"] .sp-edge[data-kind="data"] .sp-step-badge { fill: var(--sp-edge-data); }
+.specitect[data-theme="8augxs"] .sp-step { fill: var(--sp-bg); font-weight: 700; }
 
-.specitect[data-theme="1a6w7d"] {
+.specitect[data-theme="8augxs"] {
   --sp-icon-variant: dark;
   --sp-bg: #0b1220;
   --sp-text: #e2e8f0;
   --sp-muted: #94a3b8;
+  --sp-icon-color: #cbd5e1;
   --sp-node-bg: #111c30;
   --sp-node-border: #334155;
   --sp-group-bg: rgba(148, 163, 184, 0.07);

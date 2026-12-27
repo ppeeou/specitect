@@ -1,0 +1,16 @@
+{
+  "api": "gateway",
+  "app": "code",
+  "bucket": "storage",
+  "client": "browser",
+  "clock": "schedule",
+  "db": "database",
+  "event-bus": "stream",
+  "external": "cloud",
+  "lb": "load-balancer",
+  "llm": "ai",
+  "lock": "secret",
+  "model": "ai",
+  "monitor": "metrics",
+  "topic": "stream"
+}

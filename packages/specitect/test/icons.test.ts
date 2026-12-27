@@ -8,7 +8,7 @@ import { directoryPack } from '../src/node.ts';
 import { icons } from './helpers.ts';
 
 test('installed packs are loaded', () => {
-  assert.deepEqual(icons.prefixes(), ['aws', 'k8s']);
+  assert.deepEqual(icons.prefixes(), ['aws', 'k8s', 'generic']);
   assert.ok(icons.resolve('aws:lambda'));
   assert.ok(icons.resolve('k8s:pod'));
   assert.equal(icons.resolve('aws:nope'), undefined);
@@ -25,6 +25,14 @@ test('search finds by words, exact matches first, aliases marked', () => {
   assert.ok(icons.search('load balancer').some((m) => m.ref === 'aws:elastic-load-balancing-application-load-balancer'));
   assert.ok(icons.search('k8s:po').every((m) => m.ref.startsWith('k8s:')));
   assert.equal(icons.search('lambda', 2).length, 2);
+});
+
+test('the name of a pack lists that pack before icons elsewhere with the word in their name', () => {
+  const found = icons.search('generic', 40).map((m) => m.ref);
+  const firstOther = found.findIndex((ref) => !ref.startsWith('generic:'));
+  assert.ok(found.slice(0, 28).every((ref) => ref.startsWith('generic:')), found.slice(0, 5).join(' '));
+  assert.ok(firstOther === -1 || firstOther >= 28);
+  assert.ok(icons.search('generic:', 40).some((m) => m.ref === 'generic:database'));
 });
 
 test('an Iconify pack uses per-icon and default sizes', () => {

@@ -137,7 +137,7 @@ Two things the runs showed, both then addressed in the guide:
 
 The microservices agent reported that the overlap warning came from `validate`. The call log shows it came from `render`; `validate` does not lay the diagram out.
 
-## Round 5: the two guide changes
+## Rounds 5 and 6: guide changes and the generic icons
 
 Two Haiku runs on the same briefs, after the guide changes from round 4:
 
@@ -146,7 +146,9 @@ Two Haiku runs on the same briefs, after the guide changes from round 4:
 | Multi-region | Valid on first `validate`, nothing invented. The region "to be reviewed next year" is now a `planned` node with that note as its sublabel. No `step`, because the brief states no order. Chose `down`: 672 x 1833 |
 | Microservices | Valid on first `validate`, nothing invented. `step` on four edges of the order flow instead of seven, reported as its own reading of the brief. Monitoring `planned`, CI/CD left out. Chose `down`: 866 x 1884 |
 
-One new finding: the microservices run tagged the database `critical`, which the brief does not say. The guide now says to use `critical` only for what the source calls critical. It also now says that groups and edges take tags, and gives an example of an edge to a group, both asked for in the multi-region report.
+A sixth run used a new brief that names roles only and no products (`eval/briefs/logical.md`), after the `generic` icon pack and its guide rule were added. Haiku: valid on first `validate`, nothing invented, every icon from the `generic` pack and none from a vendor pack, the phase 2 search tagged `planned`, the external email provider tagged `external`, the budget meeting left out. `step` on the six edges of the booking flow, which the brief describes in order. 1547 x 468.
+
+One finding from round 5: the microservices run tagged the database `critical`, which the brief does not say. The guide now says to use `critical` only for what the source calls critical. It also now says that groups and edges take tags, and gives an example of an edge to a group, both asked for in the multi-region report.
 
 ## Not verified
 

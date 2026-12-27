@@ -67,6 +67,7 @@ Notes:
 |---|---|
 | `--sp-font-family` | Font family |
 | `--sp-bg`, `--sp-text`, `--sp-muted` | Background, text, and muted text |
+| `--sp-icon-color` | Color of themable icons, such as the `generic` pack |
 | `--sp-node-bg`, `--sp-node-border` | Node |
 | `--sp-group-bg` | Group background |
 | `--sp-group-boundary`, `--sp-group-network`, `--sp-group-zone`, `--sp-group-cluster` | Border and label color per group kind |
@@ -100,6 +101,6 @@ A variable that does not exist (`unknown-theme-variable`) and a rule that does n
 
 ## Limitations
 
-- **Icon images cannot be changed.** Icons are embedded as images, so CSS can't affect them. The AWS icon license also forbids modifying them. For different artwork, add your own SVG folder with `--icons ./icons=acme`.
+- **Embedded icons cannot be restyled.** The AWS and Kubernetes icons are embedded as images, so CSS can't affect them. The `generic` pack is different: it is drawn into the diagram and follows `--sp-icon-color`. The AWS icon license also forbids modifying them. For different artwork, add your own SVG folder with `--icons ./icons=acme`.
 - **PNG:** `specitect render a.specitect.yaml -o a.png` (or `--png`) writes a PNG. It needs the optional package `@resvg/resvg-js`. Fonts come from the system, so weights can differ from a browser.
 - **Other converters:** use `--flatten`, which writes variable values out, because many converters do not support `var()`. Variables redefined in narrower selectors are not followed, so write the property directly there, as in `stroke: #dc2626`. macOS `sips` ignores attribute selectors such as `[data-kind="async"]` and applies their rules to every element (checked on 2026-12-27), so it cannot be used.

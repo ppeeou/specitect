@@ -187,6 +187,8 @@ importers:
 
   packages/icons-aws: {}
 
+  packages/icons-generic: {}
+
   packages/icons-k8s: {}
 
   packages/specitect:
@@ -207,6 +209,9 @@ importers:
       '@specitect/icons-aws':
         specifier: workspace:*
         version: link:../icons-aws
+      '@specitect/icons-generic':
+        specifier: workspace:*
+        version: link:../icons-generic
       '@specitect/icons-k8s':
         specifier: workspace:*
         version: link:../icons-k8s
