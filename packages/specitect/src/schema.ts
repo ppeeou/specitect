@@ -31,10 +31,12 @@ export const groupSchema = z.strictObject({
 export const nodeSchema = z.strictObject({
   id,
   label: text,
+  sublabel: text.optional(),
   icon: icon.optional(),
   group: ref.optional(),
   description: z.string().optional(),
   size: z.enum(NODE_SIZES).default('md'),
+  count: z.number().int().min(2).optional(),
   tags,
 });
 
@@ -43,6 +45,8 @@ export const edgeSchema = z.strictObject({
   to: ref,
   label: text.optional(),
   kind: z.enum(EDGE_KINDS).default('sync'),
+  step: z.number().int().min(1).optional(),
+  bidirectional: z.boolean().default(false),
   tags,
 });
 

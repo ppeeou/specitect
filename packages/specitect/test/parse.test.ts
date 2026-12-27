@@ -43,9 +43,22 @@ test('unknown reference: location, cause and a suggested fix', () => {
   assert.match(d.hint!, /"order-db"/);
 });
 
-test('edge pointing to a group explains that edges connect nodes', () => {
-  const d = only(parse(VALID.replace('to: order-db', 'to: vpc')).diagnostics, 'unknown-reference');
-  assert.match(d.hint!, /is a group/);
+test('an edge may end at a group, but not at a group that holds its other end', () => {
+  const outside = parse(VALID.replace('from: api', 'from: order-db').replace('to: order-db', 'to: vpc'));
+  assert.deepEqual(outside.diagnostics, []);
+  assert.ok(outside.spec);
+  const inside = only(parse(VALID.replace('to: order-db', 'to: vpc')).diagnostics, 'edge-inside-group');
+  assert.match(inside.message, /"vpc" and "api", which is inside it/);
+});
+
+test('the new optional fields are checked', () => {
+  const ok = parse(VALID.replace('label: API', 'label: API\n    sublabel: Node.js\n    count: 3').replace('to: order-db', 'to: order-db\n    step: 1\n    bidirectional: true'));
+  assert.deepEqual(ok.diagnostics, []);
+  assert.deepEqual([ok.spec?.nodes[0]?.count, ok.spec?.edges[0]?.step, ok.spec?.edges[0]?.bidirectional, ok.spec?.edges[1]?.bidirectional], [3, 1, true, undefined]);
+  const one = only(parse(VALID.replace('label: API', 'label: API\n    count: 1')).diagnostics, 'invalid-value');
+  assert.match(one.message, /at least 2/);
+  const alias = only(parse(VALID.replace('label: API', 'label: API\n    replicas: 3')).diagnostics, 'unknown-field');
+  assert.match(alias.hint!, /"count"/);
 });
 
 test('unknown field suggests the real field name', () => {
@@ -105,11 +118,6 @@ test('a value under a wrong field name is still checked, so one run reports both
   const d = only(diagnostics, 'unknown-reference');
   assert.equal(d.path, 'edges[0].target');
   assert.match(d.hint!, /"order-db"/);
-});
-
-test('an edge to a group names the nodes inside it', () => {
-  const d = only(parse(VALID.replace('to: order-db', 'to: vpc')).diagnostics, 'unknown-reference');
-  assert.match(d.hint!, /point to a node inside it: "api"/);
 });
 
 test('a mistyped parent does not also report its target as empty', () => {

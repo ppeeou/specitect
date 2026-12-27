@@ -16,6 +16,7 @@ export const BASE_CSS = `.specitect {
   --sp-title-font-size: 20px;
   --sp-group-font-size: 13px;
   --sp-edge-font-size: 12px;
+  --sp-sublabel-font-size: 12px;
   --sp-edge-label-max-width: 112px;
   --sp-line-height: 1.35;
   --sp-text-width-factor: 1;
@@ -61,6 +62,10 @@ export const BASE_CSS = `.specitect {
 
 .specitect .sp-node-box { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
 .specitect .sp-label { font-weight: 500; }
+.specitect .sp-sublabel { fill: var(--sp-muted); }
+.specitect .sp-node-stack { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
+.specitect .sp-count-bg { fill: var(--sp-muted); }
+.specitect .sp-count-text { fill: var(--sp-bg); font-weight: 600; }
 .specitect .sp-node[data-tags~="critical"] .sp-node-box { stroke: var(--sp-critical); stroke-width: 2; }
 .specitect .sp-node[data-tags~="external"] .sp-node-box { stroke-dasharray: 5 4; }
 .specitect .sp-node[data-tags~="planned"], .specitect .sp-group[data-tags~="planned"], .specitect .sp-edge[data-tags~="planned"] { opacity: 0.55; }
@@ -82,6 +87,9 @@ export const BASE_CSS = `.specitect {
 .specitect .sp-edge[data-kind="data"] .sp-edge-arrow { fill: var(--sp-edge-data); }
 .specitect .sp-edge-label-bg { fill: var(--sp-edge-label-bg); }
 .specitect .sp-edge-label { fill: var(--sp-muted); }
+.specitect .sp-step-badge { fill: var(--sp-edge); }
+.specitect .sp-edge[data-kind="data"] .sp-step-badge { fill: var(--sp-edge-data); }
+.specitect .sp-step { fill: var(--sp-bg); font-weight: 700; }
 `;
 
 const DARK_CSS = `.specitect {
@@ -110,6 +118,7 @@ export interface Tokens {
   titleFontSize: number;
   groupFontSize: number;
   edgeFontSize: number;
+  sublabelFontSize: number;
   edgeLabelMaxWidth: number;
   lineHeight: number;
   textWidthFactor: number;
@@ -138,6 +147,7 @@ const NUMERIC_VARS: Record<NumericToken, string> = {
   titleFontSize: '--sp-title-font-size',
   groupFontSize: '--sp-group-font-size',
   edgeFontSize: '--sp-edge-font-size',
+  sublabelFontSize: '--sp-sublabel-font-size',
   edgeLabelMaxWidth: '--sp-edge-label-max-width',
   lineHeight: '--sp-line-height',
   textWidthFactor: '--sp-text-width-factor',

@@ -6,7 +6,7 @@
 - [x] M1. Spec to SVG: schema, validation and messages, text width estimate, ELK layout, SVG rendering, CLI `validate` and `render`
 - [x] M2. Assets and themes: AWS and Kubernetes icon packs with aliases, own icon folders, CSS themes with size variables, default, dark and example company themes
 - [x] M3. LLM guide: CLI `guide`, `schema`, `icons`, `theme`, `--json` output, and three rounds of evaluation with real LLMs ([EVAL.md](EVAL.md))
-- [x] Examples: ten specs, four of them written by an LLM from a planning document, one with 20 nodes
+- [x] Examples: eleven specs, four of them written by an LLM from a planning document, one with 20 nodes, one that shows every optional feature
 - [x] From the independent review: `planned` tag, distinct strokes for groups and async edges, theme warnings, object input, narrower defaults, edge label wrapping and placement, first node pinned in cycles, `--max-width`
 
 Verified: every example renders in four themes without overlap or overflow, with every label clear of nodes, other labels and other edges' lines (tests). Several were also checked by eye. The same input gives the same SVG.
@@ -17,12 +17,9 @@ Verified: every example renders in four themes without overlap or overflow, with
 - [ ] Lay groups out separately so that a group can run in the cross direction (the whole diagram left to right, the inside of a group top to bottom). This is what would make a 20-node `right` diagram fit a page. ELK does not do it with nested groups, so it needs our own pass: lay out each group, treat it as a fixed box in its parent, and join the edges at the border. See ARCHITECTURE.md, "Width"
 - [ ] Until then, `--max-width` and `direction: down` are the way to fit a document
 
-### Expressiveness (each changes the spec format, so decide before building)
-- [ ] Overlapping boundaries: a node in an availability zone and a subnet, or in a team and a subnet
-- [ ] Edges in both directions and edges to a group
-- [ ] A numbered flow across several edges
-- [ ] Replica counts
-- [ ] Text that is visible in an image, since `description` is only a tooltip
+### Expressiveness
+- [x] Text that is visible in an image (`sublabel`), replica counts (`count`), a numbered flow (`step`), edges in both directions (`bidirectional`), edges that end at a group
+- [ ] Overlapping boundaries: a node in an availability zone and a subnet, or in a team and a subnet. Groups are a tree, and the layout relies on that, so this needs a different model for the second boundary (for example a colored band or a tag drawn as a marker) rather than a second group
 
 ### M4. Getting ready to publish
 - [ ] Evaluate with models from other vendors and with briefs not written by the guide's author

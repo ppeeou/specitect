@@ -32,11 +32,13 @@ nodes:
     icon: aws:ecs
     group: private-subnet
     size: lg
+    count: 3
   - id: order-db
     label: Order DB
+    sublabel: PostgreSQL
     icon: aws:rds
     group: private-subnet
-    description: PostgreSQL, primary store for orders
+    description: Primary store for orders
     tags: [critical]
   - id: order-events
     label: Order events
@@ -48,15 +50,18 @@ nodes:
 edges:
   - from: customer
     to: order-api
-    label: HTTPS
+    label: place order
+    step: 1
   - from: order-api
     to: order-db
-    label: read/write
+    label: save order
     kind: data
+    step: 2
   - from: order-api
     to: order-events
     label: order created
     kind: async
+    step: 3
   - from: order-events
     to: payment-worker
     kind: async
@@ -80,7 +85,8 @@ You describe what the system consists of. Specitect decides positions, sizes and
 
 1. Write the spec as YAML in a file named \`<name>.specitect.yaml\`.
 2. Run \`specitect validate <file>\`. Fix every error it reports and run it again.
-3. Run \`specitect render <file>\` to produce the SVG.
+3. Run \`specitect render <file>\` to produce the SVG. It can report warnings that only show
+   once the diagram is laid out, such as a label with no free spot. Fix those and render again.
 
 Add \`--json\` to any command for machine-readable output.
 
@@ -95,7 +101,8 @@ Add \`--json\` to any command for machine-readable output.
 - An id uses lowercase letters, digits and hyphens and starts with a letter: \`order-db\`.
   Ids are unique across groups and nodes.
 - Every \`group\`, \`parent\`, \`from\` and \`to\` must name an id that exists.
-- Edges connect nodes, not groups. Point an edge to a node inside the group.
+- An edge ends at a node. It may end at a group when it concerns everything in the group, but
+  it may not join a group and something inside that group.
 - Direct an edge from the side that initiates the call to the side that receives it.
 - Order matters: elements appear in the diagram roughly in the order they are listed.
   List nodes in the order a request travels, starting with whoever starts it.
@@ -108,7 +115,8 @@ Add \`--json\` to any command for machine-readable output.
 - **Planned or undecided:** a component the source describes as planned, optional or still to
   be decided is shown with the tag \`planned\` and the open point in its label, such as
   \`Answer cache (Redis, undecided)\`. It is drawn faded. Connect it only if the source says what
-  it connects to; a planned node without edges is fine. If the source both mentions it for later and excludes it now, leave it out.
+  it connects to; a planned node without edges is fine. "To be reviewed next year" is planned.
+  Leave an item out only when the source says it is out of scope or not to be drawn.
 - **When you cannot ask:** leave the unclear part out, and report the question and every
   assumption you made.
 - **Groups:** add a group only for a boundary the source names (a VPC, a subnet, a cluster, a
@@ -119,12 +127,18 @@ Add \`--json\` to any command for machine-readable output.
   consumer, both \`async\`, even though the consumer is the one that polls.
 - **Responses:** draw one edge per interaction, in the direction of the request. Do not add a
   second edge for the reply. A later call in the other direction (a webhook, a callback, an
-  answer posted back) is its own interaction and gets its own edge.
+  answer posted back) is its own interaction and gets its own edge. Use \`bidirectional: true\`
+  only when both sides start exchanges over one connection, such as a WebSocket or peers.
 - **Direction:** \`right\` suits a short request flow. \`down\` is much narrower: use it for
   pipelines, for more than about ten nodes, and whenever the diagram goes into a document.
-- **Conditions and order:** put them in edge labels, such as \`on failover\` or \`1. check cache\`.
+- **Conditions and order:** a condition goes in the edge label, such as \`on failover\`. When
+  the source describes a sequence, put it in \`step\`: number those edges 1, 2, 3 instead of
+  writing numbers in labels. Do not number edges whose order the source does not state.
 - **What must be visible:** a \`description\` is only a tooltip, so it is missing from images and
-  print. Put what matters in the label: \`Order DB (Aurora)\`.
+  print. Keep the label to the role, and put the product or one key fact in \`sublabel\`:
+  label \`Order DB\`, sublabel \`Aurora PostgreSQL\`.
+- **Several identical instances:** set \`count\`, for example \`count: 3\` for three replicas,
+  instead of repeating the node or writing the number in the label.
 - **No icon exists:** many products (most SaaS and third-party APIs) have no icon. Leave \`icon\`
   out; a labeled box is the expected result.
 
@@ -166,20 +180,24 @@ account, a namespace, a team, a domain).
 |---|---|---|
 | \`id\` | yes | Unique id |
 | \`label\` | yes | Text shown on the node. Keep it short |
+| \`sublabel\` | no | A second, smaller line under the label: the product, engine or one key fact |
 | \`icon\` | no | \`pack:name\`, for example \`aws:lambda\`. Without it the node is a labeled box |
 | \`group\` | no | Id of the group the node is inside |
 | \`description\` | no | What the component does. Shown as a tooltip |
 | \`size\` | no | ${list(NODE_SIZES)}. Default \`md\`. Use \`lg\` for the main components, \`sm\` for minor ones |
+| \`count\` | no | Number of identical instances, 2 or more. Drawn as a stack with a badge |
 | \`tags\` | no | List of words a theme can style. By default \`critical\` is highlighted, \`external\` gets a dashed border and \`planned\` is drawn faded |
 
 ### edges: the connections
 
 | Field | Required | Value |
 |---|---|---|
-| \`from\` | yes | Id of the node that initiates |
-| \`to\` | yes | Id of the node that receives |
+| \`from\` | yes | Id of the node (or group) that initiates |
+| \`to\` | yes | Id of the node (or group) that receives |
 | \`label\` | no | What is sent or done. Keep it to a few words |
 | \`kind\` | no | ${list(EDGE_KINDS)}. Default \`sync\` |
+| \`step\` | no | Position of this edge in a numbered flow: 1, 2, 3. Drawn as a numbered badge |
+| \`bidirectional\` | no | \`true\` for an arrow at both ends. Default \`false\` |
 | \`tags\` | no | List of words a theme can style |
 
 Kinds: \`sync\` for a request that waits for a response, \`async\` for messages, events,
@@ -207,7 +225,9 @@ ${GUIDE_EXAMPLE}${FENCE}
 | \`source\` / \`target\` on an edge | Use \`from\` / \`to\` |
 | \`parent\` on a node | Use \`group\`. \`parent\` is for groups |
 | \`id: OrderDB\` or \`id: order_db\` | \`id: order-db\` |
-| An edge to a group id | Point it to a node inside the group |
+| An edge between a group and a node inside it | Point it to another node in the group |
+| \`label: 1. check cache\` | \`step: 1\` and \`label: check cache\` |
+| \`label: Order DB (Aurora PostgreSQL, 3 replicas)\` | \`label: Order DB\`, \`sublabel: Aurora PostgreSQL\`, \`count: 3\` |
 | A second edge for the reply to a request | Remove it. One edge per interaction |
 | An "AWS" or "Cloud" group the source never mentions | Remove the group |
 | \`x\`, \`y\`, \`width\`, \`color\`, \`style\` | Remove. Use \`size\`, \`tags\` and a theme |

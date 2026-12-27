@@ -5,7 +5,7 @@ A library and CLI that draws system architecture diagrams from a spec with a fix
 ## Current state (2026-12-27)
 
 - Works: spec parsing and validation, layout, SVG rendering, CSS themes, AWS and Kubernetes icon packs, CLI, guide for LLMs
-- Checked: 110 tests, type check and build pass. The guide and error messages were tried with real LLMs ([docs/EVAL.md](docs/EVAL.md))
+- Checked: 116 tests, type check and build pass. The guide and error messages were tried with real LLMs ([docs/EVAL.md](docs/EVAL.md))
 - Not there yet: npm release, public repository (no remote), PNG output, web editor, own icon set
 - Next: [docs/ROADMAP.md](docs/ROADMAP.md)
 

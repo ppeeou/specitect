@@ -22,7 +22,8 @@ Write them inside the `.specitect { ... }` block. Values are in px or unitless n
 | `--sp-font-size` | 14px | Node label |
 | `--sp-title-font-size` | 20px | Title |
 | `--sp-group-font-size` | 13px | Group label |
-| `--sp-edge-font-size` | 12px | Edge label |
+| `--sp-edge-font-size` | 12px | Edge label, step number and count badge |
+| `--sp-sublabel-font-size` | 12px | Node sublabel |
 | `--sp-edge-label-max-width` | 112px | Edge labels wider than this wrap |
 | `--sp-line-height` | 1.35 | Line height multiplier |
 | `--sp-text-width-factor` | 1 | Character width correction. Use greater than 1 for wide fonts |
@@ -79,8 +80,8 @@ When variables aren't enough, use standard CSS rules. All rules must start with 
 | Entire canvas | `svg.specitect` | `data-direction` |
 | Background, title | `.sp-bg`, `.sp-title` | |
 | Group | `.sp-group` > `.sp-group-box`, `.sp-group-label`, `.sp-icon` | `data-id`, `data-kind`, `data-depth`, `data-tags` |
-| Node | `.sp-node` > `.sp-node-box`, `.sp-label`, `.sp-icon` | `data-id`, `data-size`, `data-icon`, `data-group`, `data-tags` |
-| Edge | `.sp-edge` > `.sp-edge-line`, `.sp-edge-arrow`, `.sp-edge-label`, `.sp-edge-label-bg` | `data-from`, `data-to`, `data-kind`, `data-tags` |
+| Node | `.sp-node` > `.sp-node-box`, `.sp-label`, `.sp-sublabel`, `.sp-icon`; for `count` also `.sp-node-stack`, `.sp-count-bg`, `.sp-count-text` | `data-id`, `data-size`, `data-icon`, `data-group`, `data-count`, `data-tags` |
+| Edge | `.sp-edge` > `.sp-edge-line`, `.sp-edge-arrow`, `.sp-edge-label`, `.sp-edge-label-bg`; for `step` also `.sp-step-badge`, `.sp-step` | `data-from`, `data-to`, `data-kind`, `data-bidirectional`, `data-tags` |
 
 ```css
 /* By tag: nodes with tags: [deprecated] in the spec */

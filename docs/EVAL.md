@@ -109,10 +109,28 @@ Round 3, Haiku, after these changes:
 
 After round 3: an abbreviated value (`net`) now suggests the value it abbreviates, and a duplicate id suggests a new one.
 
+## Round 4: new fields
+
+`sublabel`, `count`, `step`, `bidirectional` and edges to a group were added, with guide rules for each. Two Haiku runs:
+
+| Run | Result |
+|---|---|
+| Microservices | Valid on first `validate`, nothing invented. Sublabels for products (`Redis` / `ElastiCache`), `planned` monitoring, `external` payment provider. Chose `down`: 866 x 1910. A `label-overlap` warning from `render` led it to shorten the label, after which the render was clean |
+| Multi-region | Valid on first `validate`, nothing invented. Sublabels for roles (`writer`, `read-only`, `not replicated`). Did not use `step`, `count` or `bidirectional`, which the brief gives no reason for. Chose `down`: 694 x 1768 |
+
+Two things the runs showed, both then addressed in the guide:
+
+- The microservices run numbered a seven-step chain that the brief does not describe as a sequence. The guide now says to number only an order the source states.
+- The multi-region run left out the region "to be reviewed next year" instead of tagging it `planned`. The guide now says that such an item is planned, and that only what the source calls out of scope is left out.
+
+The microservices agent reported that the overlap warning came from `validate`. The call log shows it came from `render`; `validate` does not lay the diagram out.
+
 ## Not verified
 
-- The two message changes made after round 3 have not been tried with an LLM.
-- Not addressed from the review: overlapping boundaries (a node belongs to one group), edges in both directions, edges to a group, numbered flows across several edges, replica counts, and descriptions that are invisible in an image.
+- The two message changes made after round 3 and the two guide changes made after round 4 have not been tried with an LLM.
+- `count`, `bidirectional` and edges to a group were not used by any run, so only the tests and the feature-tour example exercise them.
+- Added after round 3, see round 4 below: `sublabel`, `count`, `step`, `bidirectional`, and edges that end at a group.
+- Not addressed from the review: overlapping boundaries. A node still belongs to one group.
 - Ten runs and one repair run are a small sample, from two models of one vendor.
 - The briefs and the guide have the same author, so the briefs may be easier than real documents.
 - Five of the ten diagrams from the runs were looked at; the rest were only validated and read.

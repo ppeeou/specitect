@@ -25,15 +25,18 @@ nodes:
     group: seoul
     size: lg
   - id: seoul-aurora
-    label: Aurora (writer)
+    label: Aurora
+    sublabel: writer
     icon: aws:aurora
     group: seoul
   - id: seoul-session
-    label: Sessions (ElastiCache, not replicated)
+    label: Sessions
+    sublabel: ElastiCache, not replicated
     icon: aws:elasticache
     group: seoul
   - id: seoul-s3
-    label: Static files (S3)
+    label: Static files
+    sublabel: S3
     icon: aws:s3
     group: seoul
   - id: tokyo-alb
@@ -41,20 +44,24 @@ nodes:
     icon: aws:alb
     group: tokyo
   - id: tokyo-api
-    label: API (ECS, at least 1 task on standby)
+    label: API (ECS)
+    sublabel: at least 1 task on standby
     icon: aws:ecs
     group: tokyo
     size: lg
   - id: tokyo-aurora
-    label: Aurora (read-only)
+    label: Aurora
+    sublabel: read-only
     icon: aws:aurora
     group: tokyo
   - id: tokyo-session
-    label: Sessions (ElastiCache, not replicated)
+    label: Sessions
+    sublabel: ElastiCache, not replicated
     icon: aws:elasticache
     group: tokyo
   - id: tokyo-s3
-    label: Static files (S3)
+    label: Static files
+    sublabel: S3
     icon: aws:s3
     group: tokyo
 edges:

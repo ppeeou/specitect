@@ -51,7 +51,8 @@ nodes:
     icon: k8s:deploy
     group: shop-ns
   - id: redis
-    label: Redis (ElastiCache)
+    label: Redis
+    sublabel: ElastiCache
     icon: aws:redis
     group: private-subnet
   - id: aurora
@@ -59,7 +60,8 @@ nodes:
     icon: aws:aurora
     group: private-subnet
   - id: kafka
-    label: Kafka (MSK)
+    label: Kafka
+    sublabel: MSK
     icon: aws:msk
     group: private-subnet
   - id: payment-provider
@@ -94,9 +96,11 @@ edges:
     label: charge
   - from: product-service
     to: redis
-    label: 1. check cache
+    label: check cache
     kind: data
+    step: 1
   - from: product-service
     to: aurora
-    label: 2. on cache miss
+    label: on cache miss
     kind: data
+    step: 2

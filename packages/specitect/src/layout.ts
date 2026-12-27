@@ -32,10 +32,16 @@ export interface PlacedIcon extends Box {
   icon: Icon;
 }
 
+/** The box is the whole footprint. For a node with `count` it includes the cards drawn behind. */
 export interface NodeLayout extends Box {
   node: SpecNode;
+  /** The front card: where the border, icon and text are drawn. */
+  card: Box;
   icon?: PlacedIcon;
   label: TextBlock;
+  sublabel?: TextBlock;
+  /** For `count`: the "x3" badge on the corner of the front card. */
+  badge?: { box: Box; text: TextBlock };
 }
 
 export interface GroupLayout extends Box {
@@ -50,7 +56,8 @@ export interface EdgeLayout {
   edge: SpecEdge;
   index: number;
   points: Point[];
-  label?: { box: Box; text: TextBlock };
+  /** `text.lines` is empty for an edge that has a step number but no label. */
+  label?: { box: Box; text: TextBlock; step?: { cx: number; cy: number; r: number; text: TextBlock } };
 }
 
 export interface Layout {
@@ -79,7 +86,14 @@ interface Measured {
   height: number;
   icon?: PlacedIcon;
   label: TextBlock;
+  card?: Box;
+  sublabel?: TextBlock;
+  badge?: { box: Box; text: TextBlock };
 }
+
+/** How far each card behind a node with `count` is offset, and how many are drawn. */
+const STACK_STEP = 5;
+const STACK_CARDS = 2;
 
 function fitIcon(ref: string, icon: Icon, size: number): PlacedIcon {
   const k = size / Math.max(icon.width, icon.height);
@@ -91,37 +105,76 @@ function measureNode(node: SpecNode, theme: Theme, icons: IconRegistry): Measure
   const scale = node.size === 'sm' ? t.sizeSm : node.size === 'lg' ? t.sizeLg : 1;
   const fontSize = t.fontSize * scale;
   const lineHeight = fontSize * t.lineHeight;
+  const subSize = t.sublabelFontSize * scale;
+  const subLine = subSize * t.lineHeight;
   const pad = t.nodePadding * scale;
   const gap = pad * 0.6;
   const resolved = node.icon ? icons.resolve(node.icon) : undefined;
   const icon = resolved ? fitIcon(node.icon!, resolved, t.iconSize * scale) : undefined;
-  const iconSpace = t.nodeLayout === 'row' && icon ? icon.width + gap : 0;
+  const row = t.nodeLayout === 'row';
+  const iconSpace = row && icon ? icon.width + gap : 0;
   const maxText = Math.max(t.nodeMaxWidth * scale - 2 * pad - iconSpace, fontSize * 4);
   const lines = wrapText(node.label, maxText, fontSize, t.textWidthFactor);
-  const textW = Math.max(...lines.map((line) => textWidth(line, fontSize, t.textWidthFactor)));
-  const textH = lines.length * lineHeight;
+  const subLines = node.sublabel ? wrapText(node.sublabel, maxText, subSize, t.textWidthFactor) : [];
+  const textW = Math.max(
+    ...lines.map((line) => textWidth(line, fontSize, t.textWidthFactor)),
+    ...subLines.map((line) => textWidth(line, subSize, t.textWidthFactor)),
+  );
+  const subGap = subLines.length ? 2 * scale : 0;
+  const textH = lines.length * lineHeight + subGap + subLines.length * subLine;
   const minWidth = t.nodeMinWidth * scale;
 
-  if (t.nodeLayout === 'row') {
-    const width = Math.ceil(Math.max(minWidth, pad + iconSpace + textW + pad));
-    const height = Math.ceil(Math.max(icon?.height ?? 0, textH) + 2 * pad);
-    const top = (height - textH) / 2 + baseline(lineHeight, fontSize);
-    if (!icon) return { width, height, label: { lines, x: width / 2, y: top, fontSize, lineHeight, anchor: 'middle' } };
-    icon.x = pad;
-    icon.y = (height - icon.height) / 2;
-    return { width, height, icon, label: { lines, x: pad + iconSpace, y: top, fontSize, lineHeight, anchor: 'start' } };
+  // The front card, with everything positioned relative to its top left corner.
+  const width = Math.ceil(row ? Math.max(minWidth, pad + iconSpace + textW + pad) : Math.max(minWidth, Math.max(textW, icon?.width ?? 0) + 2 * pad));
+  let textTop: number;
+  let height: number;
+  if (row) {
+    height = Math.ceil(Math.max(icon?.height ?? 0, textH) + 2 * pad);
+    textTop = (height - textH) / 2;
+    if (icon) {
+      icon.x = pad;
+      icon.y = (height - icon.height) / 2;
+    }
+  } else {
+    textTop = pad;
+    if (icon) {
+      icon.x = (width - icon.width) / 2;
+      icon.y = pad;
+      textTop += icon.height + gap;
+    }
+    height = Math.ceil(textTop + textH + pad);
+  }
+  const anchor: TextBlock['anchor'] = row && icon ? 'start' : 'middle';
+  const textX = anchor === 'start' ? pad + iconSpace : width / 2;
+  const label: TextBlock = { lines, x: textX, y: textTop + baseline(lineHeight, fontSize), fontSize, lineHeight, anchor };
+  const out: Measured = { width, height, label };
+  if (icon) out.icon = icon;
+  if (subLines.length) {
+    out.sublabel = { lines: subLines, x: textX, y: textTop + lines.length * lineHeight + subGap + baseline(subLine, subSize), fontSize: subSize, lineHeight: subLine, anchor };
   }
 
-  const width = Math.ceil(Math.max(minWidth, Math.max(textW, icon?.width ?? 0) + 2 * pad));
-  let y = pad;
-  if (icon) {
-    icon.x = (width - icon.width) / 2;
-    icon.y = y;
-    y += icon.height + gap;
-  }
-  const height = Math.ceil(y + textH + pad);
-  const label: TextBlock = { lines, x: width / 2, y: y + baseline(lineHeight, fontSize), fontSize, lineHeight, anchor: 'middle' };
-  return icon ? { width, height, icon, label } : { width, height, label };
+  if (node.count === undefined) return out;
+  // Cards behind go up and to the right, so the front card moves down and the footprint grows.
+  const offset = STACK_STEP * STACK_CARDS;
+  const move = <T extends Point>(item: T): T => ({ ...item, y: item.y + offset });
+  const badgeText = `\u00d7${node.count}`;
+  const badgeSize = t.edgeFontSize * scale;
+  const badgeWidth = Math.ceil(textWidth(badgeText, badgeSize, t.textWidthFactor) + 8);
+  const badgeHeight = Math.ceil(badgeSize * t.lineHeight);
+  const badgeBox: Box = { x: width + offset - badgeWidth, y: 0, width: badgeWidth, height: badgeHeight };
+  const stacked: Measured = {
+    width: width + offset,
+    height: height + offset,
+    card: { x: 0, y: offset, width, height },
+    label: move(label),
+    badge: {
+      box: badgeBox,
+      text: { lines: [badgeText], x: badgeBox.x + badgeWidth / 2, y: baseline(badgeHeight, badgeSize), fontSize: badgeSize, lineHeight: badgeHeight, anchor: 'middle' },
+    },
+  };
+  if (out.icon) stacked.icon = move(out.icon);
+  if (out.sublabel) stacked.sublabel = move(out.sublabel);
+  return stacked;
 }
 
 interface MeasuredGroup extends Measured {
@@ -322,12 +375,14 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
   // gaps: ELK is told a smaller size, leaving LABEL_CHANNEL on each side for lines that turn there.
   const LABEL_CHANNEL = 14;
   const spare = Math.max(0, t.layerGap - LABEL_CHANNEL);
+  // A step number is a round badge in front of the label, or on its own when there is no label.
+  const badge = Math.ceil(edgeLine + 2);
   const edgeLabels = spec.edges.map((edge) => {
-    if (!edge.label) return undefined;
-    const lines = wrapText(edge.label, t.edgeLabelMaxWidth, edgeFont, t.textWidthFactor);
-    const width = Math.ceil(Math.max(...lines.map((line) => textWidth(line, edgeFont, t.textWidthFactor))) + 10);
-    const height = Math.ceil(lines.length * edgeLine + 2);
-    return { lines, width, height };
+    if (!edge.label && edge.step === undefined) return undefined;
+    const lines = edge.label ? wrapText(edge.label, t.edgeLabelMaxWidth, edgeFont, t.textWidthFactor) : [];
+    const textW = lines.length ? Math.ceil(Math.max(...lines.map((line) => textWidth(line, edgeFont, t.textWidthFactor))) + 10) : 0;
+    const stepW = edge.step === undefined ? 0 : badge + (lines.length ? 2 : 0);
+    return { lines, stepW, width: textW + stepW, height: Math.max(Math.ceil(lines.length * edgeLine + 2), stepW ? badge : 0) };
   });
   const elkEdges: ElkExtendedEdge[] = spec.edges.map((edge, i) => {
     const label = edgeLabels[i];
@@ -339,7 +394,7 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
         ? [
             {
               id: `e${i}-label`,
-              text: edge.label!,
+              text: edge.label ?? String(edge.step),
               width: down ? label.width : Math.max(1, label.width - 2 * spare),
               height: down ? Math.max(1, label.height - 2 * spare) : label.height,
             },
@@ -387,8 +442,13 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
   collect(result);
 
   const place = (box: Box, m: Measured) => {
-    const out: { icon?: PlacedIcon; label: TextBlock } = { label: shift(m.label, box.x, box.y) };
+    const out: Pick<Measured, 'icon' | 'label' | 'sublabel' | 'badge'> & { card: Box } = {
+      label: shift(m.label, box.x, box.y),
+      card: shift(m.card ?? { x: 0, y: 0, width: box.width, height: box.height }, box.x, box.y),
+    };
     if (m.icon) out.icon = shift(m.icon, box.x, box.y);
+    if (m.sublabel) out.sublabel = shift(m.sublabel, box.x, box.y);
+    if (m.badge) out.badge = { box: shift(m.badge.box, box.x, box.y), text: shift(m.badge.text, box.x, box.y) };
     return out;
   };
 
@@ -471,7 +531,7 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
       diagnostics.push({
         severity: 'warning',
         code: 'label-overlap',
-        message: `The label "${out.edge.label}" on the edge ${out.edge.from} -> ${out.edge.to} has no free spot and covers a node, a line or another label.`,
+        message: `The label "${out.edge.label ?? `step ${out.edge.step}`}" on the edge ${out.edge.from} -> ${out.edge.to} has no free spot and covers a node, a line or another label.`,
         path: `edges[${out.index}].label`,
         hint: 'Shorten the label, or lower --sp-edge-label-max-width so it wraps into more lines.',
       });
@@ -483,13 +543,24 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
       box,
       text: {
         lines: label.lines,
-        x: round(box.x + box.width / 2),
+        x: round(box.x + label.stepW + (box.width - label.stepW) / 2),
         y: round(box.y + (box.height - blockHeight) / 2 + baseline(edgeLine, edgeFont)),
         fontSize: edgeFont,
         lineHeight: edgeLine,
         anchor: 'middle',
       },
     };
+    if (out.edge.step !== undefined) {
+      const r = badge / 2;
+      const cx = round(box.x + r);
+      const cy = round(box.y + box.height / 2);
+      out.label.step = {
+        cx,
+        cy,
+        r,
+        text: { lines: [String(out.edge.step)], x: cx, y: round(cy - edgeLine / 2 + baseline(edgeLine, edgeFont * 0.9)), fontSize: edgeFont * 0.9, lineHeight: edgeLine, anchor: 'middle' },
+      };
+    }
   }
 
   const titleWidth = textWidth(spec.title, titleFont, t.textWidthFactor) * 1.06 + 2 * pad;

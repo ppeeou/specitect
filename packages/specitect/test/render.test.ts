@@ -129,6 +129,32 @@ test('wrapped lines are evened out', async () => {
   assert.deepEqual(layout.nodes[0]!.label.lines, ['토스페이먼츠 결제', '대행 (외부 PG)']);
 });
 
+test('a sublabel, a count, a step and a two-way arrow are drawn', async () => {
+  const plain = await render(specOf(VALID));
+  const source = VALID.replace('label: API', 'label: API\n    sublabel: Node.js on Fargate\n    count: 3').replace('to: order-db', 'to: order-db\n    step: 2\n    bidirectional: true');
+  const { layout, svg } = await render(specOf(source));
+  const [before, after] = [plain.layout.nodes[0]!, layout.nodes[0]!];
+  assert.deepEqual(after.sublabel?.lines, ['Node.js on Fargate']);
+  assert.ok(after.card.height > before.height, 'the sublabel makes the card taller');
+  assert.ok(after.width > after.card.width && after.height > after.card.height, 'the footprint holds the cards behind');
+  assert.equal(after.badge?.text.lines[0], '\u00d73');
+  for (const box of [after.card, after.badge!.box]) {
+    assert.ok(box.x >= after.x && box.y >= after.y && box.x + box.width <= after.x + after.width + 0.01 && box.y + box.height <= after.y + after.height + 0.01);
+  }
+  assert.equal(layout.edges[0]!.label?.step?.text.lines[0], '2');
+  assert.equal((svg.match(/class="sp-edge-arrow"/g) ?? []).length, 2);
+  assert.equal((svg.match(/class="sp-node-stack"/g) ?? []).length, 2);
+  assertSound(layout, 'new fields');
+});
+
+test('an edge to a group ends at the group border', async () => {
+  const { layout } = await render(specOf(VALID.replace('from: api', 'from: order-db').replace('to: order-db', 'to: vpc')));
+  const group = layout.groups[0]!;
+  const end = layout.edges[0]!.points.at(-1)!;
+  const onBorder = [group.x, group.x + group.width].some((x) => Math.abs(end.x - x) < 1) || [group.y, group.y + group.height].some((y) => Math.abs(end.y - y) < 1);
+  assert.ok(onBorder, JSON.stringify({ end, group: { x: group.x, y: group.y, width: group.width, height: group.height } }));
+});
+
 test('a long edge label wraps, and labels stay clear of each other', async () => {
   const source = VALID.replace('to: order-db', 'to: order-db\n    label: a long edge label explaining that the cache is read through with a five minute TTL');
   const { layout } = await render(specOf(source));

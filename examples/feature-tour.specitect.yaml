@@ -1,0 +1,72 @@
+# Every optional feature of the format in one small diagram.
+specitect: 1
+title: Feature tour
+description: Sublabels, instance counts, numbered steps, a two-way edge, an edge to a group, and the tags the base theme styles.
+direction: right
+groups:
+  - id: cluster
+    label: Kubernetes cluster
+    kind: cluster
+  - id: data
+    label: Data stores
+nodes:
+  - id: client
+    label: Browser
+  - id: gateway
+    label: Gateway
+    sublabel: NGINX Ingress
+    icon: k8s:ing
+    group: cluster
+  - id: chat
+    label: Chat service
+    sublabel: Node.js
+    icon: k8s:deploy
+    group: cluster
+    size: lg
+    count: 3
+  - id: presence
+    label: Presence
+    sublabel: Redis
+    group: data
+  - id: history
+    label: Message history
+    sublabel: PostgreSQL
+    group: data
+    tags: [critical]
+  - id: push
+    label: Push provider
+    tags: [external]
+  - id: search
+    label: Message search
+    sublabel: engine undecided
+    tags: [planned]
+  - id: metrics
+    label: Metrics
+    sublabel: Prometheus
+    size: sm
+edges:
+  - from: client
+    to: gateway
+    label: open socket
+    step: 1
+  - from: gateway
+    to: chat
+    label: messages
+    step: 2
+    bidirectional: true
+  - from: chat
+    to: history
+    label: store
+    kind: data
+    step: 3
+  - from: chat
+    to: presence
+    kind: data
+  - from: chat
+    to: push
+    label: notify offline users
+    kind: async
+    step: 4
+  - from: metrics
+    to: cluster
+    label: scrape

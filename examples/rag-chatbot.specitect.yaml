@@ -11,38 +11,47 @@ nodes:
     label: Slack
     tags: [external]
   - id: chatbot-api
-    label: Chatbot API (ECS Fargate)
+    label: Chatbot API
+    sublabel: ECS Fargate
     icon: aws:fargate
     size: lg
   - id: embedding-api
     label: OpenAI embedding API
     tags: [external]
   - id: vector-db
-    label: Vector DB (Pinecone)
+    label: Vector DB
+    sublabel: Pinecone
     tags: [external]
   - id: llm-api
-    label: Claude API (called directly)
+    label: Claude API
+    sublabel: called directly
     tags: [external]
   - id: history
-    label: Conversation history (DynamoDB)
+    label: Conversation history
+    sublabel: DynamoDB
     icon: aws:dynamodb
   - id: schedule
-    label: Nightly schedule (EventBridge)
+    label: Nightly schedule
+    sublabel: EventBridge
     icon: aws:eventbridge
   - id: collector
-    label: Document collector (Lambda)
+    label: Document collector
+    sublabel: Lambda
     icon: aws:lambda
   - id: confluence
     label: Confluence
     tags: [external]
   - id: raw-docs
-    label: Original documents (S3)
+    label: Original documents
+    sublabel: S3
     icon: aws:s3
   - id: answer-cache
-    label: Answer cache (Redis, undecided)
+    label: Answer cache
+    sublabel: Redis, undecided
     tags: [planned]
   - id: data-filter
-    label: Personal data filtering (method undecided)
+    label: Personal data filtering
+    sublabel: method undecided
     tags: [planned]
 edges:
   - from: employee

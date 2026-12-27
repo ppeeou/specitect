@@ -36,8 +36,8 @@ const quoteList = (items: Iterable<string>): string => [...items].map((s) => `"$
 const FIELD_ALIASES: Record<Level, Record<string, string>> = {
   top: { name: 'title', version: 'specitect', connections: 'edges', links: 'edges', relations: 'edges', services: 'nodes', components: 'nodes', clusters: 'groups', containers: 'groups', layout: 'direction' },
   groups: { name: 'label', title: 'label', group: 'parent', type: 'kind', desc: 'description' },
-  nodes: { name: 'label', title: 'label', text: 'label', parent: 'group', type: 'icon', kind: 'icon', desc: 'description' },
-  edges: { source: 'from', target: 'to', src: 'from', dst: 'to', dest: 'to', name: 'label', text: 'label', type: 'kind', description: 'label' },
+  nodes: { name: 'label', title: 'label', text: 'label', parent: 'group', type: 'icon', kind: 'icon', desc: 'description', subtitle: 'sublabel', detail: 'sublabel', replicas: 'count', instances: 'count' },
+  edges: { source: 'from', target: 'to', src: 'from', dst: 'to', dest: 'to', name: 'label', text: 'label', type: 'kind', description: 'label', order: 'step', seq: 'step', sequence: 'step', both: 'bidirectional', twoWay: 'bidirectional', bidirection: 'bidirectional' },
 };
 
 const PRESENTATION_FIELDS = new Set(['x', 'y', 'width', 'height', 'position', 'pos', 'color', 'fill', 'stroke', 'style', 'font', 'fontSize', 'class', 'shape']);
@@ -197,6 +197,11 @@ function structural(issue: Issue, data: unknown, locate: Locate, icons: IconRegi
   }
 
   if (issue.code === 'too_small') {
+    if (typeof value === 'number') {
+      const minimum = String((issue as { minimum?: unknown }).minimum);
+      const hint = last === 'count' ? { hint: 'Leave "count" out for a single instance.' } : {};
+      return [{ ...base, code: 'invalid-value', message: `"${base.path}" must be at least ${minimum}, but is ${value}.`, ...hint }];
+    }
     if (issue.origin === 'array') {
       return [{ ...base, code: 'empty-list', message: `"${base.path}" must contain at least one entry.` }];
     }
@@ -264,41 +269,31 @@ function semantic(data: Obj, locate: Locate, icons: IconRegistry | undefined): D
 
   const parentOf = new Map<string, string>();
   const groupOfNode = new Map<string, string>();
-  const nodesInside = (group: string): string[] =>
-    [...groupOfNode].flatMap(([node, own]) => {
-      for (let g: string | undefined = own, depth = 0; g !== undefined && depth < 50; g = parentOf.get(g), depth++) {
-        if (g === group) return [node];
-      }
-      return [];
-    });
-
   // A mistyped group reference leaves its target looking empty, so "empty group" would mislead.
   let brokenGroupReference = false;
-  const reference = (path: Path, target: unknown, wanted: 'group' | 'node') => {
+  /** `end`: an edge end, which may be a node or a group. */
+  const reference = (path: Path, target: unknown, wanted: 'group' | 'end') => {
     if (typeof target !== 'string') return false;
-    const [ids, others] = wanted === 'group' ? [groupIds, nodeIds] : [nodeIds, groupIds];
+    const ids = wanted === 'group' ? groupIds : new Set([...nodeIds, ...groupIds]);
     if (ids.has(target)) return true;
     if (wanted === 'group') brokenGroupReference = true;
     let hint: string;
     const typo = closest(target, ids);
-    if (others.has(target)) {
-      if (wanted === 'node') {
-        const inside = nodesInside(target);
-        hint = `"${target}" is a group. Edges connect nodes, so point to a node inside it${inside.length ? `: ${quoteList(inside.slice(0, 6))}` : ''}.`;
-      } else {
-        hint = `"${target}" is a node. This field must name an entry of "groups".`;
-      }
+    if (wanted === 'group' && nodeIds.has(target)) {
+      hint = `"${target}" is a node. This field must name an entry of "groups".`;
     } else if (typo) {
       hint = `Did you mean "${typo}"?`;
-    } else if (ids.size > 0) {
-      hint = `Defined ${wanted}s: ${quoteList(ids)}.`;
+    } else if (wanted === 'group' && ids.size > 0) {
+      hint = `Defined groups: ${quoteList(ids)}.`;
+    } else if (wanted === 'group') {
+      hint = 'No groups are defined. Add one under "groups" or remove this field.';
     } else {
-      hint = `No ${wanted}s are defined. Add one under "${wanted}s" or remove this field.`;
+      hint = `An edge ends at the id of a node or a group. Defined nodes: ${quoteList([...nodeIds].slice(0, 12))}${nodeIds.size > 12 ? ', ...' : ''}.`;
     }
     out.push({
       severity: 'error',
       code: 'unknown-reference',
-      message: `${wanted === 'group' ? 'Group' : 'Node'} "${target}" does not exist.`,
+      message: `${wanted === 'group' ? 'Group' : 'Node or group'} "${target}" does not exist.`,
       path: pathString(path),
       ...locate(path),
       hint,
@@ -350,9 +345,29 @@ function semantic(data: Obj, locate: Locate, icons: IconRegistry | undefined): D
   for (const { value, index } of edges) {
     const from = read(value, 'edges', 'from');
     const to = read(value, 'edges', 'to');
-    const fromOk = reference(['edges', index, from.key], from.value, 'node');
-    const toOk = reference(['edges', index, to.key], to.value, 'node');
+    const fromOk = reference(['edges', index, from.key], from.value, 'end');
+    const toOk = reference(['edges', index, to.key], to.value, 'end');
     if (!fromOk || !toOk) continue;
+    // A group cannot be joined to itself or to something inside it: there is nowhere to draw the line.
+    const enclosing = (id: string): string[] => {
+      const chain: string[] = [];
+      for (let g = groupIds.has(id) ? id : groupOfNode.get(id), depth = 0; g !== undefined && depth < 50; g = parentOf.get(g), depth++) chain.push(g);
+      return chain;
+    };
+    const [a, b] = [from.value as string, to.value as string];
+    const outer = groupIds.has(a) && enclosing(b).includes(a) ? a : groupIds.has(b) && enclosing(a).includes(b) ? b : undefined;
+    if (outer !== undefined) {
+      const inner = outer === a ? b : a;
+      out.push({
+        severity: 'error',
+        code: 'edge-inside-group',
+        message: inner === outer ? `An edge cannot join the group "${outer}" to itself.` : `An edge cannot join the group "${outer}" and "${inner}", which is inside it.`,
+        path: pathString(['edges', index]),
+        ...locate(['edges', index]),
+        hint: 'Point the edge to a node, or to a group that does not contain the other end.',
+      });
+      continue;
+    }
     const key = JSON.stringify([from.value, to.value, value.label ?? null]);
     const first = seenEdges.get(key);
     if (first === undefined) {

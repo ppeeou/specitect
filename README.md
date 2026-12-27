@@ -39,6 +39,7 @@ edges:
 - **Flexible sizing:** Font size, icons, margins, and spacing can be changed via CSS variables, which will recalculate the layout accordingly.
 - **Well-known assets:** Provides 871 AWS icons and 40 Kubernetes icons. Iconify format packs and company-specific SVG folders are also supported.
 - **Consistent results:** The same spec and theme always produce the same SVG.
+- **More than boxes and arrows:** Sublabels, instance counts, numbered steps, two-way edges and edges to a group. See [examples/feature-tour.specitect.yaml](examples/feature-tour.specitect.yaml).
 - **Any language:** Text in a spec can be in any language. See [examples/localized-korean.specitect.yaml](examples/localized-korean.specitect.yaml).
 
 ## Getting Started

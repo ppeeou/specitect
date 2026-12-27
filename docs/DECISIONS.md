@@ -44,6 +44,7 @@ How "the language is chosen where the library is used" is read: text in a spec (
 | Icon embedding | `<image>` with a data URI | Leaves the artwork untouched and isolated from outside CSS and scripts |
 | Cycles | `GREEDY_MODEL_ORDER` cycle breaking | Nodes listed first stay in front; flows without a cycle are left alone. See ARCHITECTURE.md |
 | Width | Tight default spacing, labeled edges share the layer gap, `--max-width` turns a wide diagram top-down | ELK can neither fold a layered layout nor give groups their own direction when groups are nested. See ARCHITECTURE.md |
+| Visible detail | `sublabel`, `count` and `step` are fields, not label text | Labels had grown long because `description` is invisible in an image, and numbers written in labels cannot be styled or checked |
 | Planned items | A `planned` tag, drawn faded | Leaving undecided items out hid the fact that a decision is pending |
 | Packages | pnpm workspace, three packages | Core and icons have different licenses |
 | Tests | `node --test` running the `.ts` sources | No extra tooling |

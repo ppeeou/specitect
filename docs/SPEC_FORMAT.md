@@ -47,14 +47,18 @@ edges:
 | | `description` | | Tooltip display |
 | | `tags` | | Tags for theme reference |
 | nodes | `id`, `label` | yes | |
+| | `sublabel` | | A second, smaller line under the label: the product, engine or one key fact. Visible in images, unlike `description` |
 | | `icon` | | `pack:name`. Box with only label if not specified |
 | | `group` | | Group id it belongs to |
 | | `description` | | Tooltip display |
 | | `size` | | `sm`, `md`(default), `lg`. Relative size based on importance |
+| | `count` | | Number of identical instances, 2 or more. Drawn as a stack of cards with a badge |
 | | `tags` | | Tags a theme can style. The base theme highlights `critical`, gives `external` a dashed border and draws `planned` faded |
-| edges | `from`, `to` | yes | Node ids, from the side that starts the request to the side that receives it |
+| edges | `from`, `to` | yes | Ids of nodes, or of groups when the edge concerns everything in the group. From the side that starts the request to the side that receives it |
 | | `label` | | Content being transmitted |
 | | `kind` | | `sync`(default), `async`, `data` |
+| | `step` | | Position in a numbered flow: 1, 2, 3. Drawn as a numbered badge |
+| | `bidirectional` | | `true` for an arrow at both ends |
 | | `tags` | | Tags for theme reference |
 
 A spec has no coordinates, pixel sizes, colors or fonts. The order of the lists carries over to the diagram. Titles, labels and descriptions can be in any language; ids, tags and field names are English.
@@ -64,7 +68,8 @@ A spec has no coordinates, pixel sizes, colors or fonts. The order of the lists 
 Errors (not rendered):
 
 - id and tag names follow `^[a-z][a-z0-9-]*$`. Ids must be unique across groups and nodes.
-- `group`, `parent` point to existing groups, `from`, `to` point to existing nodes. Edges cannot connect directly to groups.
+- `group` and `parent` point to existing groups. `from` and `to` point to existing nodes or groups.
+- An edge cannot join a group to itself or to something inside it (`edge-inside-group`).
 - Group's `parent` does not create cycles.
 - Unknown fields are not allowed. A value under a commonly mistaken field name (`source` for `from`) is still checked, so one run reports both problems.
 
@@ -90,7 +95,7 @@ order.specitect.yaml:12:9 error unknown-reference edges[0].to
 
 With `--json`, same content is returned in `{ ok, results: [{ file, ok, diagnostics: [{ severity, code, message, path, line, column, hint }] }] }` format.
 
-Error codes: `syntax`, `invalid-type`, `missing-field`, `unknown-field`, `invalid-value`, `invalid-id`, `invalid-tag`, `invalid-icon`, `empty-list`, `empty-value`, `duplicate-id`, `unknown-reference`, `group-cycle`.
+Error codes: `syntax`, `invalid-type`, `missing-field`, `unknown-field`, `invalid-value`, `invalid-id`, `invalid-tag`, `invalid-icon`, `empty-list`, `empty-value`, `duplicate-id`, `unknown-reference`, `edge-inside-group`, `group-cycle`.
 Warning codes: `unknown-icon`, `unknown-icon-pack`, `empty-group`, `duplicate-edge`, `label-overlap`, `too-wide`, `invalid-theme-value`, `theme-font-size`, `unknown-theme-variable`, `theme-unscoped-rule`.
 
 ## LLM Writing Guide

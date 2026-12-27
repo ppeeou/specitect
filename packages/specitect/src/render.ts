@@ -51,6 +51,7 @@ function toBase64(text: string): string {
 }
 
 function text(cls: string, block: TextBlock): string {
+  if (block.lines.length === 0) return '';
   const attrs = `class="${cls}" font-size="${num(block.fontSize)}" text-anchor="${block.anchor}"`;
   if (block.lines.length === 1) {
     return `<text ${attrs} x="${num(block.x)}" y="${num(block.y)}">${esc(block.lines[0]!)}</text>`;
@@ -61,21 +62,27 @@ function text(cls: string, block: TextBlock): string {
 
 const dataTags = (tags: string[]) => (tags.length ? ` data-tags="${esc(tags.join(' '))}"` : '');
 
-/** A polyline with rounded corners, ending in a separate arrowhead. */
-function edgeShapes(points: Point[], radius: number, arrowSize: number): { line: string; arrow: string } {
-  if (points.length < 2) return { line: '', arrow: '' };
-  const end = points[points.length - 1]!;
-  const before = points[points.length - 2]!;
-  const length = Math.hypot(end.x - before.x, end.y - before.y) || 1;
-  const ux = (end.x - before.x) / length;
-  const uy = (end.y - before.y) / length;
+/** An arrowhead with its tip at `tip`, pointing away from `from`, and where the line should stop inside it. */
+function arrowhead(tip: Point, from: Point, arrowSize: number): { path: string; stop: Point } {
+  const length = Math.hypot(tip.x - from.x, tip.y - from.y) || 1;
+  const ux = (tip.x - from.x) / length;
+  const uy = (tip.y - from.y) / length;
   const size = Math.min(arrowSize, length);
   const half = size * 0.42;
-  const base = { x: end.x - ux * size, y: end.y - uy * size };
-  const arrow = `M${num(end.x)} ${num(end.y)}L${num(base.x - uy * half)} ${num(base.y + ux * half)}L${num(base.x + uy * half)} ${num(base.y - ux * half)}Z`;
+  const base = { x: tip.x - ux * size, y: tip.y - uy * size };
+  return {
+    path: `M${num(tip.x)} ${num(tip.y)}L${num(base.x - uy * half)} ${num(base.y + ux * half)}L${num(base.x + uy * half)} ${num(base.y - ux * half)}Z`,
+    // The line stops inside the arrowhead so its square end does not show past the tip.
+    stop: { x: tip.x - ux * size * 0.6, y: tip.y - uy * size * 0.6 },
+  };
+}
 
-  // The line stops inside the arrowhead so its square end does not show past the tip.
-  const pts = [...points.slice(0, -1), { x: end.x - ux * size * 0.6, y: end.y - uy * size * 0.6 }];
+/** A polyline with rounded corners, with an arrowhead at the end and, for `both`, at the start too. */
+function edgeShapes(points: Point[], radius: number, arrowSize: number, both: boolean): { line: string; arrows: string[] } {
+  if (points.length < 2) return { line: '', arrows: [] };
+  const head = arrowhead(points[points.length - 1]!, points[points.length - 2]!, arrowSize);
+  const tail = both ? arrowhead(points[0]!, points[1]!, arrowSize) : undefined;
+  const pts = [tail ? tail.stop : points[0]!, ...points.slice(1, -1), head.stop];
   let line = `M${num(pts[0]!.x)} ${num(pts[0]!.y)}`;
   for (let i = 1; i < pts.length - 1; i++) {
     const prev = pts[i - 1]!;
@@ -94,7 +101,7 @@ function edgeShapes(points: Point[], radius: number, arrowSize: number): { line:
   }
   const last = pts[pts.length - 1]!;
   line += `L${num(last.x)} ${num(last.y)}`;
-  return { line, arrow };
+  return { line, arrows: tail ? [head.path, tail.path] : [head.path] };
 }
 
 /** Draw a computed layout. Icons are embedded as images so their artwork is never altered. */
@@ -136,12 +143,12 @@ export function toSvg(spec: Spec, layout: Layout, theme: Theme, options: Pick<Re
 
   out.push('<g class="sp-edges">');
   for (const e of layout.edges) {
-    const { line, arrow } = edgeShapes(e.points, t.edgeRadius, t.arrowSize);
+    const { line, arrows } = edgeShapes(e.points, t.edgeRadius, t.arrowSize, e.edge.bidirectional);
     if (!line) continue;
     out.push(
-      `<g class="sp-edge" data-from="${e.edge.from}" data-to="${e.edge.to}" data-kind="${e.edge.kind}"${dataTags(e.edge.tags)}>`,
+      `<g class="sp-edge" data-from="${e.edge.from}" data-to="${e.edge.to}" data-kind="${e.edge.kind}"${e.edge.bidirectional ? ' data-bidirectional="true"' : ''}${dataTags(e.edge.tags)}>`,
       `<path class="sp-edge-line" d="${line}"/>`,
-      `<path class="sp-edge-arrow" d="${arrow}"/>`,
+      ...arrows.map((d) => `<path class="sp-edge-arrow" d="${d}"/>`),
       '</g>',
     );
   }
@@ -152,11 +159,25 @@ export function toSvg(spec: Spec, layout: Layout, theme: Theme, options: Pick<Re
     const scaleOf = n.node.size === 'sm' ? t.sizeSm : n.node.size === 'lg' ? t.sizeLg : 1;
     const icon = n.node.icon ? ` data-icon="${esc(n.node.icon)}"` : '';
     const group = n.node.group ? ` data-group="${n.node.group}"` : '';
-    out.push(`<g class="sp-node" data-id="${n.node.id}" data-size="${n.node.size}"${icon}${group}${dataTags(n.node.tags)}>`);
+    const count = n.node.count === undefined ? '' : ` data-count="${n.node.count}"`;
+    const rx = num(t.nodeRadius * scaleOf);
+    const c = n.card;
+    out.push(`<g class="sp-node" data-id="${n.node.id}" data-size="${n.node.size}"${icon}${group}${count}${dataTags(n.node.tags)}>`);
     if (n.node.description) out.push(`<title>${esc(n.node.description)}</title>`);
-    out.push(`<rect class="sp-node-box" x="${num(n.x)}" y="${num(n.y)}" width="${num(n.width)}" height="${num(n.height)}" rx="${num(t.nodeRadius * scaleOf)}"/>`);
+    if (n.badge) {
+      // Identical instances: cards behind the front one, farthest first.
+      const step = (n.width - c.width) / 2;
+      for (const k of [2, 1]) out.push(`<rect class="sp-node-stack" x="${num(c.x + k * step)}" y="${num(c.y - k * step)}" width="${num(c.width)}" height="${num(c.height)}" rx="${rx}"/>`);
+    }
+    out.push(`<rect class="sp-node-box" x="${num(c.x)}" y="${num(c.y)}" width="${num(c.width)}" height="${num(c.height)}" rx="${rx}"/>`);
     if (n.icon) out.push(image(n.icon));
-    out.push(text('sp-label', n.label), '</g>');
+    out.push(text('sp-label', n.label));
+    if (n.sublabel) out.push(text('sp-sublabel', n.sublabel));
+    if (n.badge) {
+      const b = n.badge.box;
+      out.push(`<rect class="sp-count-bg" x="${num(b.x)}" y="${num(b.y)}" width="${num(b.width)}" height="${num(b.height)}" rx="${num(b.height / 2)}"/>`, text('sp-count-text', n.badge.text));
+    }
+    out.push('</g>');
   }
   out.push('</g>');
 
@@ -167,13 +188,14 @@ export function toSvg(spec: Spec, layout: Layout, theme: Theme, options: Pick<Re
     const b = e.label.box;
     out.push(
       `<g class="sp-edge" data-from="${e.edge.from}" data-to="${e.edge.to}" data-kind="${e.edge.kind}"${dataTags(e.edge.tags)}>`,
-      `<rect class="sp-edge-label-bg" x="${num(b.x)}" y="${num(b.y)}" width="${num(b.width)}" height="${num(b.height)}" rx="3"/>`,
-      text('sp-edge-label', e.label.text),
-      '</g>',
+      `<rect class="sp-edge-label-bg" x="${num(b.x)}" y="${num(b.y)}" width="${num(b.width)}" height="${num(b.height)}" rx="${e.label.text.lines.length ? 3 : num(b.height / 2)}"/>`,
     );
+    const step = e.label.step;
+    if (step) out.push(`<circle class="sp-step-badge" cx="${num(step.cx)}" cy="${num(step.cy)}" r="${num(step.r)}"/>`, text('sp-step', step.text));
+    out.push(text('sp-edge-label', e.label.text), '</g>');
   }
   out.push('</g>', '</svg>');
-  return out.join('\n') + '\n';
+  return out.filter((part) => part !== '').join('\n') + '\n';
 }
 
 function resolveTheme(options: RenderOptions): Theme {
