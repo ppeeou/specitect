@@ -35,6 +35,7 @@ Render options
   --out-dir <dir>        Output directory, for several inputs.
   --theme <name|file>    Built-in theme (${Object.keys(builtinThemes).join(', ')}) or a CSS file. Repeatable; later ones win.
   --set <var=value>      Override one theme variable, e.g. --set sp-font-size=16px. Repeatable.
+  --max-width <px>       If a "right" diagram is wider than this, draw it "down" when that is narrower.
   --scale <number>       Multiply the pixel size of the output.
   --fluid                No fixed pixel size; the SVG fills its container.
   --flatten              Write variable values into the CSS, for converters that lack CSS variables.
@@ -78,6 +79,7 @@ async function main(argv: string[]): Promise<number> {
       theme: { type: 'string', multiple: true },
       set: { type: 'string', multiple: true },
       scale: { type: 'string' },
+      'max-width': { type: 'string' },
       fluid: { type: 'boolean' },
       flatten: { type: 'boolean' },
       limit: { type: 'string' },
@@ -187,6 +189,8 @@ async function main(argv: string[]): Promise<number> {
       if (values.output && args.length > 1) throw new UsageError('--output takes one input file. Use --out-dir for several.');
       const scale = values.scale === undefined ? 1 : Number(values.scale);
       if (!(scale > 0)) throw new UsageError('--scale expects a positive number.');
+      const maxWidth = values['max-width'] === undefined ? undefined : Number(values['max-width']);
+      if (maxWidth !== undefined && !(maxWidth > 0)) throw new UsageError('--max-width expects a positive number of pixels.');
       const vars: Record<string, string> = {};
       for (const entry of values.set ?? []) {
         const split = entry.indexOf('=');
@@ -210,8 +214,14 @@ async function main(argv: string[]): Promise<number> {
           results.push({ file, ok: false, diagnostics: all });
           continue;
         }
-        const options = { theme, icons, scale, ...(values.fluid ? { fluid: true } : {}), ...(values.flatten ? { inlineVars: true } : {}) };
+        const options = { theme, icons, scale, ...(maxWidth ? { maxWidth } : {}), ...(values.fluid ? { fluid: true } : {}), ...(values.flatten ? { inlineVars: true } : {}) };
         const rendered = await render(spec, options);
+        // Some problems only show once everything is placed: a label with no free spot, a diagram that is too wide.
+        all.push(...rendered.diagnostics.filter((d) => !theme.diagnostics.includes(d)));
+        if (failed(all)) {
+          results.push({ file, ok: false, diagnostics: all });
+          continue;
+        }
         const output = outputPath(file, values.output, values['out-dir']);
         if (output === '-') {
           if (!values.json) process.stdout.write(rendered.svg);
@@ -226,6 +236,8 @@ async function main(argv: string[]): Promise<number> {
           ...(output === '-' && values.json ? { svg: rendered.svg } : {}),
           width: rendered.width,
           height: rendered.height,
+          direction: rendered.direction,
+          turned: rendered.direction !== spec.direction,
           nodes: spec.nodes.length,
           groups: spec.groups.length,
           edges: spec.edges.length,
@@ -241,7 +253,7 @@ async function main(argv: string[]): Promise<number> {
         for (const r of results) {
           if (r.diagnostics.length) report(formatDiagnostics(r.diagnostics, r.file));
           if (!r.ok) report(`${r.file}: not rendered (${summarize(r.diagnostics)})`);
-          else if ('output' in r && r.output) report(`${r.file} -> ${r.output} (${r.width}x${r.height}, ${r.nodes} nodes, ${r.groups} groups, ${r.edges} edges)`);
+          else if ('output' in r && r.output) report(`${r.file} -> ${r.output} (${r.width}x${r.height}, ${r.nodes} nodes, ${r.groups} groups, ${r.edges} edges${r.turned ? `, drawn ${r.direction} to fit` : ''})`);
         }
       }
       return ok ? 0 : 1;

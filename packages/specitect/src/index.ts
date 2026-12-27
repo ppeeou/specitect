@@ -20,7 +20,7 @@ export { formatDiagnostics, hasErrors, summarize } from './diagnostics.ts';
 export type { Diagnostic, Severity } from './diagnostics.ts';
 
 export { DIRECTIONS, EDGE_KINDS, FIELDS, FORMAT_VERSION, GROUP_KINDS, NODE_SIZES, jsonSchema, specSchema } from './schema.ts';
-export type { Spec, SpecEdge, SpecGroup, SpecNode } from './schema.ts';
+export type { Spec, SpecEdge, SpecGroup, SpecInput, SpecNode } from './schema.ts';
 
 export { GUIDE_EXAMPLE, guide } from './guide.ts';
 export type { GuideOptions } from './guide.ts';

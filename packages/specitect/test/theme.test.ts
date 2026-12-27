@@ -28,6 +28,25 @@ test('unusable size values fall back with a warning', () => {
   assert.deepEqual(theme.diagnostics.map((d) => d.code), ['invalid-theme-value', 'invalid-theme-value']);
 });
 
+test('a variable that does not exist is flagged with the likely one', () => {
+  const override = buildTheme({ vars: { 'font-size': '20' } }).diagnostics;
+  assert.deepEqual(override.map((d) => d.code), ['unknown-theme-variable']);
+  assert.match(override[0]!.hint!, /--sp-font-size/);
+  const layer = buildTheme({ layers: ['.specitect { --sp-fontsize: 20px; --brand: red; }'] }).diagnostics;
+  assert.deepEqual(layer.map((d) => d.code), ['unknown-theme-variable']);
+});
+
+test('a rule outside .specitect is flagged, at-rules are not', () => {
+  const codes = (css: string) => buildTheme({ layers: [css] }).diagnostics.map((d) => d.code);
+  assert.deepEqual(codes('text { fill: red; }'), ['theme-unscoped-rule']);
+  assert.deepEqual(codes('.specitect text { fill: red; }\nsvg.specitect { background: red; }'), []);
+  assert.deepEqual(codes('@font-face { font-family: X; }\n@media print { .specitect .sp-bg { fill: none; } }'), []);
+});
+
+test('the built-in themes produce no warnings', () => {
+  assert.deepEqual(buildTheme({ layers: ['dark'] }).diagnostics, []);
+});
+
 test('font-size in a rule is flagged because layout cannot see it', () => {
   const theme = buildTheme({ layers: ['.specitect .sp-label { font-size: 30px; }'] });
   assert.deepEqual(theme.diagnostics.map((d) => d.code), ['theme-font-size']);

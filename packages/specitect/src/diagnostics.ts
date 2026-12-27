@@ -78,5 +78,8 @@ export function closest(input: string, candidates: Iterable<string>): string | u
     }
   }
   const limit = Math.max(2, Math.floor(needle.length / 3));
-  return bestDistance <= limit ? best : undefined;
+  if (bestDistance <= limit) return best;
+  // An abbreviation: "net" for "network". Only when it points to exactly one candidate.
+  const expansions = needle.length >= 2 ? [...candidates].filter((c) => c.toLowerCase().startsWith(needle)) : [];
+  return expansions.length === 1 ? expansions[0] : undefined;
 }

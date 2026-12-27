@@ -23,6 +23,7 @@ Write them inside the `.specitect { ... }` block. Values are in px or unitless n
 | `--sp-title-font-size` | 20px | Title |
 | `--sp-group-font-size` | 13px | Group label |
 | `--sp-edge-font-size` | 12px | Edge label |
+| `--sp-edge-label-max-width` | 112px | Edge labels wider than this wrap |
 | `--sp-line-height` | 1.35 | Line height multiplier |
 | `--sp-text-width-factor` | 1 | Character width correction. Use greater than 1 for wide fonts |
 | `--sp-icon-size` | 48px | Node icon |
@@ -34,8 +35,8 @@ Write them inside the `.specitect { ... }` block. Values are in px or unitless n
 | `--sp-node-radius` | 10px | Node corner radius |
 | `--sp-group-padding` | 20px | Inner padding of group |
 | `--sp-group-radius` | 12px | Group corner radius |
-| `--sp-gap` | 36px | Spacing between parallel elements |
-| `--sp-layer-gap` | 72px | Spacing in flow direction |
+| `--sp-gap` | 28px | Spacing between parallel elements |
+| `--sp-layer-gap` | 48px | Spacing in flow direction. An edge with a label takes about twice this |
 | `--sp-canvas-padding` | 28px | Outer padding of the canvas |
 | `--sp-edge-radius` | 8px | Curvature at edge bends |
 | `--sp-arrow-size` | 9px | Arrowhead size |
@@ -53,6 +54,7 @@ Notes:
 |---|---|
 | `--scale 2` | Double pixel size only. The canvas remains the same |
 | `--fluid` | Remove fixed size to fit container width |
+| `--max-width 1200` | A `right` diagram wider than this is drawn `down` when that is narrower. If neither fits, a `too-wide` warning is reported |
 | `size: sm \| md \| lg` in spec | Relative size of individual nodes |
 | Size variables | Change font, icons, spacing, and recalculate layout |
 
@@ -89,7 +91,9 @@ When variables aren't enough, use standard CSS rules. All rules must start with 
 .specitect .sp-node[data-id="order-db"] .sp-node-box { fill: #fef3c7; }
 ```
 
-Tag names are yours to choose. The base theme styles two: `critical` (highlighted border) and `external` (dashed border).
+Tag names are yours to choose. The base theme styles three: `critical` (highlighted border), `external` (dashed border) and `planned` (faded, dotted). Group borders are solid except for zones, so a dashed gray line is always an asynchronous edge.
+
+A variable that does not exist (`unknown-theme-variable`) and a rule that does not start with `.specitect` (`theme-unscoped-rule`) are reported as warnings.
 
 ## Limitations
 

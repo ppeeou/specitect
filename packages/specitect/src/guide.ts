@@ -102,9 +102,13 @@ Add \`--json\` to any command for machine-readable output.
 
 ## Modeling
 
-- **Left out on purpose:** leave out anything the source calls undecided, optional, future or
-  out of scope, and anything that is not architecture (schedules, people, costs). Say what you
-  left out when you report back.
+- **Left out on purpose:** leave out what the source excludes or calls out of scope, and
+  anything that is not architecture (schedules, people, costs). Say what you left out when you
+  report back.
+- **Planned or undecided:** a component the source describes as planned, optional or still to
+  be decided is shown with the tag \`planned\` and the open point in its label, such as
+  \`Answer cache (Redis, undecided)\`. It is drawn faded. Connect it only if the source says what
+  it connects to; a planned node without edges is fine. If the source both mentions it for later and excludes it now, leave it out.
 - **When you cannot ask:** leave the unclear part out, and report the question and every
   assumption you made.
 - **Groups:** add a group only for a boundary the source names (a VPC, a subnet, a cluster, a
@@ -116,7 +120,8 @@ Add \`--json\` to any command for machine-readable output.
 - **Responses:** draw one edge per interaction, in the direction of the request. Do not add a
   second edge for the reply. A later call in the other direction (a webhook, a callback, an
   answer posted back) is its own interaction and gets its own edge.
-- **Direction:** \`right\` suits request flows, \`down\` suits pipelines.
+- **Direction:** \`right\` suits a short request flow. \`down\` is much narrower: use it for
+  pipelines, for more than about ten nodes, and whenever the diagram goes into a document.
 - **Conditions and order:** put them in edge labels, such as \`on failover\` or \`1. check cache\`.
 - **What must be visible:** a \`description\` is only a tooltip, so it is missing from images and
   print. Put what matters in the label: \`Order DB (Aurora)\`.
@@ -165,7 +170,7 @@ account, a namespace, a team, a domain).
 | \`group\` | no | Id of the group the node is inside |
 | \`description\` | no | What the component does. Shown as a tooltip |
 | \`size\` | no | ${list(NODE_SIZES)}. Default \`md\`. Use \`lg\` for the main components, \`sm\` for minor ones |
-| \`tags\` | no | List of words a theme can style. By default \`critical\` is highlighted and \`external\` gets a dashed border |
+| \`tags\` | no | List of words a theme can style. By default \`critical\` is highlighted, \`external\` gets a dashed border and \`planned\` is drawn faded |
 
 ### edges: the connections
 
@@ -215,6 +220,7 @@ The spec stays the same; the look comes from a theme, which is a CSS file.
 - \`specitect render <file> --theme dark\` uses a built-in theme.
 - \`specitect render <file> --theme company.css\` uses your own.
 - \`specitect render <file> --set sp-font-size=16px\` changes one variable.
+- \`specitect render <file> --max-width 1200\` draws a wide diagram top-down when that fits better.
 - \`specitect theme\` prints the base theme with every variable, as a starting point.
 
 Sizes (fonts, icons, padding, spacing) are variables in the \`.specitect\` block of the theme.

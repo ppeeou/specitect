@@ -57,6 +57,8 @@ export const specSchema = z.strictObject({
 });
 
 export type Spec = z.infer<typeof specSchema>;
+/** A spec as written, before defaults are filled in. */
+export type SpecInput = z.input<typeof specSchema>;
 export type SpecGroup = z.infer<typeof groupSchema>;
 export type SpecNode = z.infer<typeof nodeSchema>;
 export type SpecEdge = z.infer<typeof edgeSchema>;

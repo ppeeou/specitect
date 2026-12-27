@@ -1,0 +1,118 @@
+# A larger diagram: 20 nodes in five nested groups. It is wide when drawn left to right;
+# render it with --max-width 1200 to get it top-down instead.
+specitect: 1
+title: B2B SaaS platform (self-hosted)
+description: Multi-tenant SaaS on a self-managed Kubernetes cluster.
+direction: right
+groups:
+  - id: dc
+    label: Data center
+  - id: k8s
+    label: Kubernetes cluster
+    kind: cluster
+    parent: dc
+  - id: ns-app
+    label: app namespace
+    parent: k8s
+  - id: ns-data
+    label: data namespace
+    parent: k8s
+  - id: obs
+    label: Observability
+    parent: dc
+nodes:
+  - id: web-user
+    label: Web user
+  - id: mobile-user
+    label: Mobile app user
+  - id: cdn
+    label: Cloudflare CDN
+    tags: [external]
+  - id: gateway
+    label: API gateway (Kong)
+    icon: k8s:ing
+    group: ns-app
+    size: lg
+  - id: auth
+    label: Auth (Keycloak)
+    group: ns-app
+  - id: web
+    label: Web frontend (Next.js)
+    icon: k8s:deploy
+    group: ns-app
+  - id: tenant-svc
+    label: Tenant service
+    icon: k8s:deploy
+    group: ns-app
+  - id: billing-svc
+    label: Billing service
+    icon: k8s:deploy
+    group: ns-app
+  - id: report-svc
+    label: Report service
+    icon: k8s:deploy
+    group: ns-app
+  - id: worker
+    label: Report worker
+    icon: k8s:job
+    group: ns-app
+  - id: pg
+    label: PostgreSQL (primary)
+    icon: k8s:sts
+    group: ns-data
+    tags: [critical]
+  - id: pg-replica
+    label: PostgreSQL (replica)
+    icon: k8s:sts
+    group: ns-data
+  - id: redis
+    label: Redis
+    icon: k8s:sts
+    group: ns-data
+  - id: kafka
+    label: Kafka
+    icon: k8s:sts
+    group: ns-data
+  - id: es
+    label: Elasticsearch
+    icon: k8s:sts
+    group: ns-data
+  - id: minio
+    label: MinIO (object storage)
+    group: ns-data
+  - id: prom
+    label: Prometheus
+    group: obs
+  - id: grafana
+    label: Grafana
+    group: obs
+  - id: stripe
+    label: Stripe
+    tags: [external]
+  - id: sendgrid
+    label: SendGrid
+    tags: [external]
+edges:
+  - { from: web-user, to: cdn, label: HTTPS }
+  - { from: mobile-user, to: gateway, label: REST }
+  - { from: cdn, to: web }
+  - { from: web, to: gateway, label: REST }
+  - { from: gateway, to: auth, label: verify token }
+  - { from: gateway, to: tenant-svc }
+  - { from: gateway, to: billing-svc }
+  - { from: gateway, to: report-svc }
+  - { from: tenant-svc, to: pg, label: read/write, kind: data }
+  - { from: billing-svc, to: pg, label: read/write, kind: data }
+  - { from: report-svc, to: pg-replica, label: read, kind: data }
+  - { from: pg, to: pg-replica, label: replication, kind: async }
+  - { from: tenant-svc, to: redis, label: cache, kind: data }
+  - { from: billing-svc, to: stripe, label: charge }
+  - { from: stripe, to: billing-svc, label: webhook }
+  - { from: billing-svc, to: kafka, label: invoice created, kind: async }
+  - { from: report-svc, to: kafka, label: report requested, kind: async }
+  - { from: kafka, to: worker, kind: async }
+  - { from: worker, to: minio, label: store PDF, kind: data }
+  - { from: worker, to: sendgrid, label: send email }
+  - { from: report-svc, to: es, label: search, kind: data }
+  - { from: prom, to: gateway, label: scrape }
+  - { from: grafana, to: prom, label: query }

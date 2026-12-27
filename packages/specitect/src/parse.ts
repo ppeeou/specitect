@@ -253,7 +253,7 @@ function semantic(data: Obj, locate: Locate, icons: IconRegistry | undefined): D
           message: `Duplicate id "${id}".`,
           path: pathString(path),
           ...locate(path),
-          hint: `Already used by ${pathString(first)}${line ? ` on line ${line}` : ''}. Ids must be unique across groups and nodes: give this one a new id and use it in the edges that mean this element.`,
+          hint: `Already used by ${pathString(first)}${line ? ` on line ${line}` : ''}. Ids must be unique across groups and nodes: give this one a new id, such as "${id}-2", and use it in the edges that mean this element.`,
         });
       } else {
         firstSeen.set(id, path);
@@ -415,11 +415,55 @@ function semantic(data: Obj, locate: Locate, icons: IconRegistry | undefined): D
   return out;
 }
 
+const validated = new WeakSet<object>();
+
+/** True for a spec that `parse` returned, which is what layout and rendering rely on. */
+export function isValidated(spec: unknown): spec is Spec {
+  return typeof spec === 'object' && spec !== null && validated.has(spec);
+}
+
+function check(data: unknown, locate: Locate, options: ParseOptions): ParseResult {
+  if (!isObj(data)) {
+    return {
+      diagnostics: [
+        {
+          severity: 'error',
+          code: 'invalid-type',
+          message: `The spec must be a mapping with "specitect", "title" and "nodes", but is ${data === undefined || data === null ? 'empty' : typeName(data)}.`,
+          line: 1,
+          column: 1,
+          hint: 'Run: specitect guide',
+        },
+      ],
+    };
+  }
+  const result = specSchema.safeParse(data);
+  const diagnostics: Diagnostic[] = [];
+  if (!result.success) {
+    const found = result.error.issues.flatMap((issue) => structural(issue as unknown as Issue, data, locate, options.icons));
+    // "name" instead of "label" is one mistake, so report it once: drop the "label is missing" that it explains.
+    const explained = new Set(found.flatMap((d) => (d.explains ? [d.explains] : [])));
+    for (const { explains: _explains, ...diagnostic } of found) {
+      if (diagnostic.code === 'missing-field' && explained.has(diagnostic.path!)) continue;
+      diagnostics.push(diagnostic);
+    }
+  }
+  diagnostics.push(...semantic(data, locate, options.icons));
+
+  const sorted = sortDiagnostics(diagnostics);
+  if (result.success && !hasErrors(sorted)) {
+    validated.add(result.data);
+    return { spec: result.data, diagnostics: sorted };
+  }
+  return { diagnostics: sorted };
+}
+
 /**
- * Parse and validate a spec written in YAML or JSON.
- * All problems are reported at once, each with a location and, where possible, a fix.
+ * Parse and validate a spec: YAML or JSON text, or an object built in code.
+ * All problems are reported at once, each with a location (for text) and, where possible, a fix.
  */
-export function parse(source: string, options: ParseOptions = {}): ParseResult {
+export function parse(source: string | object, options: ParseOptions = {}): ParseResult {
+  if (typeof source !== 'string') return check(source, () => ({}), options);
   const lineCounter = new LineCounter();
   const doc = parseDocument(source, { lineCounter, prettyErrors: true });
 
@@ -435,37 +479,5 @@ export function parse(source: string, options: ParseOptions = {}): ParseResult {
     };
   }
 
-  const data: unknown = doc.toJS();
-  if (!isObj(data)) {
-    return {
-      diagnostics: [
-        {
-          severity: 'error',
-          code: 'invalid-type',
-          message: `The spec must be a mapping with "specitect", "title" and "nodes", but is ${data === undefined || data === null ? 'empty' : typeName(data)}.`,
-          line: 1,
-          column: 1,
-          hint: 'Run: specitect guide',
-        },
-      ],
-    };
-  }
-
-  const locate = makeLocator(doc, lineCounter);
-  const result = specSchema.safeParse(data);
-  const diagnostics: Diagnostic[] = [];
-  if (!result.success) {
-    const found = result.error.issues.flatMap((issue) => structural(issue as unknown as Issue, data, locate, options.icons));
-    // "name" instead of "label" is one mistake, so report it once: drop the "label is missing" that it explains.
-    const explained = new Set(found.flatMap((d) => (d.explains ? [d.explains] : [])));
-    for (const { explains: _explains, ...diagnostic } of found) {
-      if (diagnostic.code === 'missing-field' && explained.has(diagnostic.path!)) continue;
-      diagnostics.push(diagnostic);
-    }
-  }
-  diagnostics.push(...semantic(data, locate, options.icons));
-
-  const sorted = sortDiagnostics(diagnostics);
-  if (result.success && !hasErrors(sorted)) return { spec: result.data, diagnostics: sorted };
-  return { diagnostics: sorted };
+  return check(doc.toJS(), makeLocator(doc, lineCounter), options);
 }

@@ -38,6 +38,12 @@ nodes:
   - id: raw-docs
     label: Original documents (S3)
     icon: aws:s3
+  - id: answer-cache
+    label: Answer cache (Redis, undecided)
+    tags: [planned]
+  - id: data-filter
+    label: Personal data filtering (method undecided)
+    tags: [planned]
 edges:
   - from: employee
     to: slack

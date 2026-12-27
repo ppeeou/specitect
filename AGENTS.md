@@ -5,7 +5,7 @@ A library and CLI that draws system architecture diagrams from a spec with a fix
 ## Current state (2026-12-27)
 
 - Works: spec parsing and validation, layout, SVG rendering, CSS themes, AWS and Kubernetes icon packs, CLI, guide for LLMs
-- Checked: 97 tests, type check and build pass. The guide and error messages were tried with real LLMs ([docs/EVAL.md](docs/EVAL.md))
+- Checked: 110 tests, type check and build pass. The guide and error messages were tried with real LLMs ([docs/EVAL.md](docs/EVAL.md))
 - Not there yet: npm release, public repository (no remote), PNG output, web editor, own icon set
 - Next: [docs/ROADMAP.md](docs/ROADMAP.md)
 
@@ -66,4 +66,4 @@ pnpm specitect render examples/web-3tier.specitect.yaml -o /tmp/a.svg
 chrome --headless=new --hide-scrollbars --window-size=1371,447 --screenshot=/tmp/a.png file:///tmp/a.svg
 ```
 
-`chrome` stands for any Chrome or Chromium binary. Use the size that `render` prints for `--window-size`. Check a spec with a cycle (`examples/rag-chatbot.specitect.yaml`) and one without (`examples/data-pipeline.specitect.yaml`): layout options that fix one have broken the other before.
+`chrome` stands for any Chrome or Chromium binary. Use the size that `render` prints for `--window-size`. Check a spec with a cycle (`examples/rag-chatbot.specitect.yaml`), one without (`examples/data-pipeline.specitect.yaml`) and a large one (`examples/saas-platform.specitect.yaml`): layout options that fix one have broken another before.

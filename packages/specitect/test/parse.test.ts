@@ -71,6 +71,11 @@ test('invalid id suggests a valid one', () => {
   assert.match(d.hint!, /"order-api"/);
 });
 
+test('an abbreviated value suggests the one it abbreviates', () => {
+  const d = only(parse(VALID.replace('    label: VPC', '    label: VPC\n    kind: net')).diagnostics, 'invalid-value');
+  assert.match(d.hint!, /"network"/);
+});
+
 test('invalid enum value suggests the closest one', () => {
   const d = only(parse(VALID.replace('to: order-db', 'to: order-db\n    kind: asynch')).diagnostics, 'invalid-value');
   assert.match(d.hint!, /"async"/);

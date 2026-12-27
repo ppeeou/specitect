@@ -51,7 +51,7 @@ edges:
 | | `group` | | Group id it belongs to |
 | | `description` | | Tooltip display |
 | | `size` | | `sm`, `md`(default), `lg`. Relative size based on importance |
-| | `tags` | | Tags a theme can style. The base theme highlights `critical` and gives `external` a dashed border |
+| | `tags` | | Tags a theme can style. The base theme highlights `critical`, gives `external` a dashed border and draws `planned` faded |
 | edges | `from`, `to` | yes | Node ids, from the side that starts the request to the side that receives it |
 | | `label` | | Content being transmitted |
 | | `kind` | | `sync`(default), `async`, `data` |
@@ -72,6 +72,7 @@ Warnings (the spec still renders; with `--strict` they fail the run):
 
 - Nonexistent icons or icon packs. Draw without icon.
 - Empty groups (not reported while a group reference is broken, since that is the likelier cause) and duplicate edges.
+- Found while drawing: a label with no free spot (`label-overlap`) and a diagram wider than `--max-width` in both directions (`too-wide`).
 
 All issues are reported at once. Each entry has location, fixed code, cause, and fix suggestion.
 
@@ -90,7 +91,7 @@ order.specitect.yaml:12:9 error unknown-reference edges[0].to
 With `--json`, same content is returned in `{ ok, results: [{ file, ok, diagnostics: [{ severity, code, message, path, line, column, hint }] }] }` format.
 
 Error codes: `syntax`, `invalid-type`, `missing-field`, `unknown-field`, `invalid-value`, `invalid-id`, `invalid-tag`, `invalid-icon`, `empty-list`, `empty-value`, `duplicate-id`, `unknown-reference`, `group-cycle`.
-Warning codes: `unknown-icon`, `unknown-icon-pack`, `empty-group`, `duplicate-edge`, `invalid-theme-value`, `theme-font-size`.
+Warning codes: `unknown-icon`, `unknown-icon-pack`, `empty-group`, `duplicate-edge`, `label-overlap`, `too-wide`, `invalid-theme-value`, `theme-font-size`, `unknown-theme-variable`, `theme-unscoped-rule`.
 
 ## LLM Writing Guide
 

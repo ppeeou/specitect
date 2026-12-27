@@ -1,3 +1,4 @@
+import { closest } from './diagnostics.ts';
 import type { Diagnostic } from './diagnostics.ts';
 
 /**
@@ -15,6 +16,7 @@ export const BASE_CSS = `.specitect {
   --sp-title-font-size: 20px;
   --sp-group-font-size: 13px;
   --sp-edge-font-size: 12px;
+  --sp-edge-label-max-width: 112px;
   --sp-line-height: 1.35;
   --sp-text-width-factor: 1;
   --sp-icon-size: 48px;
@@ -26,8 +28,8 @@ export const BASE_CSS = `.specitect {
   --sp-node-radius: 10px;
   --sp-group-padding: 20px;
   --sp-group-radius: 12px;
-  --sp-gap: 36px;
-  --sp-layer-gap: 72px;
+  --sp-gap: 28px;
+  --sp-layer-gap: 48px;
   --sp-canvas-padding: 28px;
   --sp-edge-radius: 8px;
   --sp-arrow-size: 9px;
@@ -61,19 +63,21 @@ export const BASE_CSS = `.specitect {
 .specitect .sp-label { font-weight: 500; }
 .specitect .sp-node[data-tags~="critical"] .sp-node-box { stroke: var(--sp-critical); stroke-width: 2; }
 .specitect .sp-node[data-tags~="external"] .sp-node-box { stroke-dasharray: 5 4; }
+.specitect .sp-node[data-tags~="planned"], .specitect .sp-group[data-tags~="planned"], .specitect .sp-edge[data-tags~="planned"] { opacity: 0.55; }
+.specitect .sp-node[data-tags~="planned"] .sp-node-box, .specitect .sp-group[data-tags~="planned"] .sp-group-box, .specitect .sp-edge[data-tags~="planned"] .sp-edge-line { stroke-dasharray: 2 4; }
 
-.specitect .sp-group-box { fill: var(--sp-group-bg); stroke: var(--sp-group-boundary); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.specitect .sp-group-box { fill: var(--sp-group-bg); stroke: var(--sp-group-boundary); stroke-width: 1; }
 .specitect .sp-group-label { fill: var(--sp-group-boundary); font-weight: 600; }
-.specitect .sp-group[data-kind="network"] .sp-group-box { stroke: var(--sp-group-network); stroke-dasharray: none; }
+.specitect .sp-group[data-kind="network"] .sp-group-box { stroke: var(--sp-group-network); stroke-width: 1.5; }
 .specitect .sp-group[data-kind="network"] .sp-group-label { fill: var(--sp-group-network); }
-.specitect .sp-group[data-kind="zone"] .sp-group-box { stroke: var(--sp-group-zone); }
+.specitect .sp-group[data-kind="zone"] .sp-group-box { stroke: var(--sp-group-zone); stroke-width: 1.5; stroke-dasharray: 9 4; }
 .specitect .sp-group[data-kind="zone"] .sp-group-label { fill: var(--sp-group-zone); }
-.specitect .sp-group[data-kind="cluster"] .sp-group-box { stroke: var(--sp-group-cluster); stroke-dasharray: none; }
+.specitect .sp-group[data-kind="cluster"] .sp-group-box { stroke: var(--sp-group-cluster); stroke-width: 1.5; }
 .specitect .sp-group[data-kind="cluster"] .sp-group-label { fill: var(--sp-group-cluster); }
 
 .specitect .sp-edge-line { fill: none; stroke: var(--sp-edge); stroke-width: 1.5; }
 .specitect .sp-edge-arrow { fill: var(--sp-edge); }
-.specitect .sp-edge[data-kind="async"] .sp-edge-line { stroke-dasharray: 6 5; }
+.specitect .sp-edge[data-kind="async"] .sp-edge-line { stroke-dasharray: 5 4; }
 .specitect .sp-edge[data-kind="data"] .sp-edge-line { stroke: var(--sp-edge-data); }
 .specitect .sp-edge[data-kind="data"] .sp-edge-arrow { fill: var(--sp-edge-data); }
 .specitect .sp-edge-label-bg { fill: var(--sp-edge-label-bg); }
@@ -106,6 +110,7 @@ export interface Tokens {
   titleFontSize: number;
   groupFontSize: number;
   edgeFontSize: number;
+  edgeLabelMaxWidth: number;
   lineHeight: number;
   textWidthFactor: number;
   iconSize: number;
@@ -133,6 +138,7 @@ const NUMERIC_VARS: Record<NumericToken, string> = {
   titleFontSize: '--sp-title-font-size',
   groupFontSize: '--sp-group-font-size',
   edgeFontSize: '--sp-edge-font-size',
+  edgeLabelMaxWidth: '--sp-edge-label-max-width',
   lineHeight: '--sp-line-height',
   textWidthFactor: '--sp-text-width-factor',
   iconSize: '--sp-icon-size',
@@ -173,13 +179,24 @@ export interface ThemeInput {
 
 const ROOT_SELECTORS = new Set(['.specitect', 'svg.specitect', ':root']);
 
+/** Style rules of a stylesheet. At-rules and keyframe steps are skipped. */
+function rules(css: string): { selectors: string[]; body: string }[] {
+  const clean = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const out: { selectors: string[]; body: string }[] = [];
+  for (const [, head, body] of clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const selectors = head!.split(',').map((s) => s.trim()).filter((s) => s !== '');
+    if (selectors.some((s) => s.startsWith('@') || /^(from|to|[\d.]+%)$/.test(s))) continue;
+    out.push({ selectors, body: body! });
+  }
+  return out;
+}
+
 /** Custom properties declared in `.specitect` (or `:root`) blocks. Later declarations win. */
 export function parseVars(css: string): Record<string, string> {
   const vars: Record<string, string> = {};
-  const clean = css.replace(/\/\*[\s\S]*?\*\//g, '');
-  for (const [, selectors, body] of clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    if (!selectors!.split(',').some((s) => ROOT_SELECTORS.has(s.trim()))) continue;
-    for (const declaration of body!.split(';')) {
+  for (const { selectors, body } of rules(css)) {
+    if (!selectors.some((s) => ROOT_SELECTORS.has(s))) continue;
+    for (const declaration of body.split(';')) {
       const colon = declaration.indexOf(':');
       if (colon < 0) continue;
       const name = declaration.slice(0, colon).trim();
@@ -236,10 +253,37 @@ export function buildTheme(input: ThemeInput = {}): Theme {
     }
   }
 
-  const overrides = Object.entries(input.vars ?? {});
-  const overrideCss = overrides.length
-    ? `.specitect {\n${overrides.map(([name, value]) => `  ${name.startsWith('--') ? name : `--${name}`}: ${value};`).join('\n')}\n}\n`
-    : '';
+  const known = parseVars(BASE_CSS);
+  const unknownVariable = (name: string) => {
+    const similar = closest(name, Object.keys(known));
+    diagnostics.push({
+      severity: 'warning',
+      code: 'unknown-theme-variable',
+      message: `Theme variable ${name} does not exist, so setting it changes nothing.`,
+      hint: similar ? `Did you mean ${similar}?` : 'List the variables with: specitect theme',
+    });
+  };
+
+  for (const layer of layers) {
+    // A theme may define its own variables, but a --sp- name that the base does not have is a typo.
+    for (const name of Object.keys(parseVars(layer))) {
+      if (name.startsWith('--sp-') && !(name in known)) unknownVariable(name);
+    }
+    const stray = rules(layer).flatMap((rule) => rule.selectors.filter((s) => !/^(svg)?\.specitect\b|^:root$/.test(s)))[0];
+    if (stray !== undefined) {
+      diagnostics.push({
+        severity: 'warning',
+        code: 'theme-unscoped-rule',
+        message: `The theme rule "${stray}" is not limited to .specitect, so it also styles the page when the SVG is inlined in HTML.`,
+        hint: `Start the selector with .specitect, for example ".specitect ${stray}".`,
+      });
+    }
+  }
+
+  const overrides = Object.entries(input.vars ?? {}).map(([name, value]) => [name.startsWith('--') ? name : `--${name}`, value] as const);
+  // An override is always meant for an existing variable.
+  for (const [name] of overrides) if (!(name in known)) unknownVariable(name);
+  const overrideCss = overrides.length ? `.specitect {\n${overrides.map(([name, value]) => `  ${name}: ${value};`).join('\n')}\n}\n` : '';
   const css = [BASE_CSS, ...layers, overrideCss].filter((part) => part.trim() !== '').join('\n');
   const vars = parseVars(css);
   return { css, vars, tokens: readTokens(vars, diagnostics), diagnostics };

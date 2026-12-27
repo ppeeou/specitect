@@ -1,5 +1,6 @@
 import * as elkModule from 'elkjs/lib/elk.bundled.js';
 import type { ElkExtendedEdge, ElkNode } from 'elkjs/lib/elk-api.js';
+import type { Diagnostic } from './diagnostics.ts';
 import type { Icon, IconRegistry } from './icons.ts';
 import { textWidth, wrapText } from './measure.ts';
 import type { Spec, SpecEdge, SpecGroup, SpecNode } from './schema.ts';
@@ -53,6 +54,8 @@ export interface EdgeLayout {
 }
 
 export interface Layout {
+  /** Problems that only show once everything is placed, such as a label with no free spot. */
+  diagnostics: Diagnostic[];
   width: number;
   height: number;
   title: TextBlock;
@@ -153,6 +156,42 @@ function measureGroup(group: SpecGroup, theme: Theme, icons: IconRegistry): Meas
   return icon ? { ...base, icon } : base;
 }
 
+const overlaps = (a: Box, b: Box, margin = 0) =>
+  a.x < b.x + b.width + margin && b.x < a.x + a.width + margin && a.y < b.y + b.height + margin && b.y < a.y + a.height + margin;
+
+/** True when the straight (horizontal or vertical) segment from p to q passes through the box. */
+function segmentCrosses(p: Point, q: Point, box: Box, margin = 1): boolean {
+  const line: Box = { x: Math.min(p.x, q.x), y: Math.min(p.y, q.y), width: Math.abs(p.x - q.x), height: Math.abs(p.y - q.y) };
+  return overlaps(line, box, margin);
+}
+
+/**
+ * Places for a label on its own edge: centered on each straight segment that is long enough,
+ * sliding along it in small steps. Nearest to where ELK reserved room comes first.
+ */
+function labelSpots(box: Box, points: Point[]): Box[] {
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  const spots: { box: Box; distance: number }[] = [];
+  const STEP = 6;
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[i]!;
+    const b = points[i + 1]!;
+    if (Math.abs(a.y - b.y) < 0.01) {
+      const lo = Math.min(a.x, b.x);
+      const hi = Math.max(a.x, b.x) - box.width;
+      for (let x = lo; x <= hi; x += STEP) spots.push({ box: { ...box, x, y: a.y - box.height / 2 }, distance: Math.hypot(x + box.width / 2 - cx, a.y - cy) });
+      if (hi >= lo) spots.push({ box: { ...box, x: (lo + hi) / 2, y: a.y - box.height / 2 }, distance: Math.hypot((lo + hi) / 2 + box.width / 2 - cx, a.y - cy) });
+    } else if (Math.abs(a.x - b.x) < 0.01) {
+      const lo = Math.min(a.y, b.y);
+      const hi = Math.max(a.y, b.y) - box.height;
+      for (let y = lo; y <= hi; y += STEP) spots.push({ box: { ...box, x: a.x - box.width / 2, y }, distance: Math.hypot(a.x - cx, y + box.height / 2 - cy) });
+      if (hi >= lo) spots.push({ box: { ...box, x: a.x - box.width / 2, y: (lo + hi) / 2 }, distance: Math.hypot(a.x - cx, (lo + hi) / 2 + box.height / 2 - cy) });
+    }
+  }
+  return spots.sort((s, t) => s.distance - t.distance).map((s) => s.box);
+}
+
 /**
  * Move a label onto the line it belongs to. ELK reserves room for the label beside the
  * edge; centering it on the nearest straight segment reads better and uses the same room.
@@ -226,14 +265,40 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
     'elk.layered.spacing.nodeNodeBetweenLayers': String(t.layerGap),
     'elk.spacing.edgeNode': String(Math.max(12, t.gap / 2)),
     'elk.layered.spacing.edgeNodeBetweenLayers': String(Math.max(12, t.gap / 2)),
-    'elk.spacing.edgeEdge': '14',
+    // Parallel lines are kept far enough apart that a label on one does not cover the next.
+    'elk.spacing.edgeEdge': String(Math.max(14, Math.ceil(t.edgeFontSize * t.lineHeight) + 6)),
     'elk.layered.spacing.edgeEdgeBetweenLayers': '14',
     'elk.spacing.edgeLabel': '4',
   };
 
+  // The first node of the spec is where the reader starts. When the only edges into it come
+  // back around a cycle (a push to the app that made the request, a webhook), ELK may still
+  // put it late, so it is pinned to the first layer. A first node that is simply a target
+  // of the flow is left alone.
+  const pinnedFirst = ((): string | undefined => {
+    const first = spec.nodes[0]!;
+    if (first.group) return undefined;
+    const incoming = spec.edges.filter((e) => e.to === first.id && e.from !== first.id);
+    if (incoming.length === 0 || !spec.edges.some((e) => e.from === first.id && e.to !== first.id)) return undefined;
+    const reachable = new Set([first.id]);
+    for (let grew = true; grew; ) {
+      grew = false;
+      for (const e of spec.edges) {
+        if (reachable.has(e.from) && !reachable.has(e.to)) {
+          reachable.add(e.to);
+          grew = true;
+        }
+      }
+    }
+    return incoming.every((e) => reachable.has(e.from)) ? first.id : undefined;
+  })();
+
   const toElk = (id: string): ElkNode => {
     const node = measuredNodes.get(id);
-    if (node) return { id, width: node.width, height: node.height };
+    if (node) {
+      const base = { id, width: node.width, height: node.height };
+      return id === pinnedFirst ? { ...base, layoutOptions: { 'elk.layered.layering.layerConstraint': 'FIRST' } } : base;
+    }
     const group = measuredGroups.get(id)!;
     const kids = children.get(id) ?? [];
     if (kids.length === 0) return { id, width: group.width, height: group.height };
@@ -251,14 +316,37 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
 
   const edgeFont = t.edgeFontSize;
   const edgeLine = edgeFont * t.lineHeight;
-  const elkEdges: ElkExtendedEdge[] = spec.edges.map((edge, i) => ({
-    id: `e${i}`,
-    sources: [edge.from],
-    targets: [edge.to],
-    labels: edge.label
-      ? [{ id: `e${i}-label`, text: edge.label, width: Math.ceil(textWidth(edge.label, edgeFont, t.textWidthFactor) + 10), height: Math.ceil(edgeLine + 2) }]
-      : [],
-  }));
+  const down = spec.direction === 'down';
+  // ELK puts a label in a layer of its own with a full layer gap on both sides, so a short label
+  // costs two gaps plus its size. The label is drawn on the line, so it may use part of those
+  // gaps: ELK is told a smaller size, leaving LABEL_CHANNEL on each side for lines that turn there.
+  const LABEL_CHANNEL = 14;
+  const spare = Math.max(0, t.layerGap - LABEL_CHANNEL);
+  const edgeLabels = spec.edges.map((edge) => {
+    if (!edge.label) return undefined;
+    const lines = wrapText(edge.label, t.edgeLabelMaxWidth, edgeFont, t.textWidthFactor);
+    const width = Math.ceil(Math.max(...lines.map((line) => textWidth(line, edgeFont, t.textWidthFactor))) + 10);
+    const height = Math.ceil(lines.length * edgeLine + 2);
+    return { lines, width, height };
+  });
+  const elkEdges: ElkExtendedEdge[] = spec.edges.map((edge, i) => {
+    const label = edgeLabels[i];
+    return {
+      id: `e${i}`,
+      sources: [edge.from],
+      targets: [edge.to],
+      labels: label
+        ? [
+            {
+              id: `e${i}-label`,
+              text: edge.label!,
+              width: down ? label.width : Math.max(1, label.width - 2 * spare),
+              height: down ? Math.max(1, label.height - 2 * spare) : label.height,
+            },
+          ]
+        : [],
+    };
+  });
 
   const pad = t.canvasPadding;
   const graph: ElkNode = {
@@ -325,9 +413,8 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
   collectEdges(result);
 
   const edges: EdgeLayout[] = spec.edges.map((edge, index) => {
-    const elkEdge = routed.get(`e${index}`);
     const points: Point[] = [];
-    for (const section of elkEdge?.sections ?? []) {
+    for (const section of routed.get(`e${index}`)?.sections ?? []) {
       for (const p of [section.startPoint, ...(section.bendPoints ?? []), section.endPoint]) {
         const point = { x: round(p.x), y: round(p.y + dy) };
         const last = points[points.length - 1];
@@ -335,27 +422,79 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
       }
     }
     const out: EdgeLayout = { edge, index, points };
-    const label = elkEdge?.labels?.[0];
-    if (edge.label && label) {
-      const placed: Box = { x: label.x ?? 0, y: (label.y ?? 0) + dy, width: label.width ?? 0, height: label.height ?? 0 };
-      const box = shift(snapToLine(placed, points), 0, 0);
-      out.label = {
-        box,
-        text: {
-          lines: [edge.label],
-          x: round(box.x + box.width / 2),
-          y: round(box.y + (box.height - edgeLine) / 2 + baseline(edgeLine, edgeFont)),
-          fontSize: edgeFont,
-          lineHeight: edgeLine,
-          anchor: 'middle',
-        },
-      };
-    }
     return out;
   });
 
+  // Labels go on their own line, at the free spot nearest to the room ELK reserved: clear of
+  // nodes, of labels placed before, and of the lines of other edges, which the label would hide.
+  const diagnostics: Diagnostic[] = [];
+  const placedLabels: Box[] = [];
+  const conflicts = (box: Box, own: number): number => {
+    let count = 0;
+    for (const node of nodes) if (overlaps(box, node)) count++;
+    for (const other of placedLabels) if (overlaps(box, other, 2)) count++;
+    for (const other of edges) {
+      if (other.index === own) continue;
+      for (let i = 0; i < other.points.length - 1; i++) {
+        if (segmentCrosses(other.points[i]!, other.points[i + 1]!, box)) {
+          count++;
+          break;
+        }
+      }
+    }
+    return count;
+  };
+  for (const out of edges) {
+    const label = edgeLabels[out.index];
+    const elkLabel = routed.get(`e${out.index}`)?.labels?.[0];
+    if (!label || !elkLabel) continue;
+    const reserved: Box = {
+      x: (elkLabel.x ?? 0) + ((elkLabel.width ?? 0) - label.width) / 2,
+      y: (elkLabel.y ?? 0) + dy + ((elkLabel.height ?? 0) - label.height) / 2,
+      width: label.width,
+      height: label.height,
+    };
+    let best = snapToLine(reserved, out.points);
+    let fewest = conflicts(best, out.index);
+    if (fewest > 0) {
+      // Last resort: beside the line, where ELK reserved the room.
+      for (const spot of [...labelSpots(reserved, out.points), reserved]) {
+        const count = conflicts(spot, out.index);
+        if (count < fewest) {
+          best = spot;
+          fewest = count;
+          if (count === 0) break;
+        }
+      }
+    }
+    if (fewest > 0) {
+      diagnostics.push({
+        severity: 'warning',
+        code: 'label-overlap',
+        message: `The label "${out.edge.label}" on the edge ${out.edge.from} -> ${out.edge.to} has no free spot and covers a node, a line or another label.`,
+        path: `edges[${out.index}].label`,
+        hint: 'Shorten the label, or lower --sp-edge-label-max-width so it wraps into more lines.',
+      });
+    }
+    const box = shift(best, 0, 0);
+    placedLabels.push(box);
+    const blockHeight = label.lines.length * edgeLine;
+    out.label = {
+      box,
+      text: {
+        lines: label.lines,
+        x: round(box.x + box.width / 2),
+        y: round(box.y + (box.height - blockHeight) / 2 + baseline(edgeLine, edgeFont)),
+        fontSize: edgeFont,
+        lineHeight: edgeLine,
+        anchor: 'middle',
+      },
+    };
+  }
+
   const titleWidth = textWidth(spec.title, titleFont, t.textWidthFactor) * 1.06 + 2 * pad;
   return {
+    diagnostics,
     width: Math.ceil(Math.max(result.width ?? 0, titleWidth)),
     height: Math.ceil((result.height ?? 0) + dy),
     title,

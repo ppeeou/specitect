@@ -5,19 +5,29 @@
 - [x] M0. Project setup: pnpm workspace, TypeScript, tests, MIT license
 - [x] M1. Spec to SVG: schema, validation and messages, text width estimate, ELK layout, SVG rendering, CLI `validate` and `render`
 - [x] M2. Assets and themes: AWS and Kubernetes icon packs with aliases, own icon folders, CSS themes with size variables, default, dark and example company themes
-- [x] M3. LLM guide: CLI `guide`, `schema`, `icons`, `theme`, `--json` output, and an evaluation with real LLMs ([EVAL.md](EVAL.md))
-- [x] Examples: nine specs, four of them written by an LLM from a planning document
+- [x] M3. LLM guide: CLI `guide`, `schema`, `icons`, `theme`, `--json` output, and three rounds of evaluation with real LLMs ([EVAL.md](EVAL.md))
+- [x] Examples: ten specs, four of them written by an LLM from a planning document, one with 20 nodes
+- [x] From the independent review: `planned` tag, distinct strokes for groups and async edges, theme warnings, object input, narrower defaults, edge label wrapping and placement, first node pinned in cycles, `--max-width`
 
-Verified: every example renders without overlap or overflow in four themes (tests). The default, dark and company themes were also checked by eye. The same input gives the same SVG.
+Verified: every example renders in four themes without overlap or overflow, with every label clear of nodes, other labels and other edges' lines (tests). Several were also checked by eye. The same input gives the same SVG.
 
 ## Next
 
+### Width of left-to-right diagrams
+- [ ] Lay groups out separately so that a group can run in the cross direction (the whole diagram left to right, the inside of a group top to bottom). This is what would make a 20-node `right` diagram fit a page. ELK does not do it with nested groups, so it needs our own pass: lay out each group, treat it as a fixed box in its parent, and join the edges at the border. See ARCHITECTURE.md, "Width"
+- [ ] Until then, `--max-width` and `direction: down` are the way to fit a document
+
+### Expressiveness (each changes the spec format, so decide before building)
+- [ ] Overlapping boundaries: a node in an availability zone and a subnet, or in a team and a subnet
+- [ ] Edges in both directions and edges to a group
+- [ ] A numbered flow across several edges
+- [ ] Replica counts
+- [ ] Text that is visible in an image, since `description` is only a tooltip
+
 ### M4. Getting ready to publish
-- [ ] Run the repair test again with the revised error messages (see EVAL.md, "Not verified")
 - [ ] Evaluate with models from other vendors and with briefs not written by the guide's author
-- [ ] Layout quality of large diagrams (30 nodes and more). Diagrams with six nested groups are already about 2300 px wide for 10 nodes
-- [ ] A label can cover a neighbouring edge when edges run close together ("look up tables" in `data-pipeline`)
-- [ ] A node outside a group that both calls into the group and is called from it gets a line around the whole diagram (`serverless-thumbnails`, CloudFront to web app)
+- [ ] A node outside a group that both calls into the group and is called from it gets a line around the diagram when it is not the first node (`serverless-thumbnails`, CloudFront to web app)
+- [ ] Back edges form large dashed rectangles that can still be read as a boundary (`saas-platform`, Kafka to report worker)
 - [ ] Confirm the core runs in a browser (bundle `index.ts`)
 - [ ] CSS collisions when diagrams with different themes are inlined in one page
 - [ ] Test on Windows and Linux. Set up CI
@@ -28,8 +38,6 @@ Verified: every example renders without overlap or overflow in four themes (test
 - MCP server exposing `guide`, `validate`, `render` and `icons` as tools
 - An own, freely modifiable icon set for abstract layers. Design notes in [ASSETS.md](ASSETS.md)
 - Several views from one spec, designed together with linking abstract and concrete layers
-- Edges in both directions, edges to a group
-- A way to mark planned or undecided elements (asked for by three evaluation agents)
 - Automatic `-dark` icon variants in dark themes
 - GCP and Azure icon packs
 - Web editor

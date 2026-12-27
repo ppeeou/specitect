@@ -59,7 +59,7 @@ One Haiku agent got a spec with 16 errors and 2 warnings and could run only `val
 
 | Finding | Change |
 |---|---|
-| Reply edges and provider groups hurt the layout | Guide rules; cycle breaking by spec order (`GREEDY_MODEL_ORDER`) |
+| Reply edges and provider groups hurt the layout | Guide rules; cycle breaking by spec order (`GREEDY_MODEL_ORDER`). This fixed cycles among nodes outside groups only; see the review below |
 | No guidance for external systems, queues, undecided items, missing icons, regions | Guide "Modeling" section; `external` tag; `boundary` documented for regions |
 | Protocol labels added without a source | Guide: do not invent protocols |
 | Label broke inside parentheses | Wrapping evens out lines and avoids splitting parentheses |
@@ -74,9 +74,45 @@ Two things tried and dropped, both after looking at the result:
 - `MODEL_ORDER` cycle breaking turned back every edge that points to an earlier node, cycle or not, and broke `data-pipeline`.
 - Advising `direction: down` for side-by-side regions: with replication edges between them the regions stack instead, and the diagram gets three times as tall.
 
+## Independent review and round 3
+
+A separate review wrote four specs by hand (20 and 32 nodes, edge cases, unsupported features) and ran one more agent on a new brief. Its findings were checked and confirmed:
+
+| Finding | Change |
+|---|---|
+| Diagrams are too wide from about 15 nodes, not 30: 20 nodes were 3676 px | Tighter default spacing, labeled edges share the layer gap, edge labels wrap, `--max-width` draws top-down, and the guide recommends `down` above about ten nodes. See the table below |
+| A cycle through a group still sent the first node to the far side | The first node is pinned to the first layer when only cycle edges lead back to it |
+| Async edges looked like group borders (both gray and dashed) | Group borders are solid except zones; async dashes are shorter |
+| A long edge label covered three other labels, with no warning | Labels wrap, are placed clear of nodes, labels and other lines, and a `label-overlap` warning is reported when no spot is free |
+| Leaving undecided items out hides that a decision is pending | A `planned` tag, drawn faded, and a guide rule for it |
+| `--set font-size=20` and theme rules outside `.specitect` passed silently | Warnings `unknown-theme-variable` and `theme-unscoped-rule` |
+| `render()` threw a TypeError for a plain object | `parse` and `render` accept objects |
+
+Width in px, same specs before and after:
+
+| Spec | Before | After, `right` | After, with `--max-width` |
+|---|---|---|---|
+| 20 nodes, 5 groups (`examples/saas-platform`) | 3676 x 961 | 2970 x 922 | 1128 x 2214 (`down`) |
+| 17 nodes, 3 groups, written by the review's agent | 2628 x 1091 | 1680 x 1329 | no narrower in `down` |
+| 32 nodes, 7 groups | 3513 x 1342 | 3157 x 1285 | 1318 x 3059 (`down`) |
+| 10 nodes, 6 groups (`examples/eks-microservices`) | 2283 x 803 | 1873 x 783 | 749 x 1702 (`down`) |
+
+Left-to-right diagrams are 10 to 36 percent narrower, which is still too wide for a document. Top-down is what makes them fit.
+
+Round 3, Haiku, after these changes:
+
+| Run | Result |
+|---|---|
+| RAG chatbot | Valid on first `validate`, nothing invented. Redis cache and personal data filtering tagged `planned`, unconnected. Chose `down`: 1060 x 928 |
+| Microservices | Valid on first `validate`, nothing invented. Monitoring tagged `planned`, CI/CD left out. Chose `down`: 816 x 1779 |
+| Repair from messages only | Clean after 3 `validate` runs instead of 4. One loss of intent remains: an edge to a group whose members could not be determined was removed |
+
+After round 3: an abbreviated value (`net`) now suggests the value it abbreviates, and a duplicate id suggests a new one.
+
 ## Not verified
 
-- The revised error messages have not been tried with an LLM. The same broken file now reports 18 errors and 1 warning in the first run instead of 16 and 2, because more is checked at once.
+- The two message changes made after round 3 have not been tried with an LLM.
+- Not addressed from the review: overlapping boundaries (a node belongs to one group), edges in both directions, edges to a group, numbered flows across several edges, replica counts, and descriptions that are invisible in an image.
 - Ten runs and one repair run are a small sample, from two models of one vendor.
 - The briefs and the guide have the same author, so the briefs may be easier than real documents.
 - Five of the ten diagrams from the runs were looked at; the rest were only validated and read.

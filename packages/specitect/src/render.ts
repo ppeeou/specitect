@@ -1,9 +1,11 @@
+import { formatDiagnostics } from './diagnostics.ts';
 import type { Diagnostic } from './diagnostics.ts';
 import { toRegistry } from './icons.ts';
 import type { IconPack, IconRegistry } from './icons.ts';
 import { computeLayout } from './layout.ts';
 import type { Layout, PlacedIcon, Point, TextBlock } from './layout.ts';
-import type { Spec } from './schema.ts';
+import { isValidated, parse } from './parse.ts';
+import type { Spec, SpecInput } from './schema.ts';
 import { buildTheme, inlineVars } from './theme.ts';
 import type { Theme } from './theme.ts';
 
@@ -13,6 +15,11 @@ export interface RenderOptions {
   /** Variable overrides, e.g. `{ '--sp-font-size': '16px' }`. Ignored when `theme` is a built theme. */
   vars?: Record<string, string>;
   icons?: IconRegistry | Iterable<IconPack>;
+  /**
+   * Widest acceptable diagram, in px. A `right` diagram wider than this is laid out `down`
+   * instead when that is narrower. If it is still too wide, a warning says so.
+   */
+  maxWidth?: number;
   /** Multiplies the pixel size of the output. The viewBox, and so the drawing, is unchanged. */
   scale?: number;
   /** Omit the fixed pixel size so the SVG fills its container. */
@@ -26,8 +33,10 @@ export interface RenderResult {
   /** Natural size in px, before `scale`. */
   width: number;
   height: number;
+  /** The direction that was drawn. Differs from the spec when `maxWidth` turned the diagram. */
+  direction: Spec['direction'];
   layout: Layout;
-  /** Theme problems. Spec problems are reported by `parse`. */
+  /** Theme problems, layout problems such as a label with no free spot, and spec warnings when a plain object was passed. */
   diagnostics: Diagnostic[];
 }
 
@@ -174,15 +183,44 @@ function resolveTheme(options: RenderOptions): Theme {
   return buildTheme(options.vars ? { layers, vars: options.vars } : { layers });
 }
 
-/** Lay out and draw a validated spec. The same spec, theme and icons always give the same SVG. */
-export async function render(spec: Spec, options: RenderOptions = {}): Promise<RenderResult> {
+/**
+ * Lay out and draw a spec. The same spec, theme and icons always give the same SVG.
+ * Pass the spec that `parse` returned, or a plain object, which is validated first.
+ * An invalid object throws with the same report that `parse` gives.
+ */
+export async function render(input: Spec | SpecInput, options: RenderOptions = {}): Promise<RenderResult> {
   const theme = resolveTheme(options);
-  const layout = await computeLayout(spec, theme, toRegistry(options.icons));
-  return {
-    svg: toSvg(spec, layout, theme, options),
-    width: layout.width,
-    height: layout.height,
-    layout,
-    diagnostics: theme.diagnostics,
-  };
+  const icons = toRegistry(options.icons);
+  const diagnostics = [...theme.diagnostics];
+  let spec: Spec;
+  if (isValidated(input)) {
+    spec = input;
+  } else {
+    const result = parse(input, { icons });
+    if (!result.spec) throw new Error(`render() was given an invalid spec:\n${formatDiagnostics(result.diagnostics, 'spec')}`);
+    spec = result.spec;
+    diagnostics.push(...result.diagnostics);
+  }
+  let layout = await computeLayout(spec, theme, icons);
+  const limit = options.maxWidth;
+  if (limit !== undefined && layout.width > limit) {
+    if (spec.direction === 'right') {
+      const turned: Spec = { ...spec, direction: 'down' };
+      const candidate = await computeLayout(turned, theme, icons);
+      if (candidate.width < layout.width) {
+        layout = candidate;
+        spec = turned;
+      }
+    }
+    if (layout.width > limit) {
+      diagnostics.push({
+        severity: 'warning',
+        code: 'too-wide',
+        message: `The diagram is ${layout.width} px wide, more than the ${limit} px asked for, in either direction.`,
+        hint: 'Split it into several diagrams, remove a level of nested groups, or shorten labels.',
+      });
+    }
+  }
+  diagnostics.push(...layout.diagnostics);
+  return { svg: toSvg(spec, layout, theme, options), width: layout.width, height: layout.height, direction: spec.direction, layout, diagnostics };
 }

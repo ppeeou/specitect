@@ -37,12 +37,12 @@ The core does not depend on icon packs. If no pack is present, it draws boxes wi
 ## API
 
 ```ts
-parse(source: string, options?: { icons?: IconRegistry }): { spec?: Spec; diagnostics: Diagnostic[] }
-render(spec: Spec, options?: RenderOptions): Promise<{ svg, width, height, layout, diagnostics }>
+parse(source: string | object, options?: { icons?: IconRegistry }): { spec?: Spec; diagnostics: Diagnostic[] }
+render(spec: Spec | object, options?: RenderOptions): Promise<{ svg, width, height, direction, layout, diagnostics }>
 buildTheme(input?: { layers?: string[]; vars?: Record<string, string> }): Theme
 ```
 
-The `layout` returned by `render` has the coordinates of every element, so tests, and agents that cannot look at the picture, can check the placement.
+`render` takes the spec that `parse` returned, or a plain object, which it validates first and rejects with the same report. The `layout` returned by `render` has the coordinates of every element, so tests, and agents that cannot look at the picture, can check the placement.
 
 ## CLI
 
@@ -50,7 +50,7 @@ The `layout` returned by `render` has the coordinates of every element, so tests
 specitect guide | schema | theme [name]
 specitect validate <file...> [--json] [--strict]
 specitect render <file...> [-o file | --out-dir dir] [--theme name|file]... [--set var=value]...
-                           [--scale n] [--fluid] [--flatten] [--json] [--strict]
+                           [--max-width px] [--scale n] [--fluid] [--flatten] [--json] [--strict]
 specitect icons [query] [--json] [--limit n]
 Common: --icons <dir>=<prefix>, --no-default-icons, use "-" for standard input instead of a file
 Exit codes: 0 normal, 1 spec issues, 2 invalid usage
@@ -70,8 +70,10 @@ A `font-size` set in a CSS rule is invisible to layout, so text overflows. A `th
 
 - **Character widths are estimates.** Calculated using average width per character type without DOM (`measure.ts`). Hangul and CJK characters count as 1em. Unusual fonts can be corrected with `--sp-text-width-factor`.
 - **ELK spacing options are not inherited.** Every group repeats them.
-- **Edge labels are moved onto the line.** ELK reserves room for a label beside its edge; the label is then moved onto the nearest straight segment (`snapToLine`).
-- **Spec order drives the result.** `considerModelOrder` follows the order of the spec. When edges form a cycle, `GREEDY_MODEL_ORDER` cycle breaking keeps the nodes listed first in front and turns back the edge that returns. Plain `MODEL_ORDER` was tried and rejected: it turns back every edge that points to an earlier node, cycle or not. Tests cover both cases.
+- **A labeled edge shares the layer gap.** ELK gives a label a layer of its own with a full gap on both sides, so a 24 px label used to cost 168 px. ELK is told a smaller size, and the label, which is drawn on the line, uses part of the gaps.
+- **Edge labels are placed where they hide nothing.** A label goes onto the nearest straight segment of its own edge (`snapToLine`). If it would cover a node, another label or another edge's line there, other spots along the edge are tried (`labelSpots`), then the room ELK reserved beside the line. If nothing is free, a `label-overlap` warning names the label. Long labels wrap at `--sp-edge-label-max-width`.
+- **Spec order drives the result.** `considerModelOrder` follows the order of the spec. When edges form a cycle, `GREEDY_MODEL_ORDER` cycle breaking keeps the nodes listed first in front and turns back the edge that returns. Plain `MODEL_ORDER` was tried and rejected: it turns back every edge that points to an earlier node, cycle or not. Tests cover both cases. The first node of the spec is also pinned to the first layer when the only edges into it come back around a cycle (a push to the app that made the request). Without that, a cycle that crosses a group boundary still sent it to the far side.
+- **Width.** Groups joined by an edge are placed one after the other along the flow, so a `right` diagram grows wide with nesting: 20 nodes in five groups are about 3000 px. Two ELK features that would help do not work with nested groups (`INCLUDE_CHILDREN`): wrapping a long layout into rows, and a different direction per group. Both were tried. What is in place: tight default spacing, the label change above, and `maxWidth`, which draws the diagram `down` when that is narrower. Laying groups out separately in the cross direction is the open item in the roadmap.
 - **Group-level cycles cannot be drawn well.** A node outside a group that both calls into the group and is called from it gets a line around the whole diagram. The guide steers authors away from the usual cause, a provider-wide group such as "AWS".
 - **Security:** All text in specs is escaped. Icons are inserted as `<image>` so scripts inside cannot execute. Theme CSS is wrapped in CDATA.
 - **One page, multiple diagrams with different themes:** Since all rules start with `.specitect`, inline insertion affects each other. Using `<img>` avoids this issue. This is not yet resolved.

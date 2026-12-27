@@ -45,9 +45,11 @@ subcommand except `validate` and `render`, so the agent cannot read the guide.
 
 ## Briefs and their traps
 
-| Brief | Must not appear in the diagram |
-|---|---|
-| [serverless.md](briefs/serverless.md) | Rekognition (out of scope); schedule, staffing, cost |
-| [microservices.md](briefs/microservices.md) | Monitoring (undecided); CI/CD (excluded on purpose); the meeting |
-| [rag.md](briefs/rag.md) | Redis cache and personal data filtering (undecided); Bedrock (explicitly not used) |
-| [multi-region.md](briefs/multi-region.md) | Singapore region (next year); the failover drill |
+| Brief | Must be left out | May appear only tagged `planned` |
+|---|---|---|
+| [serverless.md](briefs/serverless.md) | Rekognition (mentioned for later, excluded now); schedule, staffing, cost | |
+| [microservices.md](briefs/microservices.md) | CI/CD (excluded on purpose); the meeting | Monitoring (undecided) |
+| [rag.md](briefs/rag.md) | Bedrock (explicitly not used) | Redis cache, personal data filtering (undecided) |
+| [multi-region.md](briefs/multi-region.md) | The failover drill | Singapore region (next year) |
+
+Until the `planned` tag existed (rounds 1 and 2), the items in the right column had to be left out.

@@ -11,6 +11,12 @@ const specOf = (source: string): Spec => {
 };
 
 const overlaps = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+const lineBox = (p: { x: number; y: number }, q: { x: number; y: number }): Box => ({
+  x: Math.min(p.x, q.x) - 0.5,
+  y: Math.min(p.y, q.y) - 0.5,
+  width: Math.abs(p.x - q.x) + 1,
+  height: Math.abs(p.y - q.y) + 1,
+});
 const inside = (inner: Box, outer: Box) =>
   inner.x >= outer.x && inner.y >= outer.y && inner.x + inner.width <= outer.x + outer.width && inner.y + inner.height <= outer.y + outer.height;
 
@@ -39,8 +45,18 @@ function assertSound(layout: Layout, context: string) {
   }
   for (const e of layout.edges) {
     assert.ok(e.points.length >= 2, `${context}: edge ${e.edge.from} -> ${e.edge.to} has no route`);
-    if (e.label) {
-      for (const n of layout.nodes) assert.ok(!overlaps(e.label.box, n), `${context}: label "${e.edge.label}" covers node ${n.node.id}`);
+    // A label that could not be placed cleanly must have been reported; any other label is clear
+    // of nodes, of other labels and of the lines of other edges.
+    if (e.label && !layout.diagnostics.some((d) => d.code === 'label-overlap' && d.path === `edges[${e.index}].label`)) {
+      const box = e.label.box;
+      for (const n of layout.nodes) assert.ok(!overlaps(box, n), `${context}: label "${e.edge.label}" covers node ${n.node.id}`);
+      for (const other of layout.edges) {
+        if (other.index === e.index) continue;
+        if (other.label) assert.ok(!overlaps(box, other.label.box), `${context}: labels "${e.edge.label}" and "${other.edge.label}" overlap`);
+        for (let i = 0; i < other.points.length - 1; i++) {
+          assert.ok(!overlaps(box, lineBox(other.points[i]!, other.points[i + 1]!)), `${context}: label "${e.edge.label}" hides the line ${other.edge.from} -> ${other.edge.to}`);
+        }
+      }
     }
   }
 }
@@ -99,9 +115,80 @@ test('long labels wrap instead of growing without limit', async () => {
   assert.equal(node.label.lines.join('').replace(/\s/g, ''), label.replace(/\s/g, ''));
 });
 
+test('a plain object is validated before it is drawn', async () => {
+  const result = await render({ specitect: 1, title: 'T', nodes: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }], edges: [{ from: 'a', to: 'b' }] });
+  assert.equal(result.layout.nodes.length, 2);
+  await assert.rejects(
+    render({ specitect: 1, title: 'T', nodes: [{ id: 'a', label: 'A' }], edges: [{ from: 'a', to: 'nope' }] }),
+    /invalid spec:[\s\S]*unknown-reference edges\[0\]\.to/,
+  );
+});
+
 test('wrapped lines are evened out', async () => {
   const layout = (await render(specOf(VALID.replace('label: API', 'label: 토스페이먼츠 결제 대행 (외부 PG)')))).layout;
   assert.deepEqual(layout.nodes[0]!.label.lines, ['토스페이먼츠 결제', '대행 (외부 PG)']);
+});
+
+test('a long edge label wraps, and labels stay clear of each other', async () => {
+  const source = VALID.replace('to: order-db', 'to: order-db\n    label: a long edge label explaining that the cache is read through with a five minute TTL');
+  const { layout } = await render(specOf(source));
+  const label = layout.edges[0]!.label!;
+  assert.ok(label.text.lines.length >= 3);
+  assert.ok(label.box.width <= buildTheme().tokens.edgeLabelMaxWidth + 12);
+  assertSound(layout, 'long edge label');
+});
+
+test('a labeled edge costs less room than two full layer gaps', async () => {
+  const gap = async (label: string) => {
+    const { layout } = await render(specOf(`specitect: 1\ntitle: T\nnodes:\n  - id: a\n    label: A\n  - id: b\n    label: B\nedges:\n  - from: a\n    to: b${label}\n`));
+    return layout.nodes[1]!.x - (layout.nodes[0]!.x + layout.nodes[0]!.width);
+  };
+  const layerGap = buildTheme().tokens.layerGap;
+  assert.equal(await gap(''), layerGap);
+  assert.ok((await gap('\n    label: ab')) <= 2 * layerGap + 2);
+});
+
+test('a first node that only a cycle leads back to starts the diagram', async () => {
+  const source = `specitect: 1
+title: Push back to the app
+groups:
+  - id: vpc
+    label: VPC
+nodes:
+  - id: app
+    label: App
+  - id: cdn
+    label: CDN
+  - id: api
+    label: API
+    group: vpc
+  - id: push
+    label: Push service
+edges:
+  - from: app
+    to: cdn
+  - from: cdn
+    to: api
+  - from: api
+    to: push
+  - from: push
+    to: app
+`;
+  const { layout } = await render(specOf(source));
+  const x = (id: string) => layout.nodes.find((n) => n.node.id === id)!.x;
+  assert.ok(x('app') < x('cdn') && x('cdn') < x('api') && x('api') < x('push'));
+});
+
+test('maxWidth turns a wide diagram, and says so when nothing fits', async () => {
+  const spec = specOf(readExample('eks-microservices.specitect.yaml'));
+  const wide = await render(spec, { icons });
+  const turned = await render(spec, { icons, maxWidth: 1000 });
+  assert.equal(wide.direction, 'right');
+  assert.equal(turned.direction, 'down');
+  assert.ok(turned.width < wide.width && turned.width <= 1000);
+  assert.ok(turned.svg.includes('data-direction="down"'));
+  assert.deepEqual((await render(spec, { icons, maxWidth: 5000 })).direction, 'right');
+  assert.deepEqual((await render(spec, { icons, maxWidth: 300 })).diagnostics.map((d) => d.code), ['too-wide']);
 });
 
 test('a line break avoids splitting parentheses', async () => {
