@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="specitect" data-theme="8augxs" data-direction="right" viewBox="0 0 1256 381" width="1256" height="381" role="img" aria-label="Event-driven order processing">
+<svg xmlns="http://www.w3.org/2000/svg" class="specitect" data-theme="1nypyqq" data-direction="right" viewBox="0 0 1256 381" width="1256" height="381" role="img" aria-label="Event-driven order processing">
 <title>Event-driven order processing</title>
 <desc>Asynchronous edges and several consumers of one event</desc>
 <style><![CDATA[
-.specitect[data-theme="8augxs"] {
+.specitect[data-theme="1nypyqq"] {
   /* Sizes. Layout reads these. */
   --sp-font-size: 14px;
   --sp-title-font-size: 20px;
@@ -50,44 +50,47 @@
 
   font-family: var(--sp-font-family);
 }
-.specitect[data-theme="8augxs"] .sp-bg { fill: var(--sp-bg); }
-.specitect[data-theme="8augxs"] text { fill: var(--sp-text); }
-.specitect[data-theme="8augxs"] .sp-title { font-weight: 700; }
+.specitect[data-theme="1nypyqq"] .sp-bg { fill: var(--sp-bg); }
+.specitect[data-theme="1nypyqq"] text { fill: var(--sp-text); }
+.specitect[data-theme="1nypyqq"] .sp-title { font-weight: 700; }
 
-.specitect[data-theme="8augxs"] .sp-node-box { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
-.specitect[data-theme="8augxs"] .sp-label { font-weight: 500; }
-.specitect[data-theme="8augxs"] .sp-icon { color: var(--sp-icon-color); }
-.specitect[data-theme="8augxs"] .sp-sublabel { fill: var(--sp-muted); }
-.specitect[data-theme="8augxs"] .sp-node-stack { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
-.specitect[data-theme="8augxs"] .sp-count-bg { fill: var(--sp-muted); }
-.specitect[data-theme="8augxs"] .sp-count-text { fill: var(--sp-bg); font-weight: 600; }
-.specitect[data-theme="8augxs"] .sp-node[data-tags~="critical"] .sp-node-box { stroke: var(--sp-critical); stroke-width: 2; }
-.specitect[data-theme="8augxs"] .sp-node[data-tags~="external"] .sp-node-box { stroke-dasharray: 5 4; }
-.specitect[data-theme="8augxs"] .sp-node[data-tags~="planned"], .specitect[data-theme="8augxs"] .sp-group[data-tags~="planned"], .specitect[data-theme="8augxs"] .sp-edge[data-tags~="planned"] { opacity: 0.55; }
-.specitect[data-theme="8augxs"] .sp-node[data-tags~="planned"] .sp-node-box, .specitect[data-theme="8augxs"] .sp-group[data-tags~="planned"] .sp-group-box, .specitect[data-theme="8augxs"] .sp-edge[data-tags~="planned"] .sp-edge-line { stroke-dasharray: 2 4; }
+.specitect[data-theme="1nypyqq"] .sp-node-box { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
+.specitect[data-theme="1nypyqq"] .sp-label { font-weight: 500; }
+.specitect[data-theme="1nypyqq"] .sp-icon { color: var(--sp-icon-color); }
+.specitect[data-theme="1nypyqq"] .sp-sublabel { fill: var(--sp-muted); }
+.specitect[data-theme="1nypyqq"] .sp-node-stack { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
+.specitect[data-theme="1nypyqq"] .sp-count-bg { fill: var(--sp-muted); }
+.specitect[data-theme="1nypyqq"] .sp-count-text { fill: var(--sp-bg); font-weight: 600; }
+.specitect[data-theme="1nypyqq"] .sp-node[data-tags~="critical"] .sp-node-box { stroke: var(--sp-critical); stroke-width: 2; }
+.specitect[data-theme="1nypyqq"] .sp-node[data-tags~="external"] .sp-node-box { stroke-dasharray: 5 4; }
+.specitect[data-theme="1nypyqq"] .sp-node[data-tags~="planned"], .specitect[data-theme="1nypyqq"] .sp-group[data-tags~="planned"] { opacity: 0.6; }
+.specitect[data-theme="1nypyqq"] .sp-node[data-tags~="planned"] .sp-node-box, .specitect[data-theme="1nypyqq"] .sp-group[data-tags~="planned"] .sp-group-box { stroke-dasharray: 2 4; }
+/* A thin line fades much faster than a box, so a planned edge keeps its color and is only dotted. */
+.specitect[data-theme="1nypyqq"] .sp-edge[data-tags~="planned"] .sp-edge-line { stroke-dasharray: 2 5; stroke-linecap: round; stroke-width: 2; }
+.specitect[data-theme="1nypyqq"] .sp-edge[data-tags~="planned"] .sp-edge-label { font-style: italic; }
 
-.specitect[data-theme="8augxs"] .sp-group-box { fill: var(--sp-group-bg); stroke: var(--sp-group-boundary); stroke-width: 1; }
-.specitect[data-theme="8augxs"] .sp-group-label { fill: var(--sp-group-boundary); font-weight: 600; }
-.specitect[data-theme="8augxs"] .sp-group-label-bg { fill: var(--sp-bg); fill-opacity: 0.8; }
-.specitect[data-theme="8augxs"] .sp-group[data-kind="network"] .sp-group-box { stroke: var(--sp-group-network); stroke-width: 1.5; }
-.specitect[data-theme="8augxs"] .sp-group[data-kind="network"] .sp-group-label { fill: var(--sp-group-network); }
-.specitect[data-theme="8augxs"] .sp-group[data-kind="zone"] .sp-group-box { stroke: var(--sp-group-zone); stroke-width: 1.5; stroke-dasharray: 9 4; }
-.specitect[data-theme="8augxs"] .sp-group[data-kind="zone"] .sp-group-label { fill: var(--sp-group-zone); }
-.specitect[data-theme="8augxs"] .sp-group[data-kind="cluster"] .sp-group-box { stroke: var(--sp-group-cluster); stroke-width: 1.5; }
-.specitect[data-theme="8augxs"] .sp-group[data-kind="cluster"] .sp-group-label { fill: var(--sp-group-cluster); }
+.specitect[data-theme="1nypyqq"] .sp-group-box { fill: var(--sp-group-bg); stroke: var(--sp-group-boundary); stroke-width: 1; }
+.specitect[data-theme="1nypyqq"] .sp-group-label { fill: var(--sp-group-boundary); font-weight: 600; }
+.specitect[data-theme="1nypyqq"] .sp-group-label-bg { fill: var(--sp-bg); fill-opacity: 0.8; }
+.specitect[data-theme="1nypyqq"] .sp-group[data-kind="network"] .sp-group-box { stroke: var(--sp-group-network); stroke-width: 1.5; }
+.specitect[data-theme="1nypyqq"] .sp-group[data-kind="network"] .sp-group-label { fill: var(--sp-group-network); }
+.specitect[data-theme="1nypyqq"] .sp-group[data-kind="zone"] .sp-group-box { stroke: var(--sp-group-zone); stroke-width: 1.5; stroke-dasharray: 9 4; }
+.specitect[data-theme="1nypyqq"] .sp-group[data-kind="zone"] .sp-group-label { fill: var(--sp-group-zone); }
+.specitect[data-theme="1nypyqq"] .sp-group[data-kind="cluster"] .sp-group-box { stroke: var(--sp-group-cluster); stroke-width: 1.5; }
+.specitect[data-theme="1nypyqq"] .sp-group[data-kind="cluster"] .sp-group-label { fill: var(--sp-group-cluster); }
 
-.specitect[data-theme="8augxs"] .sp-edge-line { fill: none; stroke: var(--sp-edge); stroke-width: 1.5; }
-.specitect[data-theme="8augxs"] .sp-edge-arrow { fill: var(--sp-edge); }
-.specitect[data-theme="8augxs"] .sp-edge[data-kind="async"] .sp-edge-line { stroke-dasharray: 5 4; }
-.specitect[data-theme="8augxs"] .sp-edge[data-kind="data"] .sp-edge-line { stroke: var(--sp-edge-data); }
-.specitect[data-theme="8augxs"] .sp-edge[data-kind="data"] .sp-edge-arrow { fill: var(--sp-edge-data); }
-.specitect[data-theme="8augxs"] .sp-edge-label-bg { fill: var(--sp-edge-label-bg); }
-.specitect[data-theme="8augxs"] .sp-edge-label { fill: var(--sp-muted); }
-.specitect[data-theme="8augxs"] .sp-step-badge { fill: var(--sp-edge); }
-.specitect[data-theme="8augxs"] .sp-edge[data-kind="data"] .sp-step-badge { fill: var(--sp-edge-data); }
-.specitect[data-theme="8augxs"] .sp-step { fill: var(--sp-bg); font-weight: 700; }
+.specitect[data-theme="1nypyqq"] .sp-edge-line { fill: none; stroke: var(--sp-edge); stroke-width: 1.5; }
+.specitect[data-theme="1nypyqq"] .sp-edge-arrow { fill: var(--sp-edge); }
+.specitect[data-theme="1nypyqq"] .sp-edge[data-kind="async"] .sp-edge-line { stroke-dasharray: 5 4; }
+.specitect[data-theme="1nypyqq"] .sp-edge[data-kind="data"] .sp-edge-line { stroke: var(--sp-edge-data); }
+.specitect[data-theme="1nypyqq"] .sp-edge[data-kind="data"] .sp-edge-arrow { fill: var(--sp-edge-data); }
+.specitect[data-theme="1nypyqq"] .sp-edge-label-bg { fill: var(--sp-edge-label-bg); }
+.specitect[data-theme="1nypyqq"] .sp-edge-label { fill: var(--sp-muted); }
+.specitect[data-theme="1nypyqq"] .sp-step-badge { fill: var(--sp-edge); }
+.specitect[data-theme="1nypyqq"] .sp-edge[data-kind="data"] .sp-step-badge { fill: var(--sp-edge-data); }
+.specitect[data-theme="1nypyqq"] .sp-step { fill: var(--sp-bg); font-weight: 700; }
 
-.specitect[data-theme="8augxs"] {
+.specitect[data-theme="1nypyqq"] {
   --sp-icon-variant: dark;
   --sp-bg: #0b1220;
   --sp-text: #e2e8f0;

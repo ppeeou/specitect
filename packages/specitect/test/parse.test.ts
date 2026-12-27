@@ -56,7 +56,8 @@ test('the new optional fields are checked', () => {
   assert.deepEqual(ok.diagnostics, []);
   assert.deepEqual([ok.spec?.nodes[0]?.count, ok.spec?.edges[0]?.step, ok.spec?.edges[0]?.bidirectional, ok.spec?.edges[1]?.bidirectional], [3, 1, true, undefined]);
   const one = only(parse(VALID.replace('label: API', 'label: API\n    count: 1')).diagnostics, 'invalid-value');
-  assert.match(one.message, /at least 2/);
+  assert.match(one.message, /2 or more, or the word many/);
+  assert.equal(parse(VALID.replace('label: API', 'label: API\n    count: many')).spec?.nodes[0]?.count, 'many');
   const alias = only(parse(VALID.replace('label: API', 'label: API\n    replicas: 3')).diagnostics, 'unknown-field');
   assert.match(alias.hint!, /"count"/);
 });
@@ -82,6 +83,17 @@ test('missing field', () => {
 test('invalid id suggests a valid one', () => {
   const d = only(parse(VALID.replace('- id: api', '- id: Order_API')).diagnostics, 'invalid-id');
   assert.match(d.hint!, /"order-api"/);
+});
+
+test('a value that belongs elsewhere in the format is pointed there', () => {
+  const kind = only(parse(VALID.replace('to: order-db', 'to: order-db\n    kind: bidirectional')).diagnostics, 'invalid-value');
+  assert.match(kind.hint!, /bidirectional: true/);
+  const tag = only(parse(VALID.replace('to: order-db', 'to: order-db\n    kind: planned')).diagnostics, 'invalid-value');
+  assert.match(tag.hint!, /tags: \[planned\]/);
+  const status = only(parse(VALID.replace('label: API', 'label: API\n    status: planned')).diagnostics, 'unknown-field');
+  assert.match(status.hint!, /tags: \[planned\]/);
+  const yes = only(parse(VALID.replace('to: order-db', 'to: order-db\n    bidirectional: yes')).diagnostics, 'invalid-type');
+  assert.match(yes.hint!, /true or false/);
 });
 
 test('an abbreviated value suggests the one it abbreviates', () => {

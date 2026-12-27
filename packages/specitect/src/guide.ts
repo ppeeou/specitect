@@ -135,12 +135,13 @@ Add \`--json\` to any command for machine-readable output.
   pipelines, for more than about ten nodes, and whenever the diagram goes into a document.
 - **Conditions and order:** a condition goes in the edge label, such as \`on failover\`. When
   the source describes a sequence, put it in \`step\`: number those edges 1, 2, 3 instead of
-  writing numbers in labels. Do not number edges whose order the source does not state.
+  writing numbers in labels. Edges that together make one step share its number. Do not number
+  edges whose order the source does not state.
 - **What must be visible:** a \`description\` is only a tooltip, so it is missing from images and
   print. Keep the label to the role, and put the product or one key fact in \`sublabel\`:
   label \`Order DB\`, sublabel \`Aurora PostgreSQL\`.
-- **Several identical instances:** set \`count\`, for example \`count: 3\` for three replicas,
-  instead of repeating the node or writing the number in the label.
+- **Several identical instances:** set \`count\`, for example \`count: 3\` for three replicas or
+  \`count: many\` for "several", instead of repeating the node or writing it in the label.
 - **Tags:** nodes, groups and edges all take \`tags\`. Use \`critical\` only for what the source
   calls critical or a single point of failure, not for whatever seems important.
 - **Which icon:** use a vendor icon (\`aws:\`, \`k8s:\`) when the source names that product. When
@@ -191,7 +192,7 @@ account, a namespace, a team, a domain).
 | \`group\` | no | Id of the group the node is inside |
 | \`description\` | no | What the component does. Shown as a tooltip |
 | \`size\` | no | ${list(NODE_SIZES)}. Default \`md\`. Use \`lg\` for the main components, \`sm\` for minor ones |
-| \`count\` | no | Number of identical instances, 2 or more. Drawn as a stack with a badge |
+| \`count\` | no | Number of identical instances, 2 or more, or \`many\` when the source gives no number. Drawn as a stack |
 | \`tags\` | no | List of words a theme can style. By default \`critical\` is highlighted, \`external\` gets a dashed border and \`planned\` is drawn faded |
 
 ### edges: the connections

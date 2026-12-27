@@ -40,7 +40,7 @@ export interface NodeLayout extends Box {
   icon?: PlacedIcon;
   label: TextBlock;
   sublabel?: TextBlock;
-  /** For `count`: the "x3" badge on the corner of the front card. */
+  /** For a numeric `count`: the "x3" badge on the corner of the front card. */
   badge?: { box: Box; text: TextBlock };
 }
 
@@ -164,6 +164,13 @@ function measureNode(node: SpecNode, theme: Theme, icons: IconRegistry): Measure
   // Cards behind go up and to the right, so the front card moves down and the footprint grows.
   const offset = STACK_STEP * STACK_CARDS;
   const move = <T extends Point>(item: T): T => ({ ...item, y: item.y + offset });
+  if (typeof node.count !== 'number') {
+    // "many": the stack says several, and there is no number to show.
+    const stacked: Measured = { width: width + offset, height: height + offset, card: { x: 0, y: offset, width, height }, label: move(label) };
+    if (out.icon) stacked.icon = move(out.icon);
+    if (out.sublabel) stacked.sublabel = move(out.sublabel);
+    return stacked;
+  }
   const badgeText = `\u00d7${node.count}`;
   const badgeSize = t.edgeFontSize * scale;
   const badgeWidth = Math.ceil(textWidth(badgeText, badgeSize, t.textWidthFactor) + 8);
@@ -330,6 +337,20 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
   }
   for (const group of spec.groups) placeGroup(group.id);
 
+  // A top-level node that nothing connects to (often a planned item) is not given to ELK, which
+  // would draw it first, beside the entry point, where it reads as one. Such nodes are put in a
+  // row below the diagram instead.
+  const loose: string[] = [];
+  {
+    const connected = new Set(spec.edges.flatMap((edge) => [edge.from, edge.to]));
+    const top = children.get(ROOT)!;
+    const unconnected = top.filter((id) => nodeById.has(id) && !connected.has(id));
+    if (unconnected.length > 0 && unconnected.length < top.length) {
+      loose.push(...unconnected);
+      children.set(ROOT, top.filter((id) => !unconnected.includes(id)));
+    }
+  }
+
   // ELK does not inherit spacing, so every group repeats it.
   const spacing = {
     'elk.spacing.nodeNode': String(t.gap),
@@ -416,20 +437,61 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
     if (!pieces.has(container)) pieces.set(container, []);
     pieces.get(container)!.push(edge);
   };
-  spec.edges.forEach((edge, i) => {
+  const chain = (id: string): string[] => {
+    const out: string[] = [];
+    for (let c = containerOf(id); ; c = containerOf(c)) {
+      out.push(c);
+      if (c === ROOT) return out;
+    }
+  };
+
+  // Cycles are broken here, not by ELK. ELK lays an edge it has turned back around the outside
+  // of the diagram, because it still leaves on the output side and arrives on the input side.
+  // An edge that closes a cycle is instead given to ELK the other way round, so it is laid out
+  // like any forward edge, and its points are reversed afterwards so the arrow is drawn as written.
+  // Cycles are looked for among the children of each container, with each end of an edge lifted
+  // to the child that holds it: "service in the VPC -> queue outside -> worker in the VPC" is a
+  // cycle between the VPC and the queue even though no node repeats. Children are visited in
+  // spec order, so the edge that returns to something listed earlier is the one turned.
+  const flipped = spec.edges.map(() => false);
+  {
+    const lifted = spec.edges.map((edge) => {
+      const up = chain(edge.from);
+      const down = chain(edge.to);
+      const shared = up.find((c) => down.includes(c))!;
+      const lift = (id: string, own: string[]) => (own[0] === shared ? id : own[own.indexOf(shared) - 1]!);
+      return { container: shared, from: lift(edge.from, up), to: lift(edge.to, down) };
+    });
+    for (const [container, kids] of children) {
+      const out = new Map<string, { to: string; index: number }[]>();
+      lifted.forEach((edge, index) => {
+        if (edge.container !== container || edge.from === edge.to) return;
+        if (!out.has(edge.from)) out.set(edge.from, []);
+        out.get(edge.from)!.push({ to: edge.to, index });
+      });
+      const state = new Map<string, 'open' | 'done'>();
+      const visit = (id: string) => {
+        state.set(id, 'open');
+        for (const { to, index } of out.get(id) ?? []) {
+          const seen = state.get(to);
+          if (seen === 'open') flipped[index] = true;
+          else if (seen === undefined) visit(to);
+        }
+        state.set(id, 'done');
+      };
+      for (const id of kids) if (!state.has(id)) visit(id);
+    }
+  }
+  const ends = spec.edges.map((edge, i) => (flipped[i] ? { from: edge.to, to: edge.from } : { from: edge.from, to: edge.to }));
+
+  spec.edges.forEach((_, i) => {
+    const edge = ends[i]!;
     if (!cross) {
       addPiece(ROOT, { id: `e${i}#0`, sources: [edge.from], targets: [edge.to], labels: elkLabel(i, mainDown) });
       pieceCount[i] = 1;
       labelPiece[i] = 0;
       return;
     }
-    const chain = (id: string): string[] => {
-      const out: string[] = [];
-      for (let c = containerOf(id); ; c = containerOf(c)) {
-        out.push(c);
-        if (c === ROOT) return out;
-      }
-    };
     const up = chain(edge.from);
     const down = chain(edge.to);
     const shared = up.find((c) => down.includes(c))!;
@@ -531,6 +593,29 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
   };
   collect(result);
 
+  // The row of unconnected nodes, wrapped to the width of the diagram.
+  let looseRight = 0;
+  let looseBottom = 0;
+  if (loose.length > 0) {
+    const limit = Math.max((result.width ?? 0) - pad, pad + Math.max(...loose.map((id) => measuredNodes.get(id)!.width)));
+    let x = pad;
+    let y = (result.height ?? 0) - pad + t.gap + dy;
+    let rowHeight = 0;
+    for (const id of loose) {
+      const m = measuredNodes.get(id)!;
+      if (x > pad && x + m.width > limit) {
+        x = pad;
+        y += rowHeight + t.gap;
+        rowHeight = 0;
+      }
+      boxes.set(id, { x, y, width: m.width, height: m.height });
+      x += m.width + t.gap;
+      rowHeight = Math.max(rowHeight, m.height);
+      looseRight = Math.max(looseRight, x - t.gap + pad);
+      looseBottom = y + rowHeight + pad;
+    }
+  }
+
   const place = (box: Box, m: Measured) => {
     const out: Pick<Measured, 'icon' | 'label' | 'sublabel' | 'badge'> & { card: Box } = {
       label: shift(m.label, box.x, box.y),
@@ -575,6 +660,7 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
         }
       }
     }
+    if (flipped[index]) points.reverse();
     const out: EdgeLayout = { edge, index, points };
     return out;
   });
@@ -660,8 +746,8 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
   const titleWidth = textWidth(spec.title, titleFont, t.textWidthFactor) * 1.06 + 2 * pad;
   return {
     diagnostics,
-    width: Math.ceil(Math.max(result.width ?? 0, titleWidth)),
-    height: Math.ceil((result.height ?? 0) + dy),
+    width: Math.ceil(Math.max(result.width ?? 0, titleWidth, looseRight)),
+    height: Math.ceil(Math.max((result.height ?? 0) + dy, looseBottom)),
     title,
     groups,
     nodes,

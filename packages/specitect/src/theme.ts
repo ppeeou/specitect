@@ -71,8 +71,11 @@ export const BASE_CSS = `.specitect {
 .specitect .sp-count-text { fill: var(--sp-bg); font-weight: 600; }
 .specitect .sp-node[data-tags~="critical"] .sp-node-box { stroke: var(--sp-critical); stroke-width: 2; }
 .specitect .sp-node[data-tags~="external"] .sp-node-box { stroke-dasharray: 5 4; }
-.specitect .sp-node[data-tags~="planned"], .specitect .sp-group[data-tags~="planned"], .specitect .sp-edge[data-tags~="planned"] { opacity: 0.55; }
-.specitect .sp-node[data-tags~="planned"] .sp-node-box, .specitect .sp-group[data-tags~="planned"] .sp-group-box, .specitect .sp-edge[data-tags~="planned"] .sp-edge-line { stroke-dasharray: 2 4; }
+.specitect .sp-node[data-tags~="planned"], .specitect .sp-group[data-tags~="planned"] { opacity: 0.6; }
+.specitect .sp-node[data-tags~="planned"] .sp-node-box, .specitect .sp-group[data-tags~="planned"] .sp-group-box { stroke-dasharray: 2 4; }
+/* A thin line fades much faster than a box, so a planned edge keeps its color and is only dotted. */
+.specitect .sp-edge[data-tags~="planned"] .sp-edge-line { stroke-dasharray: 2 5; stroke-linecap: round; stroke-width: 2; }
+.specitect .sp-edge[data-tags~="planned"] .sp-edge-label { font-style: italic; }
 
 .specitect .sp-group-box { fill: var(--sp-group-bg); stroke: var(--sp-group-boundary); stroke-width: 1; }
 .specitect .sp-group-label { fill: var(--sp-group-boundary); font-weight: 600; }

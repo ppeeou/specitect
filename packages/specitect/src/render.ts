@@ -224,7 +224,7 @@ export function toSvg(spec: Spec, layout: Layout, theme: Theme, options: Pick<Re
     const c = n.card;
     out.push(`<g class="sp-node" data-id="${n.node.id}" data-size="${n.node.size}"${icon}${group}${count}${dataTags(n.node.tags)}>`);
     if (n.node.description) out.push(`<title>${esc(n.node.description)}</title>`);
-    if (n.badge) {
+    if (n.node.count !== undefined) {
       // Identical instances: cards behind the front one, farthest first.
       const step = (n.width - c.width) / 2;
       for (const k of [2, 1]) out.push(`<rect class="sp-node-stack" x="${num(c.x + k * step)}" y="${num(c.y - k * step)}" width="${num(c.width)}" height="${num(c.height)}" rx="${rx}"/>`);

@@ -3,7 +3,7 @@ import type { Document } from 'yaml';
 import { closest, hasErrors, sortDiagnostics } from './diagnostics.ts';
 import type { Diagnostic } from './diagnostics.ts';
 import type { IconRegistry } from './icons.ts';
-import { FIELDS, ICON_PATTERN, specSchema } from './schema.ts';
+import { FIELDS, ICON_PATTERN, STYLED_TAGS, specSchema } from './schema.ts';
 import type { Spec } from './schema.ts';
 
 export interface ParseOptions {
@@ -35,9 +35,9 @@ const quoteList = (items: Iterable<string>): string => [...items].map((s) => `"$
 /** Field names that authors and LLMs commonly reach for, mapped to the real one. */
 const FIELD_ALIASES: Record<Level, Record<string, string>> = {
   top: { name: 'title', version: 'specitect', connections: 'edges', links: 'edges', relations: 'edges', services: 'nodes', components: 'nodes', clusters: 'groups', containers: 'groups', layout: 'direction' },
-  groups: { name: 'label', title: 'label', group: 'parent', type: 'kind', desc: 'description' },
-  nodes: { name: 'label', title: 'label', text: 'label', parent: 'group', type: 'icon', kind: 'icon', desc: 'description', subtitle: 'sublabel', detail: 'sublabel', replicas: 'count', instances: 'count' },
-  edges: { source: 'from', target: 'to', src: 'from', dst: 'to', dest: 'to', name: 'label', text: 'label', type: 'kind', description: 'label', order: 'step', seq: 'step', sequence: 'step', both: 'bidirectional', twoWay: 'bidirectional', bidirection: 'bidirectional' },
+  groups: { name: 'label', title: 'label', group: 'parent', type: 'kind', desc: 'description', status: 'tags', state: 'tags', tag: 'tags' },
+  nodes: { name: 'label', title: 'label', text: 'label', parent: 'group', type: 'icon', kind: 'icon', desc: 'description', subtitle: 'sublabel', detail: 'sublabel', replicas: 'count', instances: 'count', status: 'tags', state: 'tags', tag: 'tags' },
+  edges: { source: 'from', target: 'to', src: 'from', dst: 'to', dest: 'to', name: 'label', text: 'label', type: 'kind', description: 'label', order: 'step', seq: 'step', sequence: 'step', both: 'bidirectional', twoWay: 'bidirectional', bidirection: 'bidirectional', status: 'tags', state: 'tags', tag: 'tags' },
 };
 
 const PRESENTATION_FIELDS = new Set(['x', 'y', 'width', 'height', 'position', 'pos', 'color', 'fill', 'stroke', 'style', 'font', 'fontSize', 'class', 'shape']);
@@ -118,6 +118,9 @@ function structural(issue: Issue, data: unknown, locate: Locate, icons: IconRegi
       const typo = closest(key, allowed);
       if (PRESENTATION_FIELDS.has(key)) {
         hint = 'Remove it. Layout and styling are computed; use "size" or "tags" on the element and a theme for the look.';
+      } else if (alias === 'tags') {
+        const raw = isObj(value) ? value[key] : undefined;
+        hint = `Use "tags", which is a list: tags: [${typeof raw === 'string' ? slug(raw) : 'planned'}].`;
       } else if (alias) {
         hint = `Use "${alias}" instead.`;
       } else if (typo) {
@@ -152,7 +155,9 @@ function structural(issue: Issue, data: unknown, locate: Locate, icons: IconRegi
       ];
     }
     const expected = issue.expected === 'array' ? 'a list' : issue.expected === 'object' ? 'a mapping' : `a ${issue.expected}`;
-    return [{ ...base, code: 'invalid-type', message: `"${base.path}" must be ${expected}, but is ${typeName(value)}.` }];
+    // YAML reads yes, no, on and off as text, not as true and false.
+    const hint = issue.expected === 'boolean' ? { hint: 'Write true or false, without quotes.' } : {};
+    return [{ ...base, code: 'invalid-type', message: `"${base.path}" must be ${expected}, but is ${typeName(value)}.`, ...hint }];
   }
 
   if (issue.code === 'invalid_value') {
@@ -161,12 +166,19 @@ function structural(issue: Issue, data: unknown, locate: Locate, icons: IconRegi
       return [{ ...base, code: 'invalid-value', message: '"specitect" must be 1, the format version.', hint: 'Write: specitect: 1' }];
     }
     const typo = typeof value === 'string' ? closest(value, allowed) : undefined;
+    const level = levelOf(path.slice(0, -1));
+    // The value may be something the format does say, in another place: a field of its own, or a tag.
+    let hint: string | undefined;
+    if (typo) hint = `Did you mean "${typo}"?`;
+    else if (value === 'bidirectional' && level === 'edges') hint = 'Two-way is a field of its own: write bidirectional: true and keep "kind" for sync, async or data.';
+    else if (typeof value === 'string' && (STYLED_TAGS as readonly string[]).includes(value)) hint = `"${value}" is a tag: write tags: [${value}].`;
+    else if (typeof value === 'string' && level && (FIELDS[level] as readonly string[]).includes(value)) hint = `"${value}" is a field of its own, not a value of "${String(last)}".`;
     return [
       {
         ...base,
         code: 'invalid-value',
         message: `"${base.path}" must be one of ${allowed.join(', ')}, but is ${JSON.stringify(value)}.`,
-        ...(typo ? { hint: `Did you mean "${typo}"?` } : {}),
+        ...(hint ? { hint } : {}),
       },
     ];
   }
@@ -196,11 +208,21 @@ function structural(issue: Issue, data: unknown, locate: Locate, icons: IconRegi
     ];
   }
 
+  // "count" is a number of 2 or more, or the word many. Whichever part of that a value misses, say all of it.
+  if (last === 'count' && (issue.code === 'invalid_union' || issue.code === 'too_small' || issue.code === 'invalid_type' || issue.code === 'invalid_value') && value !== undefined) {
+    return [
+      {
+        ...base,
+        code: 'invalid-value',
+        message: `"${base.path}" must be a whole number of 2 or more, or the word many, but is ${JSON.stringify(value)}.`,
+        hint: 'Leave "count" out for a single instance. Write count: many when the source gives no number.',
+      },
+    ];
+  }
+
   if (issue.code === 'too_small') {
     if (typeof value === 'number') {
-      const minimum = String((issue as { minimum?: unknown }).minimum);
-      const hint = last === 'count' ? { hint: 'Leave "count" out for a single instance.' } : {};
-      return [{ ...base, code: 'invalid-value', message: `"${base.path}" must be at least ${minimum}, but is ${value}.`, ...hint }];
+      return [{ ...base, code: 'invalid-value', message: `"${base.path}" must be at least ${String((issue as { minimum?: unknown }).minimum)}, but is ${value}.` }];
     }
     if (issue.origin === 'array') {
       return [{ ...base, code: 'empty-list', message: `"${base.path}" must contain at least one entry.` }];

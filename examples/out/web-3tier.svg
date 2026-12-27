@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="specitect" data-theme="w412ys" data-direction="right" viewBox="0 0 1125 439" width="1125" height="439" role="img" aria-label="Three-tier web service">
+<svg xmlns="http://www.w3.org/2000/svg" class="specitect" data-theme="3ttwxm" data-direction="right" viewBox="0 0 1125 439" width="1125" height="439" role="img" aria-label="Three-tier web service">
 <title>Three-tier web service</title>
 <desc>Basic example with nested groups and synchronous calls</desc>
 <style><![CDATA[
-.specitect[data-theme="w412ys"] {
+.specitect[data-theme="3ttwxm"] {
   /* Sizes. Layout reads these. */
   --sp-font-size: 14px;
   --sp-title-font-size: 20px;
@@ -50,42 +50,45 @@
 
   font-family: var(--sp-font-family);
 }
-.specitect[data-theme="w412ys"] .sp-bg { fill: var(--sp-bg); }
-.specitect[data-theme="w412ys"] text { fill: var(--sp-text); }
-.specitect[data-theme="w412ys"] .sp-title { font-weight: 700; }
+.specitect[data-theme="3ttwxm"] .sp-bg { fill: var(--sp-bg); }
+.specitect[data-theme="3ttwxm"] text { fill: var(--sp-text); }
+.specitect[data-theme="3ttwxm"] .sp-title { font-weight: 700; }
 
-.specitect[data-theme="w412ys"] .sp-node-box { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
-.specitect[data-theme="w412ys"] .sp-label { font-weight: 500; }
-.specitect[data-theme="w412ys"] .sp-icon { color: var(--sp-icon-color); }
-.specitect[data-theme="w412ys"] .sp-sublabel { fill: var(--sp-muted); }
-.specitect[data-theme="w412ys"] .sp-node-stack { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
-.specitect[data-theme="w412ys"] .sp-count-bg { fill: var(--sp-muted); }
-.specitect[data-theme="w412ys"] .sp-count-text { fill: var(--sp-bg); font-weight: 600; }
-.specitect[data-theme="w412ys"] .sp-node[data-tags~="critical"] .sp-node-box { stroke: var(--sp-critical); stroke-width: 2; }
-.specitect[data-theme="w412ys"] .sp-node[data-tags~="external"] .sp-node-box { stroke-dasharray: 5 4; }
-.specitect[data-theme="w412ys"] .sp-node[data-tags~="planned"], .specitect[data-theme="w412ys"] .sp-group[data-tags~="planned"], .specitect[data-theme="w412ys"] .sp-edge[data-tags~="planned"] { opacity: 0.55; }
-.specitect[data-theme="w412ys"] .sp-node[data-tags~="planned"] .sp-node-box, .specitect[data-theme="w412ys"] .sp-group[data-tags~="planned"] .sp-group-box, .specitect[data-theme="w412ys"] .sp-edge[data-tags~="planned"] .sp-edge-line { stroke-dasharray: 2 4; }
+.specitect[data-theme="3ttwxm"] .sp-node-box { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
+.specitect[data-theme="3ttwxm"] .sp-label { font-weight: 500; }
+.specitect[data-theme="3ttwxm"] .sp-icon { color: var(--sp-icon-color); }
+.specitect[data-theme="3ttwxm"] .sp-sublabel { fill: var(--sp-muted); }
+.specitect[data-theme="3ttwxm"] .sp-node-stack { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
+.specitect[data-theme="3ttwxm"] .sp-count-bg { fill: var(--sp-muted); }
+.specitect[data-theme="3ttwxm"] .sp-count-text { fill: var(--sp-bg); font-weight: 600; }
+.specitect[data-theme="3ttwxm"] .sp-node[data-tags~="critical"] .sp-node-box { stroke: var(--sp-critical); stroke-width: 2; }
+.specitect[data-theme="3ttwxm"] .sp-node[data-tags~="external"] .sp-node-box { stroke-dasharray: 5 4; }
+.specitect[data-theme="3ttwxm"] .sp-node[data-tags~="planned"], .specitect[data-theme="3ttwxm"] .sp-group[data-tags~="planned"] { opacity: 0.6; }
+.specitect[data-theme="3ttwxm"] .sp-node[data-tags~="planned"] .sp-node-box, .specitect[data-theme="3ttwxm"] .sp-group[data-tags~="planned"] .sp-group-box { stroke-dasharray: 2 4; }
+/* A thin line fades much faster than a box, so a planned edge keeps its color and is only dotted. */
+.specitect[data-theme="3ttwxm"] .sp-edge[data-tags~="planned"] .sp-edge-line { stroke-dasharray: 2 5; stroke-linecap: round; stroke-width: 2; }
+.specitect[data-theme="3ttwxm"] .sp-edge[data-tags~="planned"] .sp-edge-label { font-style: italic; }
 
-.specitect[data-theme="w412ys"] .sp-group-box { fill: var(--sp-group-bg); stroke: var(--sp-group-boundary); stroke-width: 1; }
-.specitect[data-theme="w412ys"] .sp-group-label { fill: var(--sp-group-boundary); font-weight: 600; }
-.specitect[data-theme="w412ys"] .sp-group-label-bg { fill: var(--sp-bg); fill-opacity: 0.8; }
-.specitect[data-theme="w412ys"] .sp-group[data-kind="network"] .sp-group-box { stroke: var(--sp-group-network); stroke-width: 1.5; }
-.specitect[data-theme="w412ys"] .sp-group[data-kind="network"] .sp-group-label { fill: var(--sp-group-network); }
-.specitect[data-theme="w412ys"] .sp-group[data-kind="zone"] .sp-group-box { stroke: var(--sp-group-zone); stroke-width: 1.5; stroke-dasharray: 9 4; }
-.specitect[data-theme="w412ys"] .sp-group[data-kind="zone"] .sp-group-label { fill: var(--sp-group-zone); }
-.specitect[data-theme="w412ys"] .sp-group[data-kind="cluster"] .sp-group-box { stroke: var(--sp-group-cluster); stroke-width: 1.5; }
-.specitect[data-theme="w412ys"] .sp-group[data-kind="cluster"] .sp-group-label { fill: var(--sp-group-cluster); }
+.specitect[data-theme="3ttwxm"] .sp-group-box { fill: var(--sp-group-bg); stroke: var(--sp-group-boundary); stroke-width: 1; }
+.specitect[data-theme="3ttwxm"] .sp-group-label { fill: var(--sp-group-boundary); font-weight: 600; }
+.specitect[data-theme="3ttwxm"] .sp-group-label-bg { fill: var(--sp-bg); fill-opacity: 0.8; }
+.specitect[data-theme="3ttwxm"] .sp-group[data-kind="network"] .sp-group-box { stroke: var(--sp-group-network); stroke-width: 1.5; }
+.specitect[data-theme="3ttwxm"] .sp-group[data-kind="network"] .sp-group-label { fill: var(--sp-group-network); }
+.specitect[data-theme="3ttwxm"] .sp-group[data-kind="zone"] .sp-group-box { stroke: var(--sp-group-zone); stroke-width: 1.5; stroke-dasharray: 9 4; }
+.specitect[data-theme="3ttwxm"] .sp-group[data-kind="zone"] .sp-group-label { fill: var(--sp-group-zone); }
+.specitect[data-theme="3ttwxm"] .sp-group[data-kind="cluster"] .sp-group-box { stroke: var(--sp-group-cluster); stroke-width: 1.5; }
+.specitect[data-theme="3ttwxm"] .sp-group[data-kind="cluster"] .sp-group-label { fill: var(--sp-group-cluster); }
 
-.specitect[data-theme="w412ys"] .sp-edge-line { fill: none; stroke: var(--sp-edge); stroke-width: 1.5; }
-.specitect[data-theme="w412ys"] .sp-edge-arrow { fill: var(--sp-edge); }
-.specitect[data-theme="w412ys"] .sp-edge[data-kind="async"] .sp-edge-line { stroke-dasharray: 5 4; }
-.specitect[data-theme="w412ys"] .sp-edge[data-kind="data"] .sp-edge-line { stroke: var(--sp-edge-data); }
-.specitect[data-theme="w412ys"] .sp-edge[data-kind="data"] .sp-edge-arrow { fill: var(--sp-edge-data); }
-.specitect[data-theme="w412ys"] .sp-edge-label-bg { fill: var(--sp-edge-label-bg); }
-.specitect[data-theme="w412ys"] .sp-edge-label { fill: var(--sp-muted); }
-.specitect[data-theme="w412ys"] .sp-step-badge { fill: var(--sp-edge); }
-.specitect[data-theme="w412ys"] .sp-edge[data-kind="data"] .sp-step-badge { fill: var(--sp-edge-data); }
-.specitect[data-theme="w412ys"] .sp-step { fill: var(--sp-bg); font-weight: 700; }
+.specitect[data-theme="3ttwxm"] .sp-edge-line { fill: none; stroke: var(--sp-edge); stroke-width: 1.5; }
+.specitect[data-theme="3ttwxm"] .sp-edge-arrow { fill: var(--sp-edge); }
+.specitect[data-theme="3ttwxm"] .sp-edge[data-kind="async"] .sp-edge-line { stroke-dasharray: 5 4; }
+.specitect[data-theme="3ttwxm"] .sp-edge[data-kind="data"] .sp-edge-line { stroke: var(--sp-edge-data); }
+.specitect[data-theme="3ttwxm"] .sp-edge[data-kind="data"] .sp-edge-arrow { fill: var(--sp-edge-data); }
+.specitect[data-theme="3ttwxm"] .sp-edge-label-bg { fill: var(--sp-edge-label-bg); }
+.specitect[data-theme="3ttwxm"] .sp-edge-label { fill: var(--sp-muted); }
+.specitect[data-theme="3ttwxm"] .sp-step-badge { fill: var(--sp-edge); }
+.specitect[data-theme="3ttwxm"] .sp-edge[data-kind="data"] .sp-step-badge { fill: var(--sp-edge-data); }
+.specitect[data-theme="3ttwxm"] .sp-step { fill: var(--sp-bg); font-weight: 700; }
 ]]></style>
 <rect class="sp-bg" width="1125" height="439"/>
 <text class="sp-title" font-size="20" text-anchor="start" x="28" y="48.5">Three-tier web service</text>

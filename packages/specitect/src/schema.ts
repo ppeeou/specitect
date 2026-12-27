@@ -10,6 +10,8 @@ export const DIRECTIONS = ['right', 'down'] as const;
 export const GROUP_KINDS = ['boundary', 'network', 'zone', 'cluster'] as const;
 export const EDGE_KINDS = ['sync', 'async', 'data'] as const;
 export const NODE_SIZES = ['sm', 'md', 'lg'] as const;
+/** Tags that the base theme styles. Any other tag is the theme author's to define. */
+export const STYLED_TAGS = ['critical', 'external', 'planned'] as const;
 
 const id = z.string().regex(ID_PATTERN);
 // References are checked against the declared ids, which gives a better message than a pattern error.
@@ -36,7 +38,7 @@ export const nodeSchema = z.strictObject({
   group: ref.optional(),
   description: z.string().optional(),
   size: z.enum(NODE_SIZES).default('md'),
-  count: z.number().int().min(2).optional(),
+  count: z.union([z.number().int().min(2), z.literal('many')]).optional(),
   tags,
 });
 

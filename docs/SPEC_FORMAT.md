@@ -52,12 +52,12 @@ edges:
 | | `group` | | Group id it belongs to |
 | | `description` | | Tooltip display |
 | | `size` | | `sm`, `md`(default), `lg`. Relative size based on importance |
-| | `count` | | Number of identical instances, 2 or more. Drawn as a stack of cards with a badge |
+| | `count` | | Number of identical instances, 2 or more, or `many` when the source gives no number. Drawn as a stack of cards, with a badge for a number |
 | | `tags` | | Tags a theme can style. The base theme highlights `critical`, gives `external` a dashed border and draws `planned` faded |
 | edges | `from`, `to` | yes | Ids of nodes, or of groups when the edge concerns everything in the group. From the side that starts the request to the side that receives it |
 | | `label` | | Content being transmitted |
 | | `kind` | | `sync`(default), `async`, `data` |
-| | `step` | | Position in a numbered flow: 1, 2, 3. Drawn as a numbered badge |
+| | `step` | | Position in a numbered flow: 1, 2, 3. Drawn as a numbered badge. Edges that together make one step share a number |
 | | `bidirectional` | | `true` for an arrow at both ends |
 | | `tags` | | Tags for theme reference |
 

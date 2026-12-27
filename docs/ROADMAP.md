@@ -10,6 +10,7 @@
 - [x] From the independent review: `planned` tag, distinct strokes for groups and async edges, theme warnings, object input, narrower defaults, edge label wrapping and placement, first node pinned in cycles, `--max-width`, `--compact`
 - [x] MCP server (`packages/mcp`): `guide`, `validate`, `render`, `icons`, `theme` as tools, with a picture returned from `render`
 - [x] An own icon set: the `generic` pack, 28 concept icons under MIT that follow the theme color
+- [x] Edges that return (webhooks, a queue feeding back into a VPC) are laid out like forward edges instead of around the diagram; unconnected nodes sit below it
 - [x] PNG output, icon variants for dark themes, styles tied to the theme so diagrams can share a page, a browser bundle check, file patterns expanded by the CLI
 
 Verified: every example renders in four themes without overlap or overflow, with every label clear of nodes, other labels and other edges' lines (tests). Several were also checked by eye. The same input gives the same SVG.
@@ -29,8 +30,6 @@ Verified: every example renders in four themes without overlap or overflow, with
 ### M4. Getting ready to publish
 - [ ] Evaluate with models from other vendors and with briefs not written by the guide's author
 - [ ] Try the MCP server in real clients. It is tested with the SDK's own client, in memory and as a process, but no agent has used it yet, so whether the tool descriptions lead an agent well is unknown
-- [ ] A node outside a group that both calls into the group and is called from it gets a line around the diagram when it is not the first node (`serverless-thumbnails`, CloudFront to web app)
-- [ ] Back edges form large dashed rectangles that can still be read as a boundary (`saas-platform`, Kafka to report worker)
 - [ ] Run the CI workflow. It is written (`.github/workflows/ci.yml`: Linux, macOS and Windows, Node 22 and 24) but has never run, because the repository has no remote. Windows and Linux are untested until it does
 - [ ] Check the name and trademarks again, then publish to GitHub and npm with the project owner's approval
 

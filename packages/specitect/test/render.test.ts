@@ -147,6 +147,65 @@ test('a sublabel, a count, a step and a two-way arrow are drawn', async () => {
   assertSound(layout, 'new fields');
 });
 
+test('a node that nothing connects to sits below the diagram, not beside the entry point', async () => {
+  const source = VALID.replace('nodes:\n', 'nodes:\n  - id: search\n    label: Search\n    tags: [planned]\n');
+  const { layout } = await render(specOf(source));
+  const box = (id: string) => layout.nodes.find((n) => n.node.id === id)!;
+  const lowest = Math.max(...['api', 'order-db'].map((id) => box(id).y + box(id).height), ...layout.groups.map((g) => g.y + g.height));
+  assert.ok(box('search').y >= lowest, 'below everything that is connected');
+  assert.ok(box('search').y + box('search').height <= layout.height);
+  assertSound(layout, 'loose node');
+});
+
+test('count: many draws the stack without a number', async () => {
+  const { layout, svg } = await render(specOf(VALID.replace('label: API', 'label: API\n    count: many')));
+  assert.equal(layout.nodes[0]!.badge, undefined);
+  assert.equal((svg.match(/class="sp-node-stack"/g) ?? []).length, 2);
+  assert.ok(!svg.includes('class="sp-count-text"'));
+});
+
+test('an edge that returns is laid out like a forward edge and drawn as written', async () => {
+  const source = `specitect: 1
+title: Webhook
+groups:
+  - id: vpc
+    label: VPC
+nodes:
+  - id: api
+    label: API
+    group: vpc
+  - id: worker
+    label: Worker
+    group: vpc
+  - id: provider
+    label: Payment provider
+  - id: queue
+    label: Queue
+edges:
+  - from: api
+    to: provider
+    label: charge
+  - from: provider
+    to: api
+    label: webhook
+  - from: api
+    to: queue
+  - from: queue
+    to: worker
+`;
+  const { layout } = await render(specOf(source));
+  const box = (id: string) => layout.nodes.find((n) => n.node.id === id)!;
+  const group = layout.groups[0]!;
+  const edge = (from: string, to: string) => layout.edges.find((e) => e.edge.from === from && e.edge.to === to)!;
+  for (const [from, to] of [['provider', 'api'], ['queue', 'worker']] as const) {
+    const points = edge(from, to).points;
+    // Drawn from its source to its target, and without leaving the area between them.
+    assert.ok(Math.abs(points[0]!.x - box(from).x) < 1, `${from} -> ${to} starts at ${from}`);
+    assert.ok(Math.abs(points.at(-1)!.x - (box(to).x + box(to).width)) < 1, `${from} -> ${to} ends at ${to}`);
+    for (const p of points) assert.ok(p.x >= group.x && p.x <= box(from).x + 1 && p.y >= group.y - 1 && p.y <= layout.height, `${from} -> ${to} does not run around the diagram`);
+  }
+});
+
 test('an edge to a group ends at the group border', async () => {
   const { layout } = await render(specOf(VALID.replace('from: api', 'from: order-db').replace('to: order-db', 'to: vpc')));
   const group = layout.groups[0]!;

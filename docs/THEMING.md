@@ -95,7 +95,7 @@ When variables aren't enough, use standard CSS rules. All rules must start with 
 .specitect .sp-node[data-id="order-db"] .sp-node-box { fill: #fef3c7; }
 ```
 
-Tag names are yours to choose. The base theme styles three: `critical` (highlighted border), `external` (dashed border) and `planned` (faded, dotted). Group borders are solid except for zones, so a dashed gray line is always an asynchronous edge.
+Tag names are yours to choose. The base theme styles three: `critical` (highlighted border), `external` (dashed border) and `planned` (nodes and groups faded with a dotted border; edges dotted but at full strength, because a thin line fades much faster than a box). Group borders are solid except for zones, so a dashed gray line is always an asynchronous edge.
 
 A variable that does not exist (`unknown-theme-variable`) and a rule that does not start with `.specitect` (`theme-unscoped-rule`) are reported as warnings.
 
