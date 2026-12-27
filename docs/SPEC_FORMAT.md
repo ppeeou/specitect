@@ -39,6 +39,7 @@ edges:
 | | `description` | | System description |
 | | `direction` | | `right`(default) or `down` |
 | | `groups`, `edges` | | Default is empty list |
+| | `views` | | Several diagrams from this one spec. See "Views" |
 | | `nodes` | yes | 1 or more |
 | groups | `id`, `label` | yes | |
 | | `kind` | | `boundary`(default), `network`, `zone`, `cluster` |
@@ -48,7 +49,8 @@ edges:
 | | `tags` | | Tags for theme reference |
 | nodes | `id`, `label` | yes | |
 | | `sublabel` | | A second, smaller line under the label: the product, engine or one key fact. Visible in images, unlike `description` |
-| | `icon` | | `pack:name`. Box with only label if not specified |
+| | `icon` | | `pack:name`: the product. Box with only label if neither `icon` nor `role` is given |
+| | `role` | | What the node is, whatever the product: `database`, `queue`, `service`. A name from the `generic` pack. Without an `icon` the node is drawn with the icon of its role |
 | | `group` | | Group id it belongs to |
 | | `description` | | Tooltip display |
 | | `size` | | `sm`, `md`(default), `lg`. Relative size based on importance |
@@ -62,6 +64,20 @@ edges:
 | | `tags` | | Tags for theme reference |
 
 A spec has no coordinates, pixel sizes, colors or fonts. The order of the lists carries over to the diagram. Titles, labels and descriptions can be in any language; ids, tags and field names are English.
+
+## Views
+
+A spec may describe several diagrams of the same system. Each node names both its product (`icon`, `sublabel`) and its `role`, and each entry of `views` says how to draw one diagram:
+
+| Field | Required | Description |
+|---|---|---|
+| `id` | yes | Unique id of the view |
+| `title`, `description`, `direction` | | Default: the spec's own |
+| `icons` | | `product`(default) or `role`. `role` draws every node with the icon of its role |
+| `sublabels` | | `false` leaves the sublabels out |
+| `hide` | | Ids of nodes and groups to leave out. A hidden node is stepped over: what called it is joined to what it called. A hidden group is dissolved: what was inside moves to the group around it |
+
+`specitect render <file> --view <id>` draws one view, `--all-views` draws each. Without either the whole spec is drawn. See [examples/order-views.specitect.yaml](../examples/order-views.specitect.yaml).
 
 ## Validation Rules
 
@@ -95,8 +111,8 @@ order.specitect.yaml:12:9 error unknown-reference edges[0].to
 
 With `--json`, same content is returned in `{ ok, results: [{ file, ok, diagnostics: [{ severity, code, message, path, line, column, hint }] }] }` format.
 
-Error codes: `syntax`, `invalid-type`, `missing-field`, `unknown-field`, `invalid-value`, `invalid-id`, `invalid-tag`, `invalid-icon`, `empty-list`, `empty-value`, `duplicate-id`, `unknown-reference`, `edge-inside-group`, `group-cycle`.
-Warning codes: `unknown-icon`, `unknown-icon-pack`, `empty-group`, `duplicate-edge`, `label-overlap`, `too-wide`, `compact-wider`, `png-emoji`, `invalid-theme-value`, `theme-font-size`, `unknown-theme-variable`, `theme-unscoped-rule`.
+Error codes: `syntax`, `invalid-type`, `missing-field`, `unknown-field`, `invalid-value`, `invalid-id`, `invalid-tag`, `invalid-icon`, `empty-list`, `empty-value`, `duplicate-id`, `unknown-reference`, `edge-inside-group`, `unknown-view`, `empty-view`, `group-cycle`.
+Warning codes: `unknown-icon`, `unknown-icon-pack`, `unknown-role`, `empty-group`, `duplicate-edge`, `label-overlap`, `too-wide`, `compact-wider`, `png-emoji`, `invalid-theme-value`, `theme-font-size`, `unknown-theme-variable`, `theme-unscoped-rule`.
 
 ## LLM Writing Guide
 

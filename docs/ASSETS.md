@@ -56,7 +56,7 @@ A pack is either Iconify JSON (`format: 'iconify'`) or SVG documents by name (`f
 - **Theme colors:** they are one color, drawn with `currentColor`, and the pack is marked `themable`. A themable icon is drawn into the diagram as a nested `<svg>` instead of an embedded image, so it takes `--sp-icon-color`. Scripts, styles, links, ids and event attributes are removed first, because the icon becomes part of the document. The AWS and Kubernetes packs stay embedded images.
 - **Other one-color packs:** pass `themable: true` to `createPack` for artwork that uses `currentColor` and may be modified, for example an Iconify pack under a permissive license.
 
-Not done: showing one node as `generic:database` in an abstract diagram and as `aws:rds` in a concrete one. That needs several views from one spec; see the roadmap. Today the two are separate specs, as in `examples/logical-order-flow` and `examples/event-driven-order`.
+One spec can give both diagrams: a node carries its product `icon` and its `role`, and a view with `icons: role` draws the roles from this pack. See "Views" in [SPEC_FORMAT.md](SPEC_FORMAT.md) and `examples/order-views`.
 
 ## Icons in dark themes
 

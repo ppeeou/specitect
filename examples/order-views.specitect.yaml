@@ -1,0 +1,102 @@
+# One spec, two diagrams. Every node names its product (icon, sublabel) and its role.
+#   specitect render examples/order-views.specitect.yaml --all-views
+# The "logical" view draws roles and leaves out the network; "deployment" draws everything.
+specitect: 1
+title: Order service
+description: Customers place orders; payment is processed asynchronously.
+direction: right
+groups:
+  - id: vpc
+    label: VPC
+    kind: network
+  - id: public-subnet
+    label: Public subnet
+    kind: zone
+    parent: vpc
+  - id: private-subnet
+    label: Private subnet
+    kind: zone
+    parent: vpc
+  - id: orders
+    label: Orders
+    parent: private-subnet
+nodes:
+  - id: customer
+    label: Customer
+    role: user
+  - id: load-balancer
+    label: Load balancer
+    sublabel: ALB
+    icon: aws:alb
+    role: load-balancer
+    group: public-subnet
+  - id: order-api
+    label: Order API
+    sublabel: ECS Fargate
+    icon: aws:fargate
+    role: service
+    group: orders
+    size: lg
+    count: 3
+  - id: order-db
+    label: Order DB
+    sublabel: Aurora PostgreSQL
+    icon: aws:aurora
+    role: database
+    group: orders
+    tags: [critical]
+  - id: order-events
+    label: Order events
+    sublabel: SQS
+    icon: aws:sqs
+    role: queue
+    group: private-subnet
+  - id: payment-worker
+    label: Payment worker
+    sublabel: Lambda
+    icon: aws:lambda
+    role: function
+    group: private-subnet
+  - id: nat
+    label: NAT gateway
+    icon: aws:nat
+    group: public-subnet
+  - id: payment-provider
+    label: Payment provider
+    role: cloud
+    tags: [external]
+edges:
+  - from: customer
+    to: load-balancer
+    label: place order
+    step: 1
+  - from: load-balancer
+    to: order-api
+  - from: order-api
+    to: order-db
+    label: save order
+    kind: data
+    step: 2
+  - from: order-api
+    to: order-events
+    label: order created
+    kind: async
+    step: 3
+  - from: order-events
+    to: payment-worker
+    kind: async
+  - from: payment-worker
+    to: nat
+  - from: nat
+    to: payment-provider
+    label: charge
+    step: 4
+views:
+  - id: logical
+    title: Order service, logical view
+    icons: role
+    sublabels: false
+    hide: [vpc, public-subnet, private-subnet, nat, load-balancer]
+  - id: deployment
+    title: Order service, deployment view
+    direction: down

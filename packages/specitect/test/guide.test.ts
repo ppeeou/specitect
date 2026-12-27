@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DIRECTIONS, EDGE_KINDS, FIELDS, GROUP_KINDS, GUIDE_EXAMPLE, NODE_SIZES, guide, jsonSchema, parse } from '../src/index.ts';
+import { DIRECTIONS, EDGE_KINDS, FIELDS, GROUP_KINDS, GUIDE_EXAMPLE, NODE_SIZES, VIEW_ICONS, guide, jsonSchema, parse } from '../src/index.ts';
 import { icons } from './helpers.ts';
 
 const text = guide();
 
 test('the guide documents every field and every allowed value', () => {
   for (const field of new Set(Object.values(FIELDS).flat())) assert.ok(text.includes(`\`${field}\``), `field ${field}`);
-  for (const value of [...DIRECTIONS, ...GROUP_KINDS, ...EDGE_KINDS, ...NODE_SIZES]) assert.ok(text.includes(`\`${value}\``), `value ${value}`);
+  for (const value of [...DIRECTIONS, ...GROUP_KINDS, ...EDGE_KINDS, ...NODE_SIZES, ...VIEW_ICONS]) assert.ok(text.includes(`\`${value}\``), `value ${value}`);
 });
 
 test('the example in the guide is valid and uses real icons', () => {

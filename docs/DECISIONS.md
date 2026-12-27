@@ -45,6 +45,7 @@ How "the language is chosen where the library is used" is read: text in a spec (
 | Cycles | `GREEDY_MODEL_ORDER` cycle breaking | Nodes listed first stay in front; flows without a cycle are left alone. See ARCHITECTURE.md |
 | Width | Tight default spacing, labeled edges share the layer gap, a compact layout where groups run across the flow, and `--max-width`, which picks the first arrangement that fits | Nested groups make a left-to-right diagram wide, and ELK alone can neither fold it nor turn the groups. See ARCHITECTURE.md |
 | Visible detail | `sublabel`, `count` and `step` are fields, not label text | Labels had grown long because `description` is invisible in an image, and numbers written in labels cannot be styled or checked |
+| Abstract and concrete | One spec with `role` on nodes and a list of `views`; a view chooses role or product icons and what to hide | Two separate specs drift apart. A hidden node is stepped over rather than cut out, because the things worth hiding in a logical view (load balancers, NAT) sit in the middle of the flow |
 | Planned items | A `planned` tag, drawn faded | Leaving undecided items out hid the fact that a decision is pending |
 | Agent access | A CLI and an MCP server with the same steps and the same text output | Agents with a shell use the CLI; agents without one use the tools. One wording to evaluate |
 | Packages | pnpm workspace, five packages | Core and icons have different licenses |
@@ -66,4 +67,4 @@ Dependencies: `elkjs` 0.12.2 (EPL-2.0 OR GPL-3.0-or-later), `yaml` 2.9.1 (ISC), 
 
 - Where the GitHub repository lives and when to publish to npm. Needs the project owner's approval.
 - The copyright holder named in LICENSE. Currently "Specitect contributors".
-- How to link an abstract layer to a concrete one. "Abstract layers" means logical diagrams drawn with vendor-neutral concepts (database, queue, service), which the `generic` pack now covers. Showing the same node both ways needs several views from one spec, which is not designed yet.
+- Whether `role` should also drive anything besides icons, for example default styling per role.

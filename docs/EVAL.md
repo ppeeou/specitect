@@ -182,6 +182,7 @@ Not addressed from this review: overlapping boundaries. Marking new against exis
 ## Not verified
 
 - None of the changes from the second review were tried with an LLM.
+- `role` and `views` were added after all runs. Whether an LLM uses them well from the guide is untested.
 - The MCP server has not been used by an agent. All runs above used the CLI. Its tools return the same text, but the tool descriptions and the returned picture are untested with an LLM.
 - The two message changes made after round 3 and the guide changes made after round 5 have not been tried with an LLM.
 - `count`, `bidirectional` and edges to a group were not used by any run, so only the tests and the feature-tour example exercise them.

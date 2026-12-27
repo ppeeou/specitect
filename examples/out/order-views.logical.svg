@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="specitect" data-theme="3ttwxm" data-direction="right" viewBox="0 0 1394 298" width="1394" height="298" role="img" aria-label="Order service, logical view">
+<title>Order service, logical view</title>
+<desc>Customers place orders; payment is processed asynchronously.</desc>
+<style><![CDATA[
+.specitect[data-theme="3ttwxm"] {
+  /* Sizes. Layout reads these. */
+  --sp-font-size: 14px;
+  --sp-title-font-size: 20px;
+  --sp-group-font-size: 13px;
+  --sp-edge-font-size: 12px;
+  --sp-sublabel-font-size: 12px;
+  --sp-edge-label-max-width: 112px;
+  --sp-line-height: 1.35;
+  --sp-text-width-factor: 1;
+  --sp-icon-size: 48px;
+  --sp-group-icon-size: 20px;
+  --sp-node-layout: stack;
+  --sp-icon-variant: none;
+  --sp-node-padding: 12px;
+  --sp-node-min-width: 104px;
+  --sp-node-max-width: 176px;
+  --sp-node-radius: 10px;
+  --sp-group-padding: 20px;
+  --sp-group-radius: 12px;
+  --sp-gap: 28px;
+  --sp-layer-gap: 48px;
+  --sp-canvas-padding: 28px;
+  --sp-edge-radius: 8px;
+  --sp-arrow-size: 9px;
+  --sp-size-sm: 0.8;
+  --sp-size-lg: 1.3;
+
+  /* Appearance. */
+  --sp-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --sp-bg: #ffffff;
+  --sp-text: #0f172a;
+  --sp-muted: #475569;
+  --sp-icon-color: #334155;
+  --sp-node-bg: #ffffff;
+  --sp-node-border: #cbd5e1;
+  --sp-group-bg: rgba(100, 116, 139, 0.06);
+  --sp-group-boundary: #64748b;
+  --sp-group-network: #7c3aed;
+  --sp-group-zone: #0284c7;
+  --sp-group-cluster: #c2410c;
+  --sp-edge: #64748b;
+  --sp-edge-data: #0f766e;
+  --sp-edge-label-bg: var(--sp-bg);
+  --sp-critical: #dc2626;
+
+  font-family: var(--sp-font-family);
+}
+.specitect[data-theme="3ttwxm"] .sp-bg { fill: var(--sp-bg); }
+.specitect[data-theme="3ttwxm"] text { fill: var(--sp-text); }
+.specitect[data-theme="3ttwxm"] .sp-title { font-weight: 700; }
+
+.specitect[data-theme="3ttwxm"] .sp-node-box { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
+.specitect[data-theme="3ttwxm"] .sp-label { font-weight: 500; }
+.specitect[data-theme="3ttwxm"] .sp-icon { color: var(--sp-icon-color); }
+.specitect[data-theme="3ttwxm"] .sp-sublabel { fill: var(--sp-muted); }
+.specitect[data-theme="3ttwxm"] .sp-node-stack { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
+.specitect[data-theme="3ttwxm"] .sp-count-bg { fill: var(--sp-muted); }
+.specitect[data-theme="3ttwxm"] .sp-count-text { fill: var(--sp-bg); font-weight: 600; }
+.specitect[data-theme="3ttwxm"] .sp-node[data-tags~="critical"] .sp-node-box { stroke: var(--sp-critical); stroke-width: 2; }
+.specitect[data-theme="3ttwxm"] .sp-node[data-tags~="external"] .sp-node-box { stroke-dasharray: 5 4; }
+.specitect[data-theme="3ttwxm"] .sp-node[data-tags~="planned"], .specitect[data-theme="3ttwxm"] .sp-group[data-tags~="planned"] { opacity: 0.6; }
+.specitect[data-theme="3ttwxm"] .sp-node[data-tags~="planned"] .sp-node-box, .specitect[data-theme="3ttwxm"] .sp-group[data-tags~="planned"] .sp-group-box { stroke-dasharray: 2 4; }
+/* A thin line fades much faster than a box, so a planned edge keeps its color and is only dotted. */
+.specitect[data-theme="3ttwxm"] .sp-edge[data-tags~="planned"] .sp-edge-line { stroke-dasharray: 2 5; stroke-linecap: round; stroke-width: 2; }
+.specitect[data-theme="3ttwxm"] .sp-edge[data-tags~="planned"] .sp-edge-label { font-style: italic; }
+
+.specitect[data-theme="3ttwxm"] .sp-group-box { fill: var(--sp-group-bg); stroke: var(--sp-group-boundary); stroke-width: 1; }
+.specitect[data-theme="3ttwxm"] .sp-group-label { fill: var(--sp-group-boundary); font-weight: 600; }
+.specitect[data-theme="3ttwxm"] .sp-group-label-bg { fill: var(--sp-bg); fill-opacity: 0.8; }
+.specitect[data-theme="3ttwxm"] .sp-group[data-kind="network"] .sp-group-box { stroke: var(--sp-group-network); stroke-width: 1.5; }
+.specitect[data-theme="3ttwxm"] .sp-group[data-kind="network"] .sp-group-label { fill: var(--sp-group-network); }
+.specitect[data-theme="3ttwxm"] .sp-group[data-kind="zone"] .sp-group-box { stroke: var(--sp-group-zone); stroke-width: 1.5; stroke-dasharray: 9 4; }
+.specitect[data-theme="3ttwxm"] .sp-group[data-kind="zone"] .sp-group-label { fill: var(--sp-group-zone); }
+.specitect[data-theme="3ttwxm"] .sp-group[data-kind="cluster"] .sp-group-box { stroke: var(--sp-group-cluster); stroke-width: 1.5; }
+.specitect[data-theme="3ttwxm"] .sp-group[data-kind="cluster"] .sp-group-label { fill: var(--sp-group-cluster); }
+
+.specitect[data-theme="3ttwxm"] .sp-edge-line { fill: none; stroke: var(--sp-edge); stroke-width: 1.5; }
+.specitect[data-theme="3ttwxm"] .sp-edge-arrow { fill: var(--sp-edge); }
+.specitect[data-theme="3ttwxm"] .sp-edge[data-kind="async"] .sp-edge-line { stroke-dasharray: 5 4; }
+.specitect[data-theme="3ttwxm"] .sp-edge[data-kind="data"] .sp-edge-line { stroke: var(--sp-edge-data); }
+.specitect[data-theme="3ttwxm"] .sp-edge[data-kind="data"] .sp-edge-arrow { fill: var(--sp-edge-data); }
+.specitect[data-theme="3ttwxm"] .sp-edge-label-bg { fill: var(--sp-edge-label-bg); }
+.specitect[data-theme="3ttwxm"] .sp-edge-label { fill: var(--sp-muted); }
+.specitect[data-theme="3ttwxm"] .sp-step-badge { fill: var(--sp-edge); }
+.specitect[data-theme="3ttwxm"] .sp-edge[data-kind="data"] .sp-step-badge { fill: var(--sp-edge-data); }
+.specitect[data-theme="3ttwxm"] .sp-step { fill: var(--sp-bg); font-weight: 700; }
+]]></style>
+<rect class="sp-bg" width="1394" height="298"/>
+<text class="sp-title" font-size="20" text-anchor="start" x="28" y="48.5">Order service, logical view</text>
+<g class="sp-groups">
+<g class="sp-group" data-id="orders" data-kind="boundary" data-depth="0">
+<rect class="sp-group-box" x="267.5" y="69" width="411" height="199.5" rx="12"/>
+</g>
+</g>
+<g class="sp-edges">
+<g class="sp-edge" data-from="order-api" data-to="order-db" data-kind="data">
+<path class="sp-edge-line" d="M433.5 156.5L549.1 156.5"/>
+<path class="sp-edge-arrow" d="M554.5 156.5L545.5 160.28L545.5 152.72Z"/>
+</g>
+<g class="sp-edge" data-from="order-api" data-to="order-events" data-kind="async">
+<path class="sp-edge-line" d="M433.5 202.5L440.5 202.5Q447.5 202.5 447.5 209.5L447.5 212Q447.5 220 455.5 220L821.6 220"/>
+<path class="sp-edge-arrow" d="M827 220L818 223.78L818 216.22Z"/>
+</g>
+<g class="sp-edge" data-from="order-events" data-to="payment-worker" data-kind="async">
+<path class="sp-edge-line" d="M938 220L980.6 220"/>
+<path class="sp-edge-arrow" d="M986 220L977 223.78L977 216.22Z"/>
+</g>
+<g class="sp-edge" data-from="customer" data-to="order-api" data-kind="sync">
+<path class="sp-edge-line" d="M132 179.5L282.1 179.5"/>
+<path class="sp-edge-arrow" d="M287.5 179.5L278.5 183.28L278.5 175.72Z"/>
+</g>
+<g class="sp-edge" data-from="payment-worker" data-to="payment-provider" data-kind="sync">
+<path class="sp-edge-line" d="M1123 220L1216.6 220"/>
+<path class="sp-edge-arrow" d="M1222 220L1213 223.78L1213 216.22Z"/>
+</g>
+</g>
+<g class="sp-group-labels">
+<g class="sp-group" data-id="orders" data-kind="boundary" data-depth="0">
+<rect class="sp-group-label-bg" x="283.5" y="77" width="49.63" height="21.55" rx="3"/>
+<text class="sp-group-label" font-size="13" text-anchor="start" x="287.5" y="92.33">Orders</text>
+</g>
+</g>
+<g class="sp-nodes">
+<g class="sp-node" data-id="customer" data-size="md" data-icon="generic:user" data-role="user">
+<rect class="sp-node-box" x="28" y="130" width="104" height="99" rx="10"/>
+<svg class="sp-icon" x="56" y="142" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg>
+<text class="sp-label" font-size="14" text-anchor="middle" x="80" y="211.55">Customer</text>
+</g>
+<g class="sp-node" data-id="order-api" data-size="lg" data-icon="generic:service" data-role="service" data-group="orders" data-count="3">
+<rect class="sp-node-stack" x="297.5" y="110.5" width="136" height="128" rx="13"/>
+<rect class="sp-node-stack" x="292.5" y="115.5" width="136" height="128" rx="13"/>
+<rect class="sp-node-box" x="287.5" y="120.5" width="136" height="128" rx="13"/>
+<svg class="sp-icon" x="324.3" y="136.1" width="62.4" height="62.4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><circle cx="12" cy="12" r="2.6"/></svg>
+<text class="sp-label" font-size="18.2" text-anchor="middle" x="355.5" y="226.52">Order API</text>
+<rect class="sp-count-bg" x="405.5" y="110.5" width="28" height="22" rx="11"/>
+<text class="sp-count-text" font-size="15.6" text-anchor="middle" x="419.5" y="126.96">×3</text>
+</g>
+<g class="sp-node" data-id="order-db" data-size="md" data-icon="generic:database" data-role="database" data-group="orders" data-tags="critical">
+<rect class="sp-node-box" x="554.5" y="107" width="104" height="99" rx="10"/>
+<svg class="sp-icon" x="582.5" y="119" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg>
+<text class="sp-label" font-size="14" text-anchor="middle" x="606.5" y="188.55">Order DB</text>
+</g>
+<g class="sp-node" data-id="order-events" data-size="md" data-icon="generic:queue" data-role="queue">
+<rect class="sp-node-box" x="827" y="170.5" width="111" height="99" rx="10"/>
+<svg class="sp-icon" x="858.5" y="182.5" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="4.5" height="8" rx="1"/><rect x="9.75" y="9" width="4.5" height="8" rx="1"/><rect x="16.5" y="9" width="4.5" height="8" rx="1"/><path d="M5 5.5h13M15.5 3.3L18 5.5l-2.5 2.2"/></svg>
+<text class="sp-label" font-size="14" text-anchor="middle" x="882.5" y="252.05">Order events</text>
+</g>
+<g class="sp-node" data-id="payment-worker" data-size="md" data-icon="generic:function" data-role="function">
+<rect class="sp-node-box" x="986" y="170.5" width="137" height="99" rx="10"/>
+<svg class="sp-icon" x="1030.5" y="182.5" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 20c1.7 0 2.5-1 2.9-3l1.6-10c.4-2 1.2-3 2.9-3"/><path d="M9 11h6.5"/></svg>
+<text class="sp-label" font-size="14" text-anchor="middle" x="1054.5" y="252.05">Payment worker</text>
+</g>
+<g class="sp-node" data-id="payment-provider" data-size="md" data-icon="generic:cloud" data-role="cloud" data-tags="external">
+<rect class="sp-node-box" x="1222" y="170.5" width="144" height="99" rx="10"/>
+<svg class="sp-icon" x="1270" y="182.5" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96 6 6 0 0 1 11.5 1.2A3.9 3.9 0 0 1 17.5 18.5z"/></svg>
+<text class="sp-label" font-size="14" text-anchor="middle" x="1294" y="252.05">Payment provider</text>
+</g>
+</g>
+<g class="sp-edge-labels">
+<g class="sp-edge" data-from="order-api" data-to="order-db" data-kind="data">
+<rect class="sp-edge-label-bg" x="447.5" y="147" width="93" height="19" rx="3"/>
+<circle class="sp-step-badge" cx="457" cy="156.5" r="9.5"/>
+<text class="sp-step" font-size="10.8" text-anchor="middle" x="457" y="160.28">2</text>
+<text class="sp-edge-label" font-size="12" text-anchor="middle" x="504.5" y="160.7">save order</text>
+</g>
+<g class="sp-edge" data-from="order-api" data-to="order-events" data-kind="async">
+<rect class="sp-edge-label-bg" x="704" y="210.5" width="109" height="19" rx="3"/>
+<circle class="sp-step-badge" cx="713.5" cy="220" r="9.5"/>
+<text class="sp-step" font-size="10.8" text-anchor="middle" x="713.5" y="223.78">3</text>
+<text class="sp-edge-label" font-size="12" text-anchor="middle" x="769" y="224.2">order created</text>
+</g>
+<g class="sp-edge" data-from="customer" data-to="order-api" data-kind="sync">
+<rect class="sp-edge-label-bg" x="146" y="170" width="96" height="19" rx="3"/>
+<circle class="sp-step-badge" cx="155.5" cy="179.5" r="9.5"/>
+<text class="sp-step" font-size="10.8" text-anchor="middle" x="155.5" y="183.28">1</text>
+<text class="sp-edge-label" font-size="12" text-anchor="middle" x="204.5" y="183.7">place order</text>
+</g>
+<g class="sp-edge" data-from="payment-worker" data-to="payment-provider" data-kind="sync">
+<rect class="sp-edge-label-bg" x="1137" y="210.5" width="71" height="19" rx="3"/>
+<circle class="sp-step-badge" cx="1146.5" cy="220" r="9.5"/>
+<text class="sp-step" font-size="10.8" text-anchor="middle" x="1146.5" y="223.78">4</text>
+<text class="sp-edge-label" font-size="12" text-anchor="middle" x="1183" y="224.2">charge</text>
+</g>
+</g>
+</svg>

@@ -10,6 +10,10 @@ export const DIRECTIONS = ['right', 'down'] as const;
 export const GROUP_KINDS = ['boundary', 'network', 'zone', 'cluster'] as const;
 export const EDGE_KINDS = ['sync', 'async', 'data'] as const;
 export const NODE_SIZES = ['sm', 'md', 'lg'] as const;
+/** How a view draws nodes: with the icon of the product, or with the icon of the role. */
+export const VIEW_ICONS = ['product', 'role'] as const;
+/** The pack that holds the icon for each `role`. */
+export const ROLE_PACK = 'generic';
 /** Tags that the base theme styles. Any other tag is the theme author's to define. */
 export const STYLED_TAGS = ['critical', 'external', 'planned'] as const;
 
@@ -35,6 +39,7 @@ export const nodeSchema = z.strictObject({
   label: text,
   sublabel: text.optional(),
   icon: icon.optional(),
+  role: id.optional(),
   group: ref.optional(),
   description: z.string().optional(),
   size: z.enum(NODE_SIZES).default('md'),
@@ -52,6 +57,16 @@ export const edgeSchema = z.strictObject({
   tags,
 });
 
+export const viewSchema = z.strictObject({
+  id,
+  title: text.optional(),
+  description: z.string().optional(),
+  direction: z.enum(DIRECTIONS).optional(),
+  icons: z.enum(VIEW_ICONS).default('product'),
+  sublabels: z.boolean().default(true),
+  hide: z.array(ref).default([]),
+});
+
 export const specSchema = z.strictObject({
   specitect: z.literal(FORMAT_VERSION),
   title: text,
@@ -60,6 +75,7 @@ export const specSchema = z.strictObject({
   groups: z.array(groupSchema).default([]),
   nodes: z.array(nodeSchema).min(1),
   edges: z.array(edgeSchema).default([]),
+  views: z.array(viewSchema).default([]),
 });
 
 export type Spec = z.infer<typeof specSchema>;
@@ -68,6 +84,7 @@ export type SpecInput = z.input<typeof specSchema>;
 export type SpecGroup = z.infer<typeof groupSchema>;
 export type SpecNode = z.infer<typeof nodeSchema>;
 export type SpecEdge = z.infer<typeof edgeSchema>;
+export type SpecView = z.infer<typeof viewSchema>;
 
 /** Field names per level. The guide and the "did you mean" hints are checked against this. */
 export const FIELDS = {
@@ -75,6 +92,7 @@ export const FIELDS = {
   groups: Object.keys(groupSchema.shape),
   nodes: Object.keys(nodeSchema.shape),
   edges: Object.keys(edgeSchema.shape),
+  views: Object.keys(viewSchema.shape),
 } as const;
 
 /** JSON Schema of the spec format, for editors and for LLM structured output. */

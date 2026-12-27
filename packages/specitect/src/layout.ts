@@ -3,6 +3,7 @@ import type { ElkExtendedEdge, ElkNode } from 'elkjs/lib/elk-api.js';
 import type { Diagnostic } from './diagnostics.ts';
 import type { Icon, IconRegistry } from './icons.ts';
 import { textWidth, wrapText } from './measure.ts';
+import { ROLE_PACK } from './schema.ts';
 import type { Spec, SpecEdge, SpecGroup, SpecNode } from './schema.ts';
 import type { Theme } from './theme.ts';
 
@@ -116,8 +117,10 @@ function measureNode(node: SpecNode, theme: Theme, icons: IconRegistry): Measure
   const subLine = subSize * t.lineHeight;
   const pad = t.nodePadding * scale;
   const gap = pad * 0.6;
-  const resolved = node.icon ? resolveIcon(node.icon, t.iconVariant, icons) : undefined;
-  const icon = resolved ? fitIcon(node.icon!, resolved, t.iconSize * scale) : undefined;
+  // A node that names its role but no product icon is drawn with the icon of the role.
+  const iconRef = node.icon ?? (node.role ? `${ROLE_PACK}:${node.role}` : undefined);
+  const resolved = iconRef ? resolveIcon(iconRef, t.iconVariant, icons) : undefined;
+  const icon = resolved ? fitIcon(iconRef!, resolved, t.iconSize * scale) : undefined;
   const row = t.nodeLayout === 'row';
   const iconSpace = row && icon ? icon.width + gap : 0;
   const maxText = Math.max(t.nodeMaxWidth * scale - 2 * pad - iconSpace, fontSize * 4);

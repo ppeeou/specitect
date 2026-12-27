@@ -40,6 +40,7 @@ edges:
 - **Well-known assets, and our own:** Provides 871 AWS icons, 40 Kubernetes icons and 28 vendor-neutral concept icons that follow the theme color and can be changed freely. Iconify format packs and company-specific SVG folders are also supported.
 - **Consistent results:** The same spec and theme always produce the same SVG.
 - **More than boxes and arrows:** Sublabels, instance counts, numbered steps, two-way edges and edges to a group. See [examples/feature-tour.specitect.yaml](examples/feature-tour.specitect.yaml).
+- **Several diagrams from one spec:** Views draw the same system as a logical diagram (roles, no network) and as a deployment diagram (products, VPC and subnets). See [examples/order-views.specitect.yaml](examples/order-views.specitect.yaml).
 - **Any language:** Text in a spec can be in any language. See [examples/localized-korean.specitect.yaml](examples/localized-korean.specitect.yaml).
 
 ## Getting Started

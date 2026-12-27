@@ -5,6 +5,7 @@ import type { IconPack, IconRegistry } from './icons.ts';
 import { computeLayout } from './layout.ts';
 import type { Layout, PlacedIcon, Point, TextBlock } from './layout.ts';
 import { isValidated, parse } from './parse.ts';
+import { applyView } from './views.ts';
 import type { Spec, SpecInput } from './schema.ts';
 import { buildTheme, inlineVars } from './theme.ts';
 import type { Theme } from './theme.ts';
@@ -15,6 +16,8 @@ export interface RenderOptions {
   /** Variable overrides, e.g. `{ '--sp-font-size': '16px' }`. Ignored when `theme` is a built theme. */
   vars?: Record<string, string>;
   icons?: IconRegistry | Iterable<IconPack>;
+  /** Draw one of the spec's views instead of the whole spec. */
+  view?: string;
   /**
    * Lay the inside of each group out across the flow of the diagram, alternating with each
    * level of nesting. A left-to-right diagram with groups becomes much narrower.
@@ -220,12 +223,13 @@ export function toSvg(spec: Spec, layout: Layout, theme: Theme, options: Pick<Re
   out.push('<g class="sp-nodes">');
   for (const n of layout.nodes) {
     const scaleOf = n.node.size === 'sm' ? t.sizeSm : n.node.size === 'lg' ? t.sizeLg : 1;
-    const icon = n.node.icon ? ` data-icon="${esc(n.node.icon)}"` : '';
+    const icon = n.icon ? ` data-icon="${esc(n.icon.ref)}"` : '';
+    const role = n.node.role ? ` data-role="${n.node.role}"` : '';
     const group = n.node.group ? ` data-group="${n.node.group}"` : '';
     const count = n.node.count === undefined ? '' : ` data-count="${n.node.count}"`;
     const rx = num(t.nodeRadius * scaleOf);
     const c = n.card;
-    out.push(`<g class="sp-node" data-id="${n.node.id}" data-size="${n.node.size}"${icon}${group}${count}${dataTags(n.node.tags)}>`);
+    out.push(`<g class="sp-node" data-id="${n.node.id}" data-size="${n.node.size}"${icon}${role}${group}${count}${dataTags(n.node.tags)}>`);
     if (n.node.description) out.push(`<title>${esc(n.node.description)}</title>`);
     if (n.node.count !== undefined) {
       // Identical instances: cards behind the front one, farthest first.
@@ -340,6 +344,11 @@ export async function render(input: Spec | SpecInput, options: RenderOptions = {
     if (!result.spec) throw new Error(`render() was given an invalid spec:\n${formatDiagnostics(result.diagnostics, 'spec')}`);
     spec = result.spec;
     diagnostics.push(...result.diagnostics);
+  }
+  if (options.view !== undefined) {
+    const viewed = applyView(spec, options.view);
+    if (!viewed.spec) throw new Error(formatDiagnostics(viewed.diagnostics, 'spec'));
+    spec = viewed.spec;
   }
   let compact = options.compact === true;
   const arrange = (direction: Spec['direction'], crossed: boolean, spacing = 1) => {

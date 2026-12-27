@@ -50,7 +50,7 @@ test('the five tools are listed with descriptions and input schemas', async () =
   assert.deepEqual(tools.map((t) => t.name).sort(), ['guide', 'icons', 'render', 'theme', 'validate']);
   for (const tool of tools) assert.ok(tool.description && tool.description.length > 40, tool.name);
   const render = tools.find((t) => t.name === 'render')!;
-  assert.deepEqual(Object.keys(render.inputSchema.properties ?? {}).sort(), ['compact', 'file', 'max_width', 'output', 'preview', 'spec', 'theme', 'vars']);
+  assert.deepEqual(Object.keys(render.inputSchema.properties ?? {}).sort(), ['compact', 'file', 'max_width', 'output', 'preview', 'spec', 'theme', 'vars', 'view']);
   assert.equal(tools.find((t) => t.name === 'validate')!.annotations?.readOnlyHint, true);
 });
 
@@ -115,6 +115,15 @@ test('render reports layout warnings and the arrangement it chose', async () => 
   assert.match(r.text, /\((right, compact|down)\)/);
   const tooWide = await call('render', { spec: wide, max_width: 50, preview: false });
   assert.match(tooWide.text, /warning too-wide/);
+});
+
+test('render draws one view of a spec', async () => {
+  const withViews = `${VALID}views:\n  - id: bare\n    title: Bare\n    hide: [order-db]\n`;
+  const r = await call('render', { spec: withViews, view: 'bare', preview: false });
+  assert.match(r.text, /spec \[bare\]: rendered \d+x\d+ px \(right\), 1 nodes, 0 groups, 0 edges/);
+  const missing = await call('render', { spec: withViews, view: 'nope', preview: false });
+  assert.equal(missing.isError, true);
+  assert.match(missing.text, /Its views are: bare\./);
 });
 
 test('icons lists packs, finds names and says what to do when nothing matches', async () => {

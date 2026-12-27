@@ -83,6 +83,21 @@ test('--png names the output after the input', () => {
   assert.ok(existsSync(join(dir, 'k8s-web.png')));
 });
 
+test('--view and --all-views name each diagram after its view', () => {
+  const dir = tmp();
+  const one = run(['render', example('order-views.specitect.yaml'), '--view', 'logical', '--out-dir', dir, '--json']);
+  assert.equal(one.code, 0, one.err);
+  const result = JSON.parse(one.out).results[0];
+  assert.deepEqual([result.view, result.output, result.groups], ['logical', join(dir, 'order-views.logical.svg'), 1]);
+  const all = run(['render', example('order-views.specitect.yaml'), '--all-views', '--out-dir', dir]);
+  assert.equal(all.code, 0, all.err);
+  assert.ok(existsSync(join(dir, 'order-views.deployment.svg')));
+  assert.match(all.err, /order-views\.specitect\.yaml \[deployment\] -> /);
+  const missing = run(['render', example('order-views.specitect.yaml'), '--view', 'nope']);
+  assert.equal(missing.code, 2);
+  assert.match(missing.err, /has no view "nope"\. Its views are: logical, deployment\./);
+});
+
 test('a file pattern is expanded by the tool, for shells that do not', () => {
   const r = run(['validate', example('*.specitect.yaml'), '--json']);
   assert.equal(r.code, 0, r.err);

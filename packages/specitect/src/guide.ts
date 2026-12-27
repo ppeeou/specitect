@@ -1,4 +1,4 @@
-import { DIRECTIONS, EDGE_KINDS, GROUP_KINDS, NODE_SIZES } from './schema.ts';
+import { DIRECTIONS, EDGE_KINDS, GROUP_KINDS, NODE_SIZES, VIEW_ICONS } from './schema.ts';
 
 const FENCE = '```';
 const list = (values: readonly string[]) => values.map((v) => `\`${v}\``).join(', ');
@@ -166,6 +166,7 @@ Write the sections in this order: groups, then nodes, then edges.
 | \`groups\` | no | List of groups |
 | \`nodes\` | yes | List of nodes, at least one |
 | \`edges\` | no | List of edges |
+| \`views\` | no | List of views, when one spec should give several diagrams. See "Views" |
 
 ### groups: boundaries that contain nodes
 
@@ -191,6 +192,7 @@ account, a namespace, a team, a domain).
 | \`label\` | yes | Text shown on the node. Keep it short |
 | \`sublabel\` | no | A second, smaller line under the label: the product, engine or one key fact |
 | \`icon\` | no | \`pack:name\`, for example \`aws:lambda\`. Without it the node is a labeled box |
+| \`role\` | no | What kind of thing the node is, whatever the product: \`database\`, \`queue\`, \`service\`, \`gateway\`, \`user\`. A name from the \`generic\` pack. A node with a role and no icon is drawn with the icon of the role |
 | \`group\` | no | Id of the group the node is inside |
 | \`description\` | no | What the component does. Shown as a tooltip |
 | \`size\` | no | ${list(NODE_SIZES)}. Default \`md\`. Use \`lg\` for the main components, \`sm\` for minor ones |
@@ -211,6 +213,25 @@ account, a namespace, a team, a domain).
 
 Kinds: \`sync\` for a request that waits for a response, \`async\` for messages, events,
 scheduled triggers and replication, \`data\` for reads and writes to a data store.
+
+## Views
+
+Use views only when one system needs more than one diagram, for example a logical diagram for
+a proposal and a deployment diagram for the team. Give every node both an \`icon\` (the product)
+and a \`role\` (what it is), then describe each diagram under \`views\`:
+
+| Field | Required | Value |
+|---|---|---|
+| \`id\` | yes | Unique id of the view |
+| \`title\` | no | Title of this diagram. Default: the spec's title |
+| \`description\` | no | Default: the spec's description |
+| \`direction\` | no | Default: the spec's direction |
+| \`icons\` | no | ${list(VIEW_ICONS)}. \`role\` draws every node with the icon of its role instead of its product. Default \`product\` |
+| \`sublabels\` | no | \`false\` leaves the sublabels out. Default \`true\` |
+| \`hide\` | no | Ids to leave out. A hidden node is stepped over: what called it is joined to what it called. A hidden group is dissolved: what was inside stays |
+
+A logical view is typically \`icons: role\`, \`sublabels: false\`, and hides the network groups.
+\`specitect render <file> --view <id>\` draws one view, \`--all-views\` draws each to its own file.
 
 ## Icons
 

@@ -77,7 +77,7 @@ for (const file of exampleFiles) {
       assertSound(result.layout, `${file}/${name}`);
       for (const node of spec.nodes) assert.ok(result.svg.includes(`data-id="${node.id}"`));
       const drawnIcons = result.layout.nodes.filter((n) => n.icon).length;
-      assert.equal(drawnIcons, spec.nodes.filter((n) => n.icon).length, 'every referenced icon is drawn');
+      assert.equal(drawnIcons, spec.nodes.filter((n) => n.icon || n.role).length, 'every icon that is named, by product or by role, is drawn');
     });
   }
 }

@@ -19,8 +19,10 @@ export type { Icon, IconMatch, IconPack, IconifyJSON, PackDefinition, PackLicens
 export { formatDiagnostics, hasErrors, summarize } from './diagnostics.ts';
 export type { Diagnostic, Severity } from './diagnostics.ts';
 
-export { DIRECTIONS, EDGE_KINDS, FIELDS, FORMAT_VERSION, GROUP_KINDS, NODE_SIZES, jsonSchema, specSchema } from './schema.ts';
-export type { Spec, SpecEdge, SpecGroup, SpecInput, SpecNode } from './schema.ts';
+export { DIRECTIONS, EDGE_KINDS, FIELDS, FORMAT_VERSION, GROUP_KINDS, NODE_SIZES, ROLE_PACK, STYLED_TAGS, VIEW_ICONS, jsonSchema, specSchema } from './schema.ts';
+export type { Spec, SpecEdge, SpecGroup, SpecInput, SpecNode, SpecView } from './schema.ts';
+
+export { applyView } from './views.ts';
 
 export { GUIDE_EXAMPLE, guide } from './guide.ts';
 export type { GuideOptions } from './guide.ts';

@@ -31,6 +31,7 @@ The core does not depend on icon packs. If no pack is present, it draws boxes wi
 | `layout.ts` | Node and group size calculation, ELK execution, coordinate collection |
 | `render.ts` | Layout to SVG string |
 | `icons.ts` | Icon packs (Iconify JSON, SVG), search, aliases |
+| `views.ts` | `applyView`: the spec as one of its views shows it. Runs before layout, so layout and rendering know nothing of views |
 | `guide.ts` | Writing guide for LLMs |
 | `node.ts` | Everything that needs the file system or a native package: icon folders, installed packs, theme files, PNG conversion |
 | `cli.ts` | Command line |

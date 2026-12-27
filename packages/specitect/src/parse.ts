@@ -3,7 +3,7 @@ import type { Document } from 'yaml';
 import { closest, hasErrors, sortDiagnostics } from './diagnostics.ts';
 import type { Diagnostic } from './diagnostics.ts';
 import type { IconRegistry } from './icons.ts';
-import { FIELDS, ICON_PATTERN, STYLED_TAGS, specSchema } from './schema.ts';
+import { FIELDS, ICON_PATTERN, ROLE_PACK, STYLED_TAGS, specSchema } from './schema.ts';
 import type { Spec } from './schema.ts';
 
 export interface ParseOptions {
@@ -34,18 +34,22 @@ const quoteList = (items: Iterable<string>): string => [...items].map((s) => `"$
 
 /** Field names that authors and LLMs commonly reach for, mapped to the real one. */
 const FIELD_ALIASES: Record<Level, Record<string, string>> = {
+  views: {},
   top: { name: 'title', version: 'specitect', connections: 'edges', links: 'edges', relations: 'edges', services: 'nodes', components: 'nodes', clusters: 'groups', containers: 'groups', layout: 'direction' },
   groups: { name: 'label', title: 'label', group: 'parent', type: 'kind', desc: 'description', status: 'tags', state: 'tags', tag: 'tags' },
-  nodes: { name: 'label', title: 'label', text: 'label', parent: 'group', type: 'icon', kind: 'icon', desc: 'description', subtitle: 'sublabel', detail: 'sublabel', replicas: 'count', instances: 'count', status: 'tags', state: 'tags', tag: 'tags' },
+  nodes: { name: 'label', title: 'label', text: 'label', parent: 'group', type: 'icon', desc: 'description', subtitle: 'sublabel', detail: 'sublabel', replicas: 'count', instances: 'count', status: 'tags', state: 'tags', tag: 'tags' },
   edges: { source: 'from', target: 'to', src: 'from', dst: 'to', dest: 'to', name: 'label', text: 'label', type: 'kind', description: 'label', order: 'step', seq: 'step', sequence: 'step', both: 'bidirectional', twoWay: 'bidirectional', bidirection: 'bidirectional', status: 'tags', state: 'tags', tag: 'tags' },
 };
+
+FIELD_ALIASES.views = { name: 'title', label: 'title', hidden: 'hide', exclude: 'hide', remove: 'hide', icon: 'icons', sublabel: 'sublabels', layout: 'direction' };
+FIELD_ALIASES.nodes.kind = 'role';
 
 const PRESENTATION_FIELDS = new Set(['x', 'y', 'width', 'height', 'position', 'pos', 'color', 'fill', 'stroke', 'style', 'font', 'fontSize', 'class', 'shape']);
 
 function levelOf(path: Path): Level | undefined {
   if (path.length === 0) return 'top';
   const head = path[0];
-  if (path.length === 2 && (head === 'groups' || head === 'nodes' || head === 'edges')) return head;
+  if (path.length === 2 && (head === 'groups' || head === 'nodes' || head === 'edges' || head === 'views')) return head;
   return undefined;
 }
 
@@ -116,10 +120,12 @@ function structural(issue: Issue, data: unknown, locate: Locate, icons: IconRegi
       let hint: string;
       const alias = level ? FIELD_ALIASES[level][key] : undefined;
       const typo = closest(key, allowed);
-      if (PRESENTATION_FIELDS.has(key)) {
+      const raw = isObj(value) ? value[key] : undefined;
+      if (typeof raw === 'string' && (STYLED_TAGS as readonly string[]).includes(raw)) {
+        hint = `"${raw}" is a tag: write tags: [${raw}].`;
+      } else if (PRESENTATION_FIELDS.has(key)) {
         hint = 'Remove it. Layout and styling are computed; use "size" or "tags" on the element and a theme for the look.';
       } else if (alias === 'tags') {
-        const raw = isObj(value) ? value[key] : undefined;
         hint = `Use "tags", which is a list: tags: [${typeof raw === 'string' ? slug(raw) : 'planned'}].`;
       } else if (alias) {
         hint = `Use "${alias}" instead.`;
@@ -406,6 +412,26 @@ function semantic(data: Obj, locate: Locate, icons: IconRegistry | undefined): D
     }
   }
 
+  // Views: their own ids, and what they hide must exist.
+  const viewIds = new Map<string, number>();
+  for (const { value, index } of entries(data, 'views')) {
+    if (typeof value.id === 'string') {
+      const first = viewIds.get(value.id);
+      if (first === undefined) viewIds.set(value.id, index);
+      else {
+        out.push({
+          severity: 'error',
+          code: 'duplicate-id',
+          message: `Duplicate view id "${value.id}".`,
+          path: pathString(['views', index, 'id']),
+          ...locate(['views', index, 'id']),
+          hint: `Already used by views[${first}]. Give each view its own id.`,
+        });
+      }
+    }
+    if (Array.isArray(value.hide)) value.hide.forEach((target, i) => reference(['views', index, 'hide', i], target, 'end'));
+  }
+
   for (const { value, index } of groups) {
     if (!brokenGroupReference && typeof value.id === 'string' && groupIds.has(value.id) && !usedGroups.has(value.id)) {
       out.push({
@@ -415,6 +441,22 @@ function semantic(data: Obj, locate: Locate, icons: IconRegistry | undefined): D
         path: pathString(['groups', index]),
         ...locate(['groups', index]),
         hint: `Set group: ${value.id} on the nodes that belong to it, or remove the group.`,
+      });
+    }
+  }
+
+  if (icons?.hasPack(ROLE_PACK)) {
+    for (const { value, index } of nodes) {
+      const role = value.role;
+      if (typeof role !== 'string' || icons.resolve(`${ROLE_PACK}:${role}`)) continue;
+      const suggestions = icons.suggest(`${ROLE_PACK}:${role}`).map((ref) => ref.slice(ROLE_PACK.length + 1));
+      out.push({
+        severity: 'warning',
+        code: 'unknown-role',
+        message: `Role "${role}" has no icon, so a view that draws roles shows this node without one.`,
+        path: pathString(['nodes', index, 'role']),
+        ...locate(['nodes', index, 'role']),
+        hint: suggestions.length ? `Did you mean ${quoteList(suggestions)}?` : `List the roles with: specitect icons ${ROLE_PACK}:`,
       });
     }
   }
@@ -453,6 +495,12 @@ function semantic(data: Obj, locate: Locate, icons: IconRegistry | undefined): D
 }
 
 const validated = new WeakSet<object>();
+
+/** Marks a spec derived from a validated one (a view of it) as valid too. */
+export function adopt(spec: Spec): Spec {
+  validated.add(spec);
+  return spec;
+}
 
 /** True for a spec that `parse` returned, which is what layout and rendering rely on. */
 export function isValidated(spec: unknown): spec is Spec {

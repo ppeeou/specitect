@@ -9,6 +9,7 @@ import { guide } from './guide.ts';
 import { IconRegistry } from './icons.ts';
 import { directoryPack, hasColorEmoji, loadInstalledPacks, loadThemeLayer, svgToPng } from './node.ts';
 import { parse } from './parse.ts';
+import { applyView } from './views.ts';
 import { render } from './render.ts';
 import { jsonSchema } from './schema.ts';
 import { BASE_CSS, buildTheme, builtinThemes } from './theme.ts';
@@ -38,6 +39,8 @@ Render options
   --out-dir <dir>        Output directory, for several inputs.
   --theme <name|file>    Built-in theme (${Object.keys(builtinThemes).join(', ')}) or a CSS file. Repeatable; later ones win.
   --set <var=value>      Override one theme variable, e.g. --set sp-font-size=16px. Repeatable.
+  --view <id>            Draw one of the spec's views. The output is named <input>.<view>.svg.
+  --all-views            Draw every view of the spec, each to its own file.
   --compact              Lay the inside of groups out across the flow. Much narrower with nested groups.
   --max-width <px>       If the diagram is wider than this, try compact, the other direction, then tighter spacing.
   --scale <number>       Multiply the pixel size of the output.
@@ -70,10 +73,10 @@ function expand(files: string[]): string[] {
   });
 }
 
-function outputPath(file: string, output: string | undefined, outDir: string | undefined, extension: string): string {
+function outputPath(file: string, output: string | undefined, outDir: string | undefined, extension: string, view?: string): string {
   if (output) return output;
   if (file === '-') return '-';
-  const name = `${basename(file).replace(/(\.specitect)?\.(ya?ml|json)$/i, '')}.${extension}`;
+  const name = `${basename(file).replace(/(\.specitect)?\.(ya?ml|json)$/i, '')}${view === undefined ? '' : `.${view}`}.${extension}`;
   return join(outDir ?? dirname(file), name);
 }
 
@@ -96,6 +99,8 @@ async function main(argv: string[]): Promise<number> {
       'max-width': { type: 'string' },
       compact: { type: 'boolean' },
       png: { type: 'boolean' },
+      view: { type: 'string' },
+      'all-views': { type: 'boolean' },
       fluid: { type: 'boolean' },
       flatten: { type: 'boolean' },
       limit: { type: 'string' },
@@ -226,64 +231,82 @@ async function main(argv: string[]): Promise<number> {
       const results = [];
       for (const file of args) {
         const { spec, diagnostics } = parse(readSource(file), { icons });
-        const all = [...diagnostics, ...theme.diagnostics];
-        if (!spec || failed(all)) {
-          results.push({ file, ok: false, diagnostics: all });
+        const base = [...diagnostics, ...theme.diagnostics];
+        if (!spec || failed(base)) {
+          results.push({ file, ok: false, diagnostics: base });
           continue;
         }
-        const png = values.png === true || /\.png$/i.test(values.output ?? '');
-        // The PNG converter knows neither CSS variables nor a size in percent.
-        const options = { theme, icons, scale, ...(maxWidth ? { maxWidth } : {}), ...(values.compact ? { compact: true } : {}), ...(values.fluid && !png ? { fluid: true } : {}), ...(values.flatten || png ? { inlineVars: true } : {}) };
-        const rendered = await render(spec, options);
-        // Some problems only show once everything is placed: a label with no free spot, a diagram that is too wide.
-        all.push(...rendered.diagnostics.filter((d) => !theme.diagnostics.includes(d)));
-        if (failed(all)) {
-          results.push({ file, ok: false, diagnostics: all });
-          continue;
+        // One diagram for the whole spec, or one per view that was asked for.
+        const known = spec.views.map((v) => v.id);
+        if (values.view !== undefined && !known.includes(values.view)) {
+          throw new UsageError(`"${file}" has no view "${values.view}". ${known.length ? `Its views are: ${known.join(', ')}.` : 'It defines no views.'}`);
         }
-        const output = outputPath(file, values.output, values['out-dir'], png ? 'png' : 'svg');
-        let image: Uint8Array | undefined;
-        if (png && hasColorEmoji(rendered.svg)) {
-          all.push({
-            severity: 'warning',
-            code: 'png-emoji',
-            message: 'The PNG leaves out the emoji in this diagram: the converter cannot draw color emoji.',
-            hint: 'The SVG output keeps them. For a PNG, use a text symbol or words instead.',
+        const targets: (string | undefined)[] = values.view !== undefined ? [values.view] : values['all-views'] && known.length ? known : [undefined];
+        if (values.output && targets.length > 1) throw new UsageError('--output takes one diagram. Use --out-dir with --all-views.');
+        for (const view of targets) {
+          const all = [...base];
+          const viewed = view === undefined ? { spec, diagnostics: [] } : applyView(spec, view);
+          all.push(...viewed.diagnostics);
+          const shown = viewed.spec;
+          if (!shown) {
+            results.push({ file, ...(view === undefined ? {} : { view }), ok: false, diagnostics: all });
+            continue;
+          }
+          const png = values.png === true || /\.png$/i.test(values.output ?? '');
+          // The PNG converter knows neither CSS variables nor a size in percent.
+          const options = { theme, icons, scale, ...(maxWidth ? { maxWidth } : {}), ...(values.compact ? { compact: true } : {}), ...(values.fluid && !png ? { fluid: true } : {}), ...(values.flatten || png ? { inlineVars: true } : {}) };
+          const rendered = await render(shown, options);
+          // Some problems only show once everything is placed: a label with no free spot, a diagram that is too wide.
+          all.push(...rendered.diagnostics.filter((d) => !theme.diagnostics.includes(d)));
+          if (failed(all)) {
+            results.push({ file, ...(view === undefined ? {} : { view }), ok: false, diagnostics: all });
+            continue;
+          }
+          const output = outputPath(file, values.output, values['out-dir'], png ? 'png' : 'svg', view);
+          let image: Uint8Array | undefined;
+          if (png && hasColorEmoji(rendered.svg)) {
+            all.push({
+              severity: 'warning',
+              code: 'png-emoji',
+              message: 'The PNG leaves out the emoji in this diagram: the converter cannot draw color emoji.',
+              hint: 'The SVG output keeps them. For a PNG, use a text symbol or words instead.',
+            });
+          }
+          if (png) {
+            try {
+              image = await svgToPng(rendered.svg);
+            } catch (error) {
+              throw new UsageError((error as Error).message);
+            }
+          }
+          if (output === '-') {
+            if (image) process.stdout.write(image);
+            else if (!values.json) process.stdout.write(rendered.svg);
+          } else {
+            mkdirSync(dirname(output), { recursive: true });
+            writeFileSync(output, image ?? rendered.svg);
+          }
+          results.push({
+            file,
+            ...(view === undefined ? {} : { view }),
+            ok: true,
+            output: output === '-' ? null : output,
+            ...(output === '-' && values.json && !image ? { svg: rendered.svg } : {}),
+            width: rendered.width,
+            height: rendered.height,
+            direction: rendered.direction,
+            compact: rendered.compact,
+            spacing: rendered.spacing,
+            turned: rendered.direction !== shown.direction,
+            // Whether --max-width changed anything, and whether that was enough.
+            rearranged: rendered.direction !== shown.direction || rendered.compact !== (values.compact === true) || rendered.spacing !== 1,
+            fits: !rendered.diagnostics.some((d) => d.code === 'too-wide'),
+            nodes: shown.nodes.length,
+            groups: shown.groups.length,
+            edges: shown.edges.length,
+            diagnostics: all,
           });
         }
-        if (png) {
-          try {
-            image = await svgToPng(rendered.svg);
-          } catch (error) {
-            throw new UsageError((error as Error).message);
-          }
-        }
-        if (output === '-') {
-          if (image) process.stdout.write(image);
-          else if (!values.json) process.stdout.write(rendered.svg);
-        } else {
-          mkdirSync(dirname(output), { recursive: true });
-          writeFileSync(output, image ?? rendered.svg);
-        }
-        results.push({
-          file,
-          ok: true,
-          output: output === '-' ? null : output,
-          ...(output === '-' && values.json && !image ? { svg: rendered.svg } : {}),
-          width: rendered.width,
-          height: rendered.height,
-          direction: rendered.direction,
-          compact: rendered.compact,
-          spacing: rendered.spacing,
-          turned: rendered.direction !== spec.direction,
-          // Whether --max-width changed anything, and whether that was enough.
-          rearranged: rendered.direction !== spec.direction || rendered.compact !== (values.compact === true) || rendered.spacing !== 1,
-          fits: !rendered.diagnostics.some((d) => d.code === 'too-wide'),
-          nodes: spec.nodes.length,
-          groups: spec.groups.length,
-          edges: spec.edges.length,
-          diagnostics: all,
-        });
       }
       const ok = results.every((r) => r.ok);
       if (values.json) {
@@ -293,8 +316,8 @@ async function main(argv: string[]): Promise<number> {
         const report = (text: string) => process.stderr.write(`${text}\n`);
         for (const r of results) {
           if (r.diagnostics.length) report(formatDiagnostics(r.diagnostics, r.file));
-          if (!r.ok) report(`${r.file}: not rendered (${summarize(r.diagnostics)})`);
-          else if ('output' in r && r.output) report(`${r.file} -> ${r.output} (${r.width}x${r.height}, ${r.nodes} nodes, ${r.groups} groups, ${r.edges} edges${r.rearranged ? `, ${r.fits ? 'drawn' : 'narrowest is'} ${r.direction}${r.compact ? ' compact' : ''}${r.spacing !== 1 ? ` with spacing at ${Math.round(r.spacing * 100)}%` : ''}${r.fits ? ' to fit' : ''}` : ''})`);
+          if (!r.ok) report(`${r.file}${'view' in r && r.view ? ` [${r.view}]` : ''}: not rendered (${summarize(r.diagnostics)})`);
+          else if ('output' in r && r.output) report(`${r.file}${'view' in r && r.view ? ` [${r.view}]` : ''} -> ${r.output} (${r.width}x${r.height}, ${r.nodes} nodes, ${r.groups} groups, ${r.edges} edges${r.rearranged ? `, ${r.fits ? 'drawn' : 'narrowest is'} ${r.direction}${r.compact ? ' compact' : ''}${r.spacing !== 1 ? ` with spacing at ${Math.round(r.spacing * 100)}%` : ''}${r.fits ? ' to fit' : ''}` : ''})`);
         }
       }
       return ok ? 0 : 1;

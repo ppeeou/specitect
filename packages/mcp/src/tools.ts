@@ -101,6 +101,7 @@ export async function createServer(options: ServerOptions = {}): Promise<McpServ
         output: z.string().optional().describe('File to write, ending in .svg or .png, relative to the folder the server runs in. Without it nothing is written.'),
         theme: z.array(z.string()).optional().describe(`Themes layered in order: a built-in name (${Object.keys(builtinThemes).join(', ')}), the path of a CSS file, or CSS text.`),
         vars: z.record(z.string(), z.string()).optional().describe('Theme variables to override, for example {"--sp-font-size": "16px"}.'),
+        view: z.string().optional().describe('Id of one of the spec\'s views to draw instead of the whole spec.'),
         compact: z.boolean().optional().describe('Lay the inside of groups out across the flow: narrower and taller.'),
         max_width: z.number().positive().optional().describe('Widest acceptable diagram in px. If it is wider, compact, the other direction and then tighter spacing are tried. If nothing fits, the report says what makes it wide.'),
         preview: z.boolean().optional().describe('Return a picture of the result. Default true. Set false to save tokens when you do not need to look.'),
@@ -125,7 +126,11 @@ export async function createServer(options: ServerOptions = {}): Promise<McpServ
       const { spec, diagnostics } = parse(input.source, { icons });
       if (!spec) return text(`${report(diagnostics, input.name)}${input.name}: not rendered (${summarize(diagnostics)}). Fix the errors and call render again.`);
 
-      const base: RenderOptions = { theme, icons, ...(args.compact ? { compact: true } : {}), ...(args.max_width ? { maxWidth: args.max_width } : {}) };
+      if (args.view !== undefined && !spec.views.some((v) => v.id === args.view)) {
+        const known = spec.views.map((v) => v.id);
+        return failure(`The spec has no view "${args.view}". ${known.length ? `Its views are: ${known.join(', ')}.` : 'It defines no views.'}`);
+      }
+      const base: RenderOptions = { theme, icons, ...(args.view ? { view: args.view } : {}), ...(args.compact ? { compact: true } : {}), ...(args.max_width ? { maxWidth: args.max_width } : {}) };
       const drawn = await render(spec, base);
       const all = [...diagnostics, ...drawn.diagnostics];
       const lines = [report(all, input.name).trimEnd()].filter(Boolean);
@@ -147,7 +152,7 @@ export async function createServer(options: ServerOptions = {}): Promise<McpServ
 
       const arrangement = `${drawn.direction}${drawn.compact ? ', compact' : ''}${drawn.spacing !== 1 ? `, spacing at ${Math.round(drawn.spacing * 100)}%` : ''}`;
       lines.push(
-        `${input.name}: rendered ${drawn.width}x${drawn.height} px (${arrangement}), ${spec.nodes.length} nodes, ${spec.groups.length} groups, ${spec.edges.length} edges, ${summarize(all)}.`,
+        `${input.name}${args.view ? ` [${args.view}]` : ''}: rendered ${drawn.width}x${drawn.height} px (${arrangement}), ${drawn.layout.nodes.length} nodes, ${drawn.layout.groups.length} groups, ${drawn.layout.edges.length} edges, ${summarize(all)}.`,
       );
 
       const result: CallToolResult = { content: [] };
