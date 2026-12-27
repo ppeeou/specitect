@@ -16,8 +16,14 @@ export interface RenderOptions {
   vars?: Record<string, string>;
   icons?: IconRegistry | Iterable<IconPack>;
   /**
-   * Widest acceptable diagram, in px. A `right` diagram wider than this is laid out `down`
-   * instead when that is narrower. If it is still too wide, a warning says so.
+   * Lay the inside of each group out across the flow of the diagram, alternating with each
+   * level of nesting. A left-to-right diagram with groups becomes much narrower.
+   */
+  compact?: boolean;
+  /**
+   * Widest acceptable diagram, in px. If the diagram is wider, other arrangements are tried
+   * in this order and the first that fits is used: compact, the other direction, the other
+   * direction compact. If none fits, the narrowest is used and a warning says so.
    */
   maxWidth?: number;
   /** Multiplies the pixel size of the output. The viewBox, and so the drawing, is unchanged. */
@@ -35,6 +41,8 @@ export interface RenderResult {
   height: number;
   /** The direction that was drawn. Differs from the spec when `maxWidth` turned the diagram. */
   direction: Spec['direction'];
+  /** Whether groups were laid out across the flow, by `compact` or to meet `maxWidth`. */
+  compact: boolean;
   layout: Layout;
   /** Theme problems, layout problems such as a label with no free spot, and spec warnings when a plain object was passed. */
   diagnostics: Diagnostic[];
@@ -135,9 +143,7 @@ export function toSvg(spec: Spec, layout: Layout, theme: Theme, options: Pick<Re
   for (const g of layout.groups) {
     out.push(`<g class="sp-group" data-id="${g.group.id}" data-kind="${g.group.kind}" data-depth="${g.depth}"${dataTags(g.group.tags)}>`);
     if (g.group.description) out.push(`<title>${esc(g.group.description)}</title>`);
-    out.push(`<rect class="sp-group-box" x="${num(g.x)}" y="${num(g.y)}" width="${num(g.width)}" height="${num(g.height)}" rx="${num(t.groupRadius)}"/>`);
-    if (g.icon) out.push(image(g.icon));
-    out.push(text('sp-group-label', g.label), '</g>');
+    out.push(`<rect class="sp-group-box" x="${num(g.x)}" y="${num(g.y)}" width="${num(g.width)}" height="${num(g.height)}" rx="${num(t.groupRadius)}"/>`, '</g>');
   }
   out.push('</g>');
 
@@ -151,6 +157,19 @@ export function toSvg(spec: Spec, layout: Layout, theme: Theme, options: Pick<Re
       ...arrows.map((d) => `<path class="sp-edge-arrow" d="${d}"/>`),
       '</g>',
     );
+  }
+  out.push('</g>');
+
+  // Group names go above the edges, on a backdrop, so that a line entering a group does not run through its name.
+  out.push('<g class="sp-group-labels">');
+  for (const g of layout.groups) {
+    const h = g.header;
+    out.push(
+      `<g class="sp-group" data-id="${g.group.id}" data-kind="${g.group.kind}" data-depth="${g.depth}"${dataTags(g.group.tags)}>`,
+      `<rect class="sp-group-label-bg" x="${num(h.x)}" y="${num(h.y)}" width="${num(h.width)}" height="${num(h.height)}" rx="3"/>`,
+    );
+    if (g.icon) out.push(image(g.icon));
+    out.push(text('sp-group-label', g.label), '</g>');
   }
   out.push('</g>');
 
@@ -223,26 +242,39 @@ export async function render(input: Spec | SpecInput, options: RenderOptions = {
     spec = result.spec;
     diagnostics.push(...result.diagnostics);
   }
-  let layout = await computeLayout(spec, theme, icons);
+  let compact = options.compact === true;
+  const arrange = (direction: Spec['direction'], crossed: boolean) => {
+    const arranged: Spec = direction === spec.direction ? spec : { ...spec, direction };
+    return computeLayout(arranged, theme, icons, { groups: crossed ? 'cross' : 'same' }).then((layout) => ({ spec: arranged, layout, compact: crossed }));
+  };
+  let chosen = await arrange(spec.direction, compact);
   const limit = options.maxWidth;
-  if (limit !== undefined && layout.width > limit) {
-    if (spec.direction === 'right') {
-      const turned: Spec = { ...spec, direction: 'down' };
-      const candidate = await computeLayout(turned, theme, icons);
-      if (candidate.width < layout.width) {
-        layout = candidate;
-        spec = turned;
-      }
+  if (limit !== undefined && chosen.layout.width > limit) {
+    const other = spec.direction === 'right' ? 'down' : 'right';
+    const hasGroups = spec.groups.length > 0;
+    const alternatives: [Spec['direction'], boolean][] = [];
+    if (!compact && hasGroups) alternatives.push([spec.direction, true]);
+    alternatives.push([other, compact]);
+    if (!compact && hasGroups) alternatives.push([other, true]);
+    let narrowest = chosen;
+    for (const [direction, crossed] of alternatives) {
+      const candidate = await arrange(direction, crossed);
+      if (candidate.layout.width < narrowest.layout.width) narrowest = candidate;
+      if (candidate.layout.width <= limit) break;
     }
-    if (layout.width > limit) {
+    chosen = narrowest;
+    if (chosen.layout.width > limit) {
       diagnostics.push({
         severity: 'warning',
         code: 'too-wide',
-        message: `The diagram is ${layout.width} px wide, more than the ${limit} px asked for, in either direction.`,
+        message: `The diagram is ${chosen.layout.width} px wide in its narrowest arrangement, more than the ${limit} px asked for.`,
         hint: 'Split it into several diagrams, remove a level of nested groups, or shorten labels.',
       });
     }
   }
+  const layout = chosen.layout;
+  spec = chosen.spec;
+  compact = chosen.compact;
   diagnostics.push(...layout.diagnostics);
-  return { svg: toSvg(spec, layout, theme, options), width: layout.width, height: layout.height, direction: spec.direction, layout, diagnostics };
+  return { svg: toSvg(spec, layout, theme, options), width: layout.width, height: layout.height, direction: spec.direction, compact, layout, diagnostics };
 }

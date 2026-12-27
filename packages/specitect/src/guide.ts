@@ -240,7 +240,10 @@ The spec stays the same; the look comes from a theme, which is a CSS file.
 - \`specitect render <file> --theme dark\` uses a built-in theme.
 - \`specitect render <file> --theme company.css\` uses your own.
 - \`specitect render <file> --set sp-font-size=16px\` changes one variable.
-- \`specitect render <file> --max-width 1200\` draws a wide diagram top-down when that fits better.
+- \`specitect render <file> --compact\` keeps the top level in the direction of the diagram and
+  lays the inside of every group out across it: narrower and taller, good for nested groups.
+- \`specitect render <file> --max-width 1200\` tries compact and then the other direction when
+  the diagram is wider than that.
 - \`specitect theme\` prints the base theme with every variable, as a starting point.
 
 Sizes (fonts, icons, padding, spacing) are variables in the \`.specitect\` block of the theme.

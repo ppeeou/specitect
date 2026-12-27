@@ -65,6 +65,7 @@
 
 .specitect .sp-group-box { fill: var(--sp-group-bg); stroke: var(--sp-group-boundary); stroke-width: 1; }
 .specitect .sp-group-label { fill: var(--sp-group-boundary); font-weight: 600; }
+.specitect .sp-group-label-bg { fill: var(--sp-bg); fill-opacity: 0.8; }
 .specitect .sp-group[data-kind="network"] .sp-group-box { stroke: var(--sp-group-network); stroke-width: 1.5; }
 .specitect .sp-group[data-kind="network"] .sp-group-label { fill: var(--sp-group-network); }
 .specitect .sp-group[data-kind="zone"] .sp-group-box { stroke: var(--sp-group-zone); stroke-width: 1.5; stroke-dasharray: 9 4; }
@@ -88,11 +89,9 @@
 <g class="sp-groups">
 <g class="sp-group" data-id="seoul" data-kind="boundary" data-depth="0">
 <rect class="sp-group-box" x="392.5" y="69" width="632" height="365" rx="12"/>
-<text class="sp-group-label" font-size="13" text-anchor="start" x="412.5" y="92.33">Seoul region (primary)</text>
 </g>
 <g class="sp-group" data-id="tokyo" data-kind="boundary" data-depth="0">
 <rect class="sp-group-box" x="1177.5" y="88.5" width="723" height="423" rx="12"/>
-<text class="sp-group-label" font-size="13" text-anchor="start" x="1197.5" y="111.83">Tokyo region (standby)</text>
 </g>
 </g>
 <g class="sp-edges">
@@ -147,6 +146,16 @@
 <g class="sp-edge" data-from="seoul-s3" data-to="tokyo-s3" data-kind="async">
 <path class="sp-edge-line" d="M1004.5 355.5L1042 355.5Q1050 355.5 1050 363.5L1050 444.5Q1050 452.5 1058 452.5L1771.1 452.5"/>
 <path class="sp-edge-arrow" d="M1776.5 452.5L1767.5 456.28L1767.5 448.72Z"/>
+</g>
+</g>
+<g class="sp-group-labels">
+<g class="sp-group" data-id="seoul" data-kind="boundary" data-depth="0">
+<rect class="sp-group-label-bg" x="408.5" y="77" width="148.05" height="21.55" rx="3"/>
+<text class="sp-group-label" font-size="13" text-anchor="start" x="412.5" y="92.33">Seoul region (primary)</text>
+</g>
+<g class="sp-group" data-id="tokyo" data-kind="boundary" data-depth="0">
+<rect class="sp-group-label-bg" x="1193.5" y="96.5" width="153.51" height="21.55" rx="3"/>
+<text class="sp-group-label" font-size="13" text-anchor="start" x="1197.5" y="111.83">Tokyo region (standby)</text>
 </g>
 </g>
 <g class="sp-nodes">

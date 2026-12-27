@@ -65,6 +65,7 @@
 
 .specitect .sp-group-box { fill: var(--sp-group-bg); stroke: var(--sp-group-boundary); stroke-width: 1; }
 .specitect .sp-group-label { fill: var(--sp-group-boundary); font-weight: 600; }
+.specitect .sp-group-label-bg { fill: var(--sp-bg); fill-opacity: 0.8; }
 .specitect .sp-group[data-kind="network"] .sp-group-box { stroke: var(--sp-group-network); stroke-width: 1.5; }
 .specitect .sp-group[data-kind="network"] .sp-group-label { fill: var(--sp-group-network); }
 .specitect .sp-group[data-kind="zone"] .sp-group-box { stroke: var(--sp-group-zone); stroke-width: 1.5; stroke-dasharray: 9 4; }
@@ -88,23 +89,18 @@
 <g class="sp-groups">
 <g class="sp-group" data-id="dc" data-kind="boundary" data-depth="0">
 <rect class="sp-group-box" x="42" y="353.5" width="962" height="1680.5" rx="12"/>
-<text class="sp-group-label" font-size="13" text-anchor="start" x="62" y="376.83">Data center</text>
 </g>
 <g class="sp-group" data-id="k8s" data-kind="cluster" data-depth="1">
 <rect class="sp-group-box" x="62" y="752.5" width="922" height="1250" rx="12"/>
-<text class="sp-group-label" font-size="13" text-anchor="start" x="82" y="775.83">Kubernetes cluster</text>
 </g>
 <g class="sp-group" data-id="obs" data-kind="boundary" data-depth="1">
 <rect class="sp-group-box" x="485.03" y="391.5" width="147" height="241" rx="12"/>
-<text class="sp-group-label" font-size="13" text-anchor="start" x="505.03" y="414.83">Observability</text>
 </g>
 <g class="sp-group" data-id="ns-app" data-kind="boundary" data-depth="2">
 <rect class="sp-group-box" x="128.67" y="830" width="681.17" height="614" rx="12"/>
-<text class="sp-group-label" font-size="13" text-anchor="start" x="148.67" y="853.33">app namespace</text>
 </g>
 <g class="sp-group" data-id="ns-data" data-kind="boundary" data-depth="2">
 <rect class="sp-group-box" x="121" y="1594" width="828" height="349" rx="12"/>
-<text class="sp-group-label" font-size="13" text-anchor="start" x="141" y="1617.33">data namespace</text>
 </g>
 </g>
 <g class="sp-edges">
@@ -199,6 +195,28 @@
 <g class="sp-edge" data-from="grafana" data-to="prom" data-kind="sync">
 <path class="sp-edge-line" d="M558.53 472.5L558.53 564.1"/>
 <path class="sp-edge-arrow" d="M558.53 569.5L554.75 560.5L562.31 560.5Z"/>
+</g>
+</g>
+<g class="sp-group-labels">
+<g class="sp-group" data-id="dc" data-kind="boundary" data-depth="0">
+<rect class="sp-group-label-bg" x="58" y="361.5" width="80.89" height="21.55" rx="3"/>
+<text class="sp-group-label" font-size="13" text-anchor="start" x="62" y="376.83">Data center</text>
+</g>
+<g class="sp-group" data-id="k8s" data-kind="cluster" data-depth="1">
+<rect class="sp-group-label-bg" x="78" y="760.5" width="127.16" height="21.55" rx="3"/>
+<text class="sp-group-label" font-size="13" text-anchor="start" x="82" y="775.83">Kubernetes cluster</text>
+</g>
+<g class="sp-group" data-id="obs" data-kind="boundary" data-depth="1">
+<rect class="sp-group-label-bg" x="501.03" y="399.5" width="91.13" height="21.55" rx="3"/>
+<text class="sp-group-label" font-size="13" text-anchor="start" x="505.03" y="414.83">Observability</text>
+</g>
+<g class="sp-group" data-id="ns-app" data-kind="boundary" data-depth="2">
+<rect class="sp-group-label-bg" x="144.67" y="838" width="106.42" height="21.55" rx="3"/>
+<text class="sp-group-label" font-size="13" text-anchor="start" x="148.67" y="853.33">app namespace</text>
+</g>
+<g class="sp-group" data-id="ns-data" data-kind="boundary" data-depth="2">
+<rect class="sp-group-label-bg" x="137" y="1602" width="111.33" height="21.55" rx="3"/>
+<text class="sp-group-label" font-size="13" text-anchor="start" x="141" y="1617.33">data namespace</text>
 </g>
 </g>
 <g class="sp-nodes">

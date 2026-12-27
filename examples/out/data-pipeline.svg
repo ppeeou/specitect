@@ -65,6 +65,7 @@
 
 .specitect .sp-group-box { fill: var(--sp-group-bg); stroke: var(--sp-group-boundary); stroke-width: 1; }
 .specitect .sp-group-label { fill: var(--sp-group-boundary); font-weight: 600; }
+.specitect .sp-group-label-bg { fill: var(--sp-bg); fill-opacity: 0.8; }
 .specitect .sp-group[data-kind="network"] .sp-group-box { stroke: var(--sp-group-network); stroke-width: 1.5; }
 .specitect .sp-group[data-kind="network"] .sp-group-label { fill: var(--sp-group-network); }
 .specitect .sp-group[data-kind="zone"] .sp-group-box { stroke: var(--sp-group-zone); stroke-width: 1.5; stroke-dasharray: 9 4; }
@@ -88,11 +89,9 @@
 <g class="sp-groups">
 <g class="sp-group" data-id="ingest" data-kind="boundary" data-depth="0">
 <rect class="sp-group-box" x="36" y="222" width="206" height="518" rx="12"/>
-<text class="sp-group-label" font-size="13" text-anchor="start" x="56" y="245.33">Ingestion</text>
 </g>
 <g class="sp-group" data-id="lake" data-kind="zone" data-depth="0">
 <rect class="sp-group-box" x="104.5" y="860" width="235.5" height="333" rx="12"/>
-<text class="sp-group-label" font-size="13" text-anchor="start" x="124.5" y="883.33">Data lake</text>
 </g>
 </g>
 <g class="sp-edges">
@@ -123,6 +122,16 @@
 <g class="sp-edge" data-from="dashboard" data-to="query" data-kind="sync">
 <path class="sp-edge-line" d="M339.5 125L339.5 499.77"/>
 <path class="sp-edge-arrow" d="M339.5 505.17L335.72 496.17L343.28 496.17Z"/>
+</g>
+</g>
+<g class="sp-group-labels">
+<g class="sp-group" data-id="ingest" data-kind="boundary" data-depth="0">
+<rect class="sp-group-label-bg" x="52" y="230" width="65.6" height="21.55" rx="3"/>
+<text class="sp-group-label" font-size="13" text-anchor="start" x="56" y="245.33">Ingestion</text>
+</g>
+<g class="sp-group" data-id="lake" data-kind="zone" data-depth="0">
+<rect class="sp-group-label-bg" x="120.5" y="868" width="67.38" height="21.55" rx="3"/>
+<text class="sp-group-label" font-size="13" text-anchor="start" x="124.5" y="883.33">Data lake</text>
 </g>
 </g>
 <g class="sp-nodes">

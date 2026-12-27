@@ -65,6 +65,7 @@
 
 .specitect .sp-group-box { fill: var(--sp-group-bg); stroke: var(--sp-group-boundary); stroke-width: 1; }
 .specitect .sp-group-label { fill: var(--sp-group-boundary); font-weight: 600; }
+.specitect .sp-group-label-bg { fill: var(--sp-bg); fill-opacity: 0.8; }
 .specitect .sp-group[data-kind="network"] .sp-group-box { stroke: var(--sp-group-network); stroke-width: 1.5; }
 .specitect .sp-group[data-kind="network"] .sp-group-label { fill: var(--sp-group-network); }
 .specitect .sp-group[data-kind="zone"] .sp-group-box { stroke: var(--sp-group-zone); stroke-width: 1.5; stroke-dasharray: 9 4; }
@@ -88,11 +89,9 @@
 <g class="sp-groups">
 <g class="sp-group" data-id="cluster" data-kind="cluster" data-depth="0">
 <rect class="sp-group-box" x="305.5" y="170.5" width="421" height="218" rx="12"/>
-<text class="sp-group-label" font-size="13" text-anchor="start" x="325.5" y="193.83">Kubernetes cluster</text>
 </g>
 <g class="sp-group" data-id="data" data-kind="boundary" data-depth="0">
 <rect class="sp-group-box" x="918.5" y="69" width="177" height="210" rx="12"/>
-<text class="sp-group-label" font-size="13" text-anchor="start" x="938.5" y="92.33">Data stores</text>
 </g>
 </g>
 <g class="sp-edges">
@@ -120,6 +119,16 @@
 <g class="sp-edge" data-from="metrics" data-to="cluster" data-kind="sync">
 <path class="sp-edge-line" d="M164 298.5L300.1 298.5"/>
 <path class="sp-edge-arrow" d="M305.5 298.5L296.5 302.28L296.5 294.72Z"/>
+</g>
+</g>
+<g class="sp-group-labels">
+<g class="sp-group" data-id="cluster" data-kind="cluster" data-depth="0">
+<rect class="sp-group-label-bg" x="321.5" y="178.5" width="127.16" height="21.55" rx="3"/>
+<text class="sp-group-label" font-size="13" text-anchor="start" x="325.5" y="193.83">Kubernetes cluster</text>
+</g>
+<g class="sp-group" data-id="data" data-kind="boundary" data-depth="0">
+<rect class="sp-group-label-bg" x="934.5" y="77" width="80.89" height="21.55" rx="3"/>
+<text class="sp-group-label" font-size="13" text-anchor="start" x="938.5" y="92.33">Data stores</text>
 </g>
 </g>
 <g class="sp-nodes">

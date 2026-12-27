@@ -7,15 +7,17 @@
 - [x] M2. Assets and themes: AWS and Kubernetes icon packs with aliases, own icon folders, CSS themes with size variables, default, dark and example company themes
 - [x] M3. LLM guide: CLI `guide`, `schema`, `icons`, `theme`, `--json` output, and three rounds of evaluation with real LLMs ([EVAL.md](EVAL.md))
 - [x] Examples: eleven specs, four of them written by an LLM from a planning document, one with 20 nodes, one that shows every optional feature
-- [x] From the independent review: `planned` tag, distinct strokes for groups and async edges, theme warnings, object input, narrower defaults, edge label wrapping and placement, first node pinned in cycles, `--max-width`
+- [x] From the independent review: `planned` tag, distinct strokes for groups and async edges, theme warnings, object input, narrower defaults, edge label wrapping and placement, first node pinned in cycles, `--max-width`, `--compact`
 
 Verified: every example renders in four themes without overlap or overflow, with every label clear of nodes, other labels and other edges' lines (tests). Several were also checked by eye. The same input gives the same SVG.
 
 ## Next
 
-### Width of left-to-right diagrams
-- [ ] Lay groups out separately so that a group can run in the cross direction (the whole diagram left to right, the inside of a group top to bottom). This is what would make a 20-node `right` diagram fit a page. ELK does not do it with nested groups, so it needs our own pass: lay out each group, treat it as a fixed box in its parent, and join the edges at the border. See ARCHITECTURE.md, "Width"
-- [ ] Until then, `--max-width` and `direction: down` are the way to fit a document
+### Layout quality
+- [x] Compact layout (`--compact`): the inside of every group runs across the flow, and `--max-width` tries it
+- [ ] In compact layouts an edge leaves a group on the side that faces the outer flow, which adds a detour inside the group. Letting ELK choose the side gave straight inner edges and bent outer ones; neither is clean
+- [ ] Compact is wider, not narrower, for diagrams with few groups and many edges between them. `--max-width` skips it then, but `--compact` on its own does not warn
+- [ ] Large diagrams (30 nodes and more) are still tall or wide: 32 nodes are 1367 x 2944 compact
 
 ### Expressiveness
 - [x] Text that is visible in an image (`sublabel`), replica counts (`count`), a numbered flow (`step`), edges in both directions (`bidirectional`), edges that end at a group

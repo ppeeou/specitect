@@ -99,6 +99,18 @@ Width in px, same specs before and after:
 
 Left-to-right diagrams are 10 to 36 percent narrower, which is still too wide for a document. Top-down is what makes them fit.
 
+A compact layout was added afterwards (`--compact`): the top level keeps its direction and the inside of every group runs across it.
+
+| Spec | `right` | `right`, compact | `down` |
+|---|---|---|---|
+| `examples/multi-region-dr`, 12 nodes | 1929 x 561 | 1189 x 998 | |
+| `examples/eks-microservices`, 10 nodes | 1868 x 789 | 1277 x 1248 | 746 x 1738 |
+| `examples/saas-platform`, 20 nodes | 2970 x 922 | 1814 x 1931 | 1128 x 2214 |
+| 32 nodes, 7 groups | 3157 x 1285 | 1367 x 2944 | |
+| 17 nodes, 3 groups, written by the review's agent | 1680 x 1329 | 2043 x 1413 | |
+
+Compact helps most where groups hold chains: two regions end up side by side, each running top-down. It does not help the last spec, which has few groups and many edges between them; there it is wider. Three compact diagrams were looked at; all eleven examples pass the geometric checks in compact mode.
+
 Round 3, Haiku, after these changes:
 
 | Run | Result |

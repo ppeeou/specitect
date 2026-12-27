@@ -205,16 +205,44 @@ edges:
   assert.ok(x('app') < x('cdn') && x('cdn') < x('api') && x('api') < x('push'));
 });
 
-test('maxWidth turns a wide diagram, and says so when nothing fits', async () => {
+test('maxWidth tries compact, then the other direction, and says so when nothing fits', async () => {
   const spec = specOf(readExample('eks-microservices.specitect.yaml'));
   const wide = await render(spec, { icons });
+  assert.deepEqual([wide.direction, wide.compact], ['right', false]);
+  const unchanged = await render(spec, { icons, maxWidth: 5000 });
+  assert.deepEqual([unchanged.direction, unchanged.compact], ['right', false]);
+  const compact = await render(spec, { icons, maxWidth: 1400 });
+  assert.deepEqual([compact.direction, compact.compact], ['right', true]);
+  assert.ok(compact.width <= 1400);
   const turned = await render(spec, { icons, maxWidth: 1000 });
-  assert.equal(wide.direction, 'right');
   assert.equal(turned.direction, 'down');
-  assert.ok(turned.width < wide.width && turned.width <= 1000);
-  assert.ok(turned.svg.includes('data-direction="down"'));
-  assert.deepEqual((await render(spec, { icons, maxWidth: 5000 })).direction, 'right');
-  assert.deepEqual((await render(spec, { icons, maxWidth: 300 })).diagnostics.map((d) => d.code), ['too-wide']);
+  assert.ok(turned.width <= 1000 && turned.svg.includes('data-direction="down"'));
+  assert.deepEqual((await render(spec, { icons, maxWidth: 300 })).diagnostics.map((d) => d.code).filter((c) => c === 'too-wide'), ['too-wide']);
+});
+
+for (const file of exampleFiles) {
+  test(`${file} is sound when groups run across the flow`, async () => {
+    const spec = specOf(readExample(file));
+    const { layout } = await render(spec, { icons, compact: true });
+    assertSound(layout, `${file}/compact`);
+    for (const e of layout.edges) {
+      for (let i = 0; i < e.points.length - 1; i++) {
+        const [p, q] = [e.points[i]!, e.points[i + 1]!];
+        assert.ok(Math.abs(p.x - q.x) < 0.02 || Math.abs(p.y - q.y) < 0.02, `${file}: the edge ${e.edge.from} -> ${e.edge.to} has a slanted piece where two parts join`);
+      }
+    }
+  });
+}
+
+test('compact keeps the top level in the direction of the diagram and stacks the inside of groups', async () => {
+  const spec = specOf(readExample('multi-region-dr.specitect.yaml'));
+  const normal = await render(spec, { icons });
+  const compact = await render(spec, { icons, compact: true });
+  assert.ok(compact.width < normal.width * 0.75, `${compact.width} vs ${normal.width}`);
+  const box = (r: typeof compact, id: string) => r.layout.nodes.find((n) => n.node.id === id)!;
+  const group = (id: string) => compact.layout.groups.find((g) => g.group.id === id)!;
+  assert.ok(group('seoul').x + group('seoul').width <= group('tokyo').x, 'the regions stand side by side');
+  assert.ok(box(compact, 'seoul-alb').y < box(compact, 'seoul-api').y, 'inside a region the flow runs down');
 });
 
 test('a line break avoids splitting parentheses', async () => {

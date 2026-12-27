@@ -35,7 +35,8 @@ Render options
   --out-dir <dir>        Output directory, for several inputs.
   --theme <name|file>    Built-in theme (${Object.keys(builtinThemes).join(', ')}) or a CSS file. Repeatable; later ones win.
   --set <var=value>      Override one theme variable, e.g. --set sp-font-size=16px. Repeatable.
-  --max-width <px>       If a "right" diagram is wider than this, draw it "down" when that is narrower.
+  --compact              Lay the inside of groups out across the flow. Much narrower with nested groups.
+  --max-width <px>       If the diagram is wider than this, try compact, then the other direction.
   --scale <number>       Multiply the pixel size of the output.
   --fluid                No fixed pixel size; the SVG fills its container.
   --flatten              Write variable values into the CSS, for converters that lack CSS variables.
@@ -80,6 +81,7 @@ async function main(argv: string[]): Promise<number> {
       set: { type: 'string', multiple: true },
       scale: { type: 'string' },
       'max-width': { type: 'string' },
+      compact: { type: 'boolean' },
       fluid: { type: 'boolean' },
       flatten: { type: 'boolean' },
       limit: { type: 'string' },
@@ -214,7 +216,7 @@ async function main(argv: string[]): Promise<number> {
           results.push({ file, ok: false, diagnostics: all });
           continue;
         }
-        const options = { theme, icons, scale, ...(maxWidth ? { maxWidth } : {}), ...(values.fluid ? { fluid: true } : {}), ...(values.flatten ? { inlineVars: true } : {}) };
+        const options = { theme, icons, scale, ...(maxWidth ? { maxWidth } : {}), ...(values.compact ? { compact: true } : {}), ...(values.fluid ? { fluid: true } : {}), ...(values.flatten ? { inlineVars: true } : {}) };
         const rendered = await render(spec, options);
         // Some problems only show once everything is placed: a label with no free spot, a diagram that is too wide.
         all.push(...rendered.diagnostics.filter((d) => !theme.diagnostics.includes(d)));
@@ -237,7 +239,9 @@ async function main(argv: string[]): Promise<number> {
           width: rendered.width,
           height: rendered.height,
           direction: rendered.direction,
+          compact: rendered.compact,
           turned: rendered.direction !== spec.direction,
+          fitted: rendered.direction !== spec.direction || rendered.compact !== (values.compact === true),
           nodes: spec.nodes.length,
           groups: spec.groups.length,
           edges: spec.edges.length,
@@ -253,7 +257,7 @@ async function main(argv: string[]): Promise<number> {
         for (const r of results) {
           if (r.diagnostics.length) report(formatDiagnostics(r.diagnostics, r.file));
           if (!r.ok) report(`${r.file}: not rendered (${summarize(r.diagnostics)})`);
-          else if ('output' in r && r.output) report(`${r.file} -> ${r.output} (${r.width}x${r.height}, ${r.nodes} nodes, ${r.groups} groups, ${r.edges} edges${r.turned ? `, drawn ${r.direction} to fit` : ''})`);
+          else if ('output' in r && r.output) report(`${r.file} -> ${r.output} (${r.width}x${r.height}, ${r.nodes} nodes, ${r.groups} groups, ${r.edges} edges${r.fitted ? `, drawn ${r.direction}${r.compact ? ' compact' : ''} to fit` : ''})`);
         }
       }
       return ok ? 0 : 1;

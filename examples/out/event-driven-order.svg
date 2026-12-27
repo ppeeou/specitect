@@ -65,6 +65,7 @@
 
 .specitect .sp-group-box { fill: var(--sp-group-bg); stroke: var(--sp-group-boundary); stroke-width: 1; }
 .specitect .sp-group-label { fill: var(--sp-group-boundary); font-weight: 600; }
+.specitect .sp-group-label-bg { fill: var(--sp-bg); fill-opacity: 0.8; }
 .specitect .sp-group[data-kind="network"] .sp-group-box { stroke: var(--sp-group-network); stroke-width: 1.5; }
 .specitect .sp-group[data-kind="network"] .sp-group-label { fill: var(--sp-group-network); }
 .specitect .sp-group[data-kind="zone"] .sp-group-box { stroke: var(--sp-group-zone); stroke-width: 1.5; stroke-dasharray: 9 4; }
@@ -88,11 +89,9 @@
 <g class="sp-groups">
 <g class="sp-group" data-id="order-domain" data-kind="boundary" data-depth="0">
 <rect class="sp-group-box" x="405.5" y="116" width="380" height="192.83" rx="12"/>
-<text class="sp-group-label" font-size="13" text-anchor="start" x="425.5" y="139.32">Orders</text>
 </g>
 <g class="sp-group" data-id="consumers" data-kind="boundary" data-depth="0">
 <rect class="sp-group-box" x="1076.5" y="69" width="151" height="284" rx="12"/>
-<text class="sp-group-label" font-size="13" text-anchor="start" x="1096.5" y="92.33">Event consumers</text>
 </g>
 </g>
 <g class="sp-edges">
@@ -119,6 +118,16 @@
 <g class="sp-edge" data-from="event-bus" data-to="notification" data-kind="async">
 <path class="sp-edge-line" d="M1017 283.5L1091.1 283.5"/>
 <path class="sp-edge-arrow" d="M1096.5 283.5L1087.5 287.28L1087.5 279.72Z"/>
+</g>
+</g>
+<g class="sp-group-labels">
+<g class="sp-group" data-id="order-domain" data-kind="boundary" data-depth="0">
+<rect class="sp-group-label-bg" x="421.5" y="124" width="49.63" height="21.55" rx="3"/>
+<text class="sp-group-label" font-size="13" text-anchor="start" x="425.5" y="139.32">Orders</text>
+</g>
+<g class="sp-group" data-id="consumers" data-kind="boundary" data-depth="0">
+<rect class="sp-group-label-bg" x="1092.5" y="77" width="118.02" height="21.55" rx="3"/>
+<text class="sp-group-label" font-size="13" text-anchor="start" x="1096.5" y="92.33">Event consumers</text>
 </g>
 </g>
 <g class="sp-nodes">

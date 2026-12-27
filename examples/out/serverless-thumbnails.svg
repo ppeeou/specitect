@@ -65,6 +65,7 @@
 
 .specitect .sp-group-box { fill: var(--sp-group-bg); stroke: var(--sp-group-boundary); stroke-width: 1; }
 .specitect .sp-group-label { fill: var(--sp-group-boundary); font-weight: 600; }
+.specitect .sp-group-label-bg { fill: var(--sp-bg); fill-opacity: 0.8; }
 .specitect .sp-group[data-kind="network"] .sp-group-box { stroke: var(--sp-group-network); stroke-width: 1.5; }
 .specitect .sp-group[data-kind="network"] .sp-group-label { fill: var(--sp-group-network); }
 .specitect .sp-group[data-kind="zone"] .sp-group-box { stroke: var(--sp-group-zone); stroke-width: 1.5; stroke-dasharray: 9 4; }
@@ -128,6 +129,8 @@
 <path class="sp-edge-line" d="M1381 406L1502.6 406"/>
 <path class="sp-edge-arrow" d="M1508 406L1499 409.78L1499 402.22Z"/>
 </g>
+</g>
+<g class="sp-group-labels">
 </g>
 <g class="sp-nodes">
 <g class="sp-node" data-id="user" data-size="md" data-icon="aws:user">

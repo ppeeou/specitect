@@ -55,7 +55,8 @@ Notes:
 |---|---|
 | `--scale 2` | Double pixel size only. The canvas remains the same |
 | `--fluid` | Remove fixed size to fit container width |
-| `--max-width 1200` | A `right` diagram wider than this is drawn `down` when that is narrower. If neither fits, a `too-wide` warning is reported |
+| `--compact` | The top level keeps the direction of the diagram and the inside of every group runs across it. Narrower and taller; two regions stand side by side with each one running top-down |
+| `--max-width 1200` | If the diagram is wider than this, other arrangements are tried and the first that fits is used: compact, the other direction, the other direction compact. If none fits, the narrowest is used and a `too-wide` warning is reported |
 | `size: sm \| md \| lg` in spec | Relative size of individual nodes |
 | Size variables | Change font, icons, spacing, and recalculate layout |
 
@@ -79,7 +80,7 @@ When variables aren't enough, use standard CSS rules. All rules must start with 
 |---|---|---|
 | Entire canvas | `svg.specitect` | `data-direction` |
 | Background, title | `.sp-bg`, `.sp-title` | |
-| Group | `.sp-group` > `.sp-group-box`, `.sp-group-label`, `.sp-icon` | `data-id`, `data-kind`, `data-depth`, `data-tags` |
+| Group | `.sp-group` > `.sp-group-box`; and a second `.sp-group`, drawn above the edges, > `.sp-group-label-bg`, `.sp-group-label`, `.sp-icon` | `data-id`, `data-kind`, `data-depth`, `data-tags` |
 | Node | `.sp-node` > `.sp-node-box`, `.sp-label`, `.sp-sublabel`, `.sp-icon`; for `count` also `.sp-node-stack`, `.sp-count-bg`, `.sp-count-text` | `data-id`, `data-size`, `data-icon`, `data-group`, `data-count`, `data-tags` |
 | Edge | `.sp-edge` > `.sp-edge-line`, `.sp-edge-arrow`, `.sp-edge-label`, `.sp-edge-label-bg`; for `step` also `.sp-step-badge`, `.sp-step` | `data-from`, `data-to`, `data-kind`, `data-bidirectional`, `data-tags` |
 

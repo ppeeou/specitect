@@ -65,6 +65,7 @@
 
 .specitect .sp-group-box { fill: var(--sp-group-bg); stroke: var(--sp-group-boundary); stroke-width: 1; }
 .specitect .sp-group-label { fill: var(--sp-group-boundary); font-weight: 600; }
+.specitect .sp-group-label-bg { fill: var(--sp-bg); fill-opacity: 0.8; }
 .specitect .sp-group[data-kind="network"] .sp-group-box { stroke: var(--sp-group-network); stroke-width: 1.5; }
 .specitect .sp-group[data-kind="network"] .sp-group-label { fill: var(--sp-group-network); }
 .specitect .sp-group[data-kind="zone"] .sp-group-box { stroke: var(--sp-group-zone); stroke-width: 1.5; stroke-dasharray: 9 4; }
@@ -88,15 +89,12 @@
 <g class="sp-groups">
 <g class="sp-group" data-id="vpc" data-kind="network" data-depth="0">
 <rect class="sp-group-box" x="392.5" y="69" width="704.5" height="342" rx="12"/>
-<text class="sp-group-label" font-size="13" text-anchor="start" x="412.5" y="92.33">VPC</text>
 </g>
 <g class="sp-group" data-id="public-subnet" data-kind="zone" data-depth="1">
 <rect class="sp-group-box" x="424" y="123.5" width="161" height="157" rx="12"/>
-<text class="sp-group-label" font-size="13" text-anchor="start" x="444" y="146.82">Public subnet</text>
 </g>
 <g class="sp-group" data-id="private-subnet" data-kind="zone" data-depth="1">
 <rect class="sp-group-box" x="656" y="107" width="421" height="284" rx="12"/>
-<text class="sp-group-label" font-size="13" text-anchor="start" x="676" y="130.32">Private subnet</text>
 </g>
 </g>
 <g class="sp-edges">
@@ -119,6 +117,20 @@
 <g class="sp-edge" data-from="app" data-to="db" data-kind="data">
 <path class="sp-edge-line" d="M808 227.5L815 227.5Q822 227.5 822 234.5L822 313.5Q822 321.5 830 321.5L927.6 321.5"/>
 <path class="sp-edge-arrow" d="M933 321.5L924 325.28L924 317.72Z"/>
+</g>
+</g>
+<g class="sp-group-labels">
+<g class="sp-group" data-id="vpc" data-kind="network" data-depth="0">
+<rect class="sp-group-label-bg" x="408.5" y="77" width="35.85" height="21.55" rx="3"/>
+<text class="sp-group-label" font-size="13" text-anchor="start" x="412.5" y="92.33">VPC</text>
+</g>
+<g class="sp-group" data-id="public-subnet" data-kind="zone" data-depth="1">
+<rect class="sp-group-label-bg" x="440" y="131.5" width="93.72" height="21.55" rx="3"/>
+<text class="sp-group-label" font-size="13" text-anchor="start" x="444" y="146.82">Public subnet</text>
+</g>
+<g class="sp-group" data-id="private-subnet" data-kind="zone" data-depth="1">
+<rect class="sp-group-label-bg" x="672" y="115" width="99.73" height="21.55" rx="3"/>
+<text class="sp-group-label" font-size="13" text-anchor="start" x="676" y="130.32">Private subnet</text>
 </g>
 </g>
 <g class="sp-nodes">

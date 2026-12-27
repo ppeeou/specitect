@@ -48,6 +48,8 @@ export interface GroupLayout extends Box {
   group: SpecGroup;
   /** 0 for top-level groups. */
   depth: number;
+  /** The area of the icon and label, which is given a backdrop so that lines passing behind stay out of the text. */
+  header: Box;
   icon?: PlacedIcon;
   label: TextBlock;
 }
@@ -180,6 +182,7 @@ function measureNode(node: SpecNode, theme: Theme, icons: IconRegistry): Measure
 interface MeasuredGroup extends Measured {
   /** Space reserved above the children for the header. */
   top: number;
+  header: Box;
 }
 
 function measureGroup(group: SpecGroup, theme: Theme, icons: IconRegistry): MeasuredGroup {
@@ -203,9 +206,11 @@ function measureGroup(group: SpecGroup, theme: Theme, icons: IconRegistry): Meas
     lineHeight,
     anchor: 'start',
   };
-  const width = Math.ceil(labelX + textWidth(group.label, fontSize, t.textWidthFactor) + pad);
+  const labelWidth = textWidth(group.label, fontSize, t.textWidthFactor);
+  const width = Math.ceil(labelX + labelWidth + pad);
   const top = Math.ceil(header + pad);
-  const base = { width, height: top + pad, label, top };
+  const headerBox: Box = { x: pad - 4, y: pad / 2 - 2, width: labelX - pad + labelWidth + 8, height: header + 4 };
+  const base = { width, height: top + pad, label, top, header: headerBox };
   return icon ? { ...base, icon } : base;
 }
 
@@ -283,7 +288,16 @@ function snapToLine(box: Box, points: Point[]): Box {
 const shift = <T extends Point>(item: T, dx: number, dy: number): T => ({ ...item, x: round(item.x + dx), y: round(item.y + dy) });
 
 /** Compute positions for every element. Sizes come from the theme, never from the spec. */
-export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistry): Promise<Layout> {
+export interface LayoutOptions {
+  /**
+   * `same`: groups follow the direction of the diagram. `cross`: the top level follows it and the
+   * inside of every group runs across it, so a left-to-right diagram with groups gets narrower
+   * and taller.
+   */
+  groups?: 'same' | 'cross';
+}
+
+export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistry, options: LayoutOptions = {}): Promise<Layout> {
   const t = theme.tokens;
   const groupById = new Map(spec.groups.map((g) => [g.id, g]));
   const nodeById = new Map(spec.nodes.map((n) => [n.id, n]));
@@ -346,30 +360,18 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
     return incoming.every((e) => reachable.has(e.from)) ? first.id : undefined;
   })();
 
-  const toElk = (id: string): ElkNode => {
-    const node = measuredNodes.get(id);
-    if (node) {
-      const base = { id, width: node.width, height: node.height };
-      return id === pinnedFirst ? { ...base, layoutOptions: { 'elk.layered.layering.layerConstraint': 'FIRST' } } : base;
-    }
-    const group = measuredGroups.get(id)!;
-    const kids = children.get(id) ?? [];
-    if (kids.length === 0) return { id, width: group.width, height: group.height };
-    return {
-      id,
-      layoutOptions: {
-        ...spacing,
-        'elk.padding': `[top=${group.top},left=${t.groupPadding},bottom=${t.groupPadding},right=${t.groupPadding}]`,
-        'elk.nodeSize.constraints': 'MINIMUM_SIZE',
-        'elk.nodeSize.minimum': `(${group.width},${group.height})`,
-      },
-      children: kids.map(toElk),
-    };
-  };
+  const cross = options.groups === 'cross';
+  const mainDown = spec.direction === 'down';
+  /**
+   * Whether the inside of a container (a group id, or ROOT) flows top-down. With `cross`, the
+   * top level keeps the direction of the diagram and every group runs across it. Alternating
+   * the direction with each level of nesting was tried: it saved little width and tangled the edges.
+   */
+  const flowsDown = (container: string): boolean => (container === ROOT || !cross ? mainDown : !mainDown);
+  const containerOf = (id: string): string => nodeById.get(id)?.group ?? groupById.get(id)?.parent ?? ROOT;
 
   const edgeFont = t.edgeFontSize;
   const edgeLine = edgeFont * t.lineHeight;
-  const down = spec.direction === 'down';
   // ELK puts a label in a layer of its own with a full layer gap on both sides, so a short label
   // costs two gaps plus its size. The label is drawn on the line, so it may use part of those
   // gaps: ELK is told a smaller size, leaving LABEL_CHANNEL on each side for lines that turn there.
@@ -384,44 +386,127 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
     const stepW = edge.step === undefined ? 0 : badge + (lines.length ? 2 : 0);
     return { lines, stepW, width: textW + stepW, height: Math.max(Math.ceil(lines.length * edgeLine + 2), stepW ? badge : 0) };
   });
-  const elkEdges: ElkExtendedEdge[] = spec.edges.map((edge, i) => {
+  const elkLabel = (i: number, down: boolean) => {
     const label = edgeLabels[i];
-    return {
-      id: `e${i}`,
-      sources: [edge.from],
-      targets: [edge.to],
-      labels: label
-        ? [
-            {
-              id: `e${i}-label`,
-              text: edge.label ?? String(edge.step),
-              width: down ? label.width : Math.max(1, label.width - 2 * spare),
-              height: down ? Math.max(1, label.height - 2 * spare) : label.height,
-            },
-          ]
-        : [],
+    if (!label) return [];
+    return [
+      {
+        id: `e${i}-label`,
+        text: spec.edges[i]!.label ?? String(spec.edges[i]!.step),
+        width: down ? label.width : Math.max(1, label.width - 2 * spare),
+        height: down ? Math.max(1, label.height - 2 * spare) : label.height,
+      },
+    ];
+  };
+
+  // Edges per container. With groups in the same direction ELK routes an edge through group
+  // borders by itself, so every edge is one piece at the root. With crossing directions each
+  // group is laid out on its own, and an edge that passes a group border is cut there: one
+  // piece inside, one outside, joined at a port on the border.
+  const pieces = new Map<string, ElkExtendedEdge[]>();
+  const ports = new Map<string, { id: string; side: string }[]>();
+  const pieceCount: number[] = [];
+  const labelPiece: number[] = [];
+  const addPiece = (container: string, edge: ElkExtendedEdge) => {
+    if (!pieces.has(container)) pieces.set(container, []);
+    pieces.get(container)!.push(edge);
+  };
+  spec.edges.forEach((edge, i) => {
+    if (!cross) {
+      addPiece(ROOT, { id: `e${i}#0`, sources: [edge.from], targets: [edge.to], labels: elkLabel(i, mainDown) });
+      pieceCount[i] = 1;
+      labelPiece[i] = 0;
+      return;
+    }
+    const chain = (id: string): string[] => {
+      const out: string[] = [];
+      for (let c = containerOf(id); ; c = containerOf(c)) {
+        out.push(c);
+        if (c === ROOT) return out;
+      }
     };
+    const up = chain(edge.from);
+    const down = chain(edge.to);
+    const shared = up.find((c) => down.includes(c))!;
+    const exits = up.slice(0, up.indexOf(shared));
+    const enters = down.slice(0, down.indexOf(shared)).reverse();
+    const port = (group: string, entering: boolean): string => {
+      const id = `e${i}${entering ? '<' : '>'}${group}`;
+      // The side that faces the flow outside the group, so the outer piece runs straight.
+      const outerDown = flowsDown(containerOf(group));
+      const side = entering ? (outerDown ? 'NORTH' : 'WEST') : outerDown ? 'SOUTH' : 'EAST';
+      if (!ports.has(group)) ports.set(group, []);
+      ports.get(group)!.push({ id, side });
+      return id;
+    };
+    let from = edge.from;
+    let n = 0;
+    for (const group of exits) {
+      const to = port(group, false);
+      addPiece(group, { id: `e${i}#${n++}`, sources: [from], targets: [to] });
+      from = to;
+    }
+    const firstEnter = enters[0];
+    const meet = firstEnter === undefined ? edge.to : port(firstEnter, true);
+    labelPiece[i] = n;
+    addPiece(shared, { id: `e${i}#${n++}`, sources: [from], targets: [meet], labels: elkLabel(i, flowsDown(shared)) });
+    from = meet;
+    enters.forEach((group, k) => {
+      const next = enters[k + 1];
+      const to = next === undefined ? edge.to : port(next, true);
+      addPiece(group, { id: `e${i}#${n++}`, sources: [from], targets: [to] });
+      from = to;
+    });
+    pieceCount[i] = n;
   });
+
+  const flow = (container: string) => ({
+    'elk.algorithm': 'layered',
+    'elk.direction': flowsDown(container) ? 'DOWN' : 'RIGHT',
+    'elk.edgeRouting': 'ORTHOGONAL',
+    ...spacing,
+    'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
+    // Only edges in a cycle are turned back, and the spec order decides which: nodes listed first stay in front.
+    // (MODEL_ORDER alone turns back every edge that points to an earlier node, cycle or not.)
+    'elk.layered.cycleBreaking.strategy': 'GREEDY_MODEL_ORDER',
+  });
+
+  const toElk = (id: string): ElkNode => {
+    const node = measuredNodes.get(id);
+    if (node) {
+      const base = { id, width: node.width, height: node.height };
+      return id === pinnedFirst ? { ...base, layoutOptions: { 'elk.layered.layering.layerConstraint': 'FIRST' } } : base;
+    }
+    const group = measuredGroups.get(id)!;
+    const kids = children.get(id) ?? [];
+    if (kids.length === 0) return { id, width: group.width, height: group.height };
+    const frame = {
+      'elk.padding': `[top=${group.top},left=${t.groupPadding},bottom=${t.groupPadding},right=${t.groupPadding}]`,
+      'elk.nodeSize.constraints': 'MINIMUM_SIZE',
+      'elk.nodeSize.minimum': `(${group.width},${group.height})`,
+    };
+    if (!cross) return { id, layoutOptions: { ...spacing, ...frame }, children: kids.map(toElk) };
+    return {
+      id,
+      layoutOptions: { ...flow(id), ...frame, 'elk.portConstraints': 'FIXED_SIDE' },
+      ports: (ports.get(id) ?? []).map((p) => ({ id: p.id, width: 0, height: 0, layoutOptions: { 'elk.port.side': p.side } })),
+      children: kids.map(toElk),
+      edges: pieces.get(id) ?? [],
+    };
+  };
 
   const pad = t.canvasPadding;
   const graph: ElkNode = {
     id: 'specitect-root',
     layoutOptions: {
-      'elk.algorithm': 'layered',
-      'elk.direction': spec.direction === 'down' ? 'DOWN' : 'RIGHT',
-      'elk.hierarchyHandling': 'INCLUDE_CHILDREN',
-      'elk.edgeRouting': 'ORTHOGONAL',
+      ...flow(ROOT),
+      ...(cross ? {} : { 'elk.hierarchyHandling': 'INCLUDE_CHILDREN' }),
       'elk.padding': `[top=${pad},left=${pad},bottom=${pad},right=${pad}]`,
-      ...spacing,
-      'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
-      // Only edges in a cycle are turned back, and the spec order decides which: nodes listed first stay in front.
-      // (MODEL_ORDER alone turns back every edge that points to an earlier node, cycle or not.)
-      'elk.layered.cycleBreaking.strategy': 'GREEDY_MODEL_ORDER',
       'elk.json.shapeCoords': 'ROOT',
       'elk.json.edgeCoords': 'ROOT',
     },
     children: children.get(ROOT)!.map(toElk),
-    edges: elkEdges,
+    edges: pieces.get(ROOT) ?? [],
   };
 
   const result = await new ELK().layout(graph);
@@ -456,7 +541,8 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
   const groups: GroupLayout[] = spec.groups
     .map((group) => {
       const box = boxes.get(group.id)!;
-      return { group, depth: depthOf(group), ...shift(box, 0, 0), ...place(box, measuredGroups.get(group.id)!) };
+      const measured = measuredGroups.get(group.id)!;
+      return { group, depth: depthOf(group), ...shift(box, 0, 0), ...place(box, measured), header: shift(measured.header, box.x, box.y) };
     })
     .sort((a, b) => a.depth - b.depth);
 
@@ -473,12 +559,15 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
   collectEdges(result);
 
   const edges: EdgeLayout[] = spec.edges.map((edge, index) => {
+    // The pieces of an edge, in order from its start, joined into one line.
     const points: Point[] = [];
-    for (const section of routed.get(`e${index}`)?.sections ?? []) {
-      for (const p of [section.startPoint, ...(section.bendPoints ?? []), section.endPoint]) {
-        const point = { x: round(p.x), y: round(p.y + dy) };
-        const last = points[points.length - 1];
-        if (!last || last.x !== point.x || last.y !== point.y) points.push(point);
+    for (let piece = 0; piece < pieceCount[index]!; piece++) {
+      for (const section of routed.get(`e${index}#${piece}`)?.sections ?? []) {
+        for (const p of [section.startPoint, ...(section.bendPoints ?? []), section.endPoint]) {
+          const point = { x: round(p.x), y: round(p.y + dy) };
+          const last = points[points.length - 1];
+          if (!last || last.x !== point.x || last.y !== point.y) points.push(point);
+        }
       }
     }
     const out: EdgeLayout = { edge, index, points };
@@ -506,7 +595,7 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
   };
   for (const out of edges) {
     const label = edgeLabels[out.index];
-    const elkLabel = routed.get(`e${out.index}`)?.labels?.[0];
+    const elkLabel = routed.get(`e${out.index}#${labelPiece[out.index]}`)?.labels?.[0];
     if (!label || !elkLabel) continue;
     const reserved: Box = {
       x: (elkLabel.x ?? 0) + ((elkLabel.width ?? 0) - label.width) / 2,
