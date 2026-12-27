@@ -60,6 +60,7 @@ export const BASE_CSS = `.specitect {
 .specitect .sp-node-box { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
 .specitect .sp-label { font-weight: 500; }
 .specitect .sp-node[data-tags~="critical"] .sp-node-box { stroke: var(--sp-critical); stroke-width: 2; }
+.specitect .sp-node[data-tags~="external"] .sp-node-box { stroke-dasharray: 5 4; }
 
 .specitect .sp-group-box { fill: var(--sp-group-bg); stroke: var(--sp-group-boundary); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .specitect .sp-group-label { fill: var(--sp-group-boundary); font-weight: 600; }

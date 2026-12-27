@@ -2,59 +2,60 @@
 
 **Spec + Architect.** Write the spec. Get the architecture.
 
-문법이 정해진 명세(YAML)를 쓰면 시스템 아키텍처 다이어그램(SVG)을 그려주는 라이브러리와 CLI입니다.
+A library and CLI that draws system architecture diagrams (SVG) from a spec with a fixed grammar (YAML).
 
-![3계층 웹 서비스](examples/out/web-3tier.svg)
+![Three-tier web service](examples/out/web-3tier.svg)
 
-위 그림은 [examples/web-3tier.specitect.yaml](examples/web-3tier.specitect.yaml)에서 만들어졌습니다.
+The above diagram was generated from [examples/web-3tier.specitect.yaml](examples/web-3tier.specitect.yaml).
 
 ```yaml
 specitect: 1
-title: 주문 서비스
+title: Order Service
 groups:
   - id: vpc
     label: VPC
     kind: network
 nodes:
   - id: api
-    label: 주문 API
+    label: Order API
     icon: aws:ecs
     group: vpc
   - id: db
-    label: 주문 DB
+    label: Order DB
     icon: aws:rds
     group: vpc
     tags: [critical]
 edges:
   - from: api
     to: db
-    label: 주문 저장
+    label: Save Order
     kind: data
 ```
 
-## 특징
+## Features
 
-- **에이전트 친화적:** `specitect guide`만 읽으면 LLM이 명세를 쓸 수 있습니다. 검증 오류는 위치, 원인, 고치는 방법을 함께 알려주고 `--json`으로도 받을 수 있습니다.
-- **자유로운 수정:** 테마는 CSS 파일 하나입니다. 모든 요소를 클래스, 종류, 태그, id로 지정해 바꿀 수 있습니다.
-- **유연한 크기:** 글꼴, 아이콘, 여백, 간격을 CSS 변수로 바꾸면 그 크기에 맞춰 배치를 다시 계산합니다.
-- **잘 알려진 에셋:** AWS 아이콘 871개와 Kubernetes 아이콘 40개를 제공합니다. Iconify 형식 팩과 회사 자체 SVG 폴더도 쓸 수 있습니다.
-- **항상 같은 결과:** 같은 명세와 테마는 같은 SVG를 만듭니다.
+- **Agent-friendly:** Reading just `specitect guide` allows LLMs to write specs. Validation errors come with location, cause, and fix suggestions, and can also be retrieved in `--json` format.
+- **Freely modifiable:** Themes are a single CSS file. All elements can be customized by specifying classes, kinds, tags, or IDs.
+- **Flexible sizing:** Font size, icons, margins, and spacing can be changed via CSS variables, which will recalculate the layout accordingly.
+- **Well-known assets:** Provides 871 AWS icons and 40 Kubernetes icons. Iconify format packs and company-specific SVG folders are also supported.
+- **Consistent results:** The same spec and theme always produce the same SVG.
+- **Any language:** Text in a spec can be in any language. See [examples/localized-korean.specitect.yaml](examples/localized-korean.specitect.yaml).
 
-## 시작하기
+## Getting Started
 
-아직 npm에 배포하지 않았습니다. 저장소에서 실행합니다. Node 22.18 이상과 pnpm이 필요합니다.
+It's not yet published to npm. Run it from the repository. Node 22.18 or higher and pnpm are required.
 
 ```sh
 pnpm install
-pnpm specitect guide                                   # 명세 작성법 (LLM에게 전달)
+pnpm specitect guide                                   # How to write specs (for LLMs)
 pnpm specitect validate examples/web-3tier.specitect.yaml
 pnpm specitect render examples/web-3tier.specitect.yaml -o out.svg
 pnpm specitect render examples/web-3tier.specitect.yaml -o out.svg --theme dark --set sp-font-size=16px
-pnpm specitect icons queue                             # 아이콘 이름 찾기
-pnpm specitect theme > company.css                     # 테마 시작점
+pnpm specitect icons queue                             # Find icon names
+pnpm specitect theme > company.css                     # Start a theme
 ```
 
-라이브러리로 쓸 때:
+When using it as a library:
 
 ```ts
 import { parse, render } from 'specitect';
@@ -67,17 +68,18 @@ if (spec) {
 }
 ```
 
-## 문서
+## Documentation
 
-- [명세 포맷](docs/SPEC_FORMAT.md)
-- [테마와 크기 조절](docs/THEMING.md)
-- [아이콘과 라이선스](docs/ASSETS.md)
-- [구조](docs/ARCHITECTURE.md)
-- [예제](examples/)
-- 이어서 개발한다면 [AGENTS.md](AGENTS.md)
+- [Spec Format](docs/SPEC_FORMAT.md)
+- [Themes and Sizing](docs/THEMING.md)
+- [Icons and Licenses](docs/ASSETS.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Evaluation with LLMs](docs/EVAL.md)
+- [Examples](examples/)
+- If you're planning to continue development, see [AGENTS.md](AGENTS.md)
 
-## 라이선스
+## License
 
-코드는 [MIT](LICENSE)입니다. 아이콘 패키지의 그림은 각자의 라이선스를 따릅니다.
-AWS 아이콘은 CC-BY-ND 2.0이라 수정할 수 없고, Kubernetes 아이콘은 Apache-2.0 또는 CC-BY-4.0입니다.
-Specitect는 AWS나 Kubernetes와 제휴하지 않은 비공식 프로젝트입니다.
+The code is under the [MIT](LICENSE) license. The artwork in the icon packages keeps its own licenses.
+AWS icons are under CC-BY-ND 2.0 and cannot be modified; Kubernetes icons are under Apache-2.0 or CC-BY-4.0.
+Specitect is an unofficial project not affiliated with AWS or Kubernetes.

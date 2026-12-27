@@ -1,0 +1,75 @@
+# Written by an LLM from eval/briefs/serverless.md using only `specitect guide`, then translated.
+specitect: 1
+title: Profile photo thumbnails
+description: A user uploads a profile photo and a thumbnail is generated automatically.
+direction: right
+nodes:
+  - id: user
+    label: User
+    icon: aws:user
+  - id: cloudfront
+    label: CloudFront
+    icon: aws:cloudfront
+  - id: web-app
+    label: Web app (React)
+  - id: api-gateway
+    label: API Gateway
+    icon: aws:api-gateway
+  - id: upload-url-lambda
+    label: Upload URL Lambda
+    icon: aws:lambda
+  - id: original-bucket
+    label: Original bucket (S3)
+    icon: aws:s3
+  - id: upload-queue
+    label: Upload queue (SQS)
+    icon: aws:sqs
+  - id: thumbnail-lambda
+    label: Thumbnail Lambda
+    icon: aws:lambda
+    size: lg
+  - id: dlq
+    label: DLQ (failed messages)
+    icon: aws:sqs
+    size: sm
+  - id: thumbnail-bucket
+    label: Thumbnail bucket (S3)
+    icon: aws:s3
+  - id: metadata-table
+    label: Metadata table (DynamoDB)
+    icon: aws:dynamodb
+edges:
+  - from: user
+    to: cloudfront
+  - from: cloudfront
+    to: web-app
+    label: serves web app
+  - from: web-app
+    to: api-gateway
+    label: request upload URL
+  - from: api-gateway
+    to: upload-url-lambda
+    label: invoke
+  - from: web-app
+    to: original-bucket
+    label: upload original with issued URL
+    kind: data
+  - from: original-bucket
+    to: upload-queue
+    label: object created
+    kind: async
+  - from: upload-queue
+    to: thumbnail-lambda
+    kind: async
+  - from: thumbnail-lambda
+    to: thumbnail-bucket
+    label: save thumbnail
+    kind: data
+  - from: thumbnail-lambda
+    to: metadata-table
+    label: record size and path
+    kind: data
+  - from: thumbnail-lambda
+    to: dlq
+    label: on failure
+    kind: async

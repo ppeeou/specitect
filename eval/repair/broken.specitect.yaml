@@ -1,0 +1,29 @@
+specitect: 1
+title: Order service
+groups:
+  - id: vpc
+    label: VPC
+    kind: net
+  - id: subnet
+    name: Private subnet
+    parent: vcp
+nodes:
+  - id: OrderAPI
+    name: Order API
+    icon: aws:lamda
+    x: 100
+    group: subnet
+  - id: order-db
+    label: Order DB
+    type: aws:rds
+    parent: subnet
+  - id: order-db
+    label: Order cache
+    icon: redis
+edges:
+  - source: order-api
+    target: orderdb
+    kind: asynch
+  - from: order-api
+    to: vpc
+    color: red

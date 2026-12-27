@@ -1,0 +1,102 @@
+# Written by an LLM from eval/briefs/microservices.md using only `specitect guide`, then translated.
+specitect: 1
+title: Shop backend
+description: Order, product and payment services on EKS in a single VPC.
+direction: right
+groups:
+  - id: aws-seoul
+    label: AWS Seoul region
+  - id: vpc
+    label: VPC
+    kind: network
+    parent: aws-seoul
+  - id: public-subnet
+    label: Public subnet
+    kind: zone
+    parent: vpc
+  - id: private-subnet
+    label: Private subnet
+    kind: zone
+    parent: vpc
+  - id: eks
+    label: EKS cluster
+    kind: cluster
+    parent: private-subnet
+    icon: aws:eks
+  - id: shop-ns
+    label: shop namespace
+    parent: eks
+nodes:
+  - id: user
+    label: User
+    icon: aws:user
+  - id: alb
+    label: ALB
+    icon: aws:alb
+    group: public-subnet
+  - id: ingress
+    label: Ingress
+    icon: k8s:ing
+    group: shop-ns
+  - id: order-service
+    label: Order service
+    icon: k8s:deploy
+    group: shop-ns
+  - id: product-service
+    label: Product service
+    icon: k8s:deploy
+    group: shop-ns
+  - id: payment-service
+    label: Payment service
+    icon: k8s:deploy
+    group: shop-ns
+  - id: redis
+    label: Redis (ElastiCache)
+    icon: aws:redis
+    group: private-subnet
+  - id: aurora
+    label: Aurora PostgreSQL
+    icon: aws:aurora
+    group: private-subnet
+  - id: kafka
+    label: Kafka (MSK)
+    icon: aws:msk
+    group: private-subnet
+  - id: payment-provider
+    label: Payment provider API
+    tags: [external]
+edges:
+  - from: user
+    to: alb
+  - from: alb
+    to: ingress
+    label: route
+  - from: ingress
+    to: order-service
+  - from: ingress
+    to: product-service
+  - from: ingress
+    to: payment-service
+  - from: order-service
+    to: aurora
+    label: save order
+    kind: data
+  - from: order-service
+    to: kafka
+    label: order created
+    kind: async
+  - from: kafka
+    to: payment-service
+    label: order events
+    kind: async
+  - from: payment-service
+    to: payment-provider
+    label: charge
+  - from: product-service
+    to: redis
+    label: 1. check cache
+    kind: data
+  - from: product-service
+    to: aurora
+    label: 2. on cache miss
+    kind: data

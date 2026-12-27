@@ -1,40 +1,40 @@
 specitect: 1
-title: 3계층 웹 서비스
-description: 중첩 그룹과 동기 연결을 보여주는 기본 예제
+title: Three-tier web service
+description: Basic example with nested groups and synchronous calls
 direction: right
 groups:
   - id: vpc
     label: VPC
     kind: network
   - id: public-subnet
-    label: 퍼블릭 서브넷
+    label: Public subnet
     kind: zone
     parent: vpc
   - id: private-subnet
-    label: 프라이빗 서브넷
+    label: Private subnet
     kind: zone
     parent: vpc
 nodes:
   - id: user
-    label: 사용자
+    label: User
     icon: aws:user
   - id: cdn
     label: CDN
     icon: aws:cloudfront
   - id: load-balancer
-    label: 로드 밸런서
+    label: Load balancer
     icon: aws:elb
     group: public-subnet
   - id: app
-    label: 웹 애플리케이션
+    label: Web application
     icon: aws:ecs
     group: private-subnet
   - id: cache
-    label: 세션 캐시
+    label: Session cache
     icon: aws:elasticache
     group: private-subnet
   - id: db
-    label: 서비스 DB
+    label: Service DB
     icon: aws:rds
     group: private-subnet
     tags: [critical]
@@ -48,8 +48,8 @@ edges:
     to: app
   - from: app
     to: cache
-    label: 세션 조회
+    label: session lookup
   - from: app
     to: db
-    label: 읽기/쓰기
+    label: read/write
     kind: data

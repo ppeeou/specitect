@@ -1,0 +1,82 @@
+# Written by an LLM from eval/briefs/rag.md using only `specitect guide`, then translated.
+specitect: 1
+title: Internal docs Q&A chatbot
+description: Employees ask in Slack; answers come from company documents indexed every night.
+direction: right
+nodes:
+  - id: employee
+    label: Employee
+    icon: aws:user
+  - id: slack
+    label: Slack
+    tags: [external]
+  - id: chatbot-api
+    label: Chatbot API (ECS Fargate)
+    icon: aws:fargate
+    size: lg
+  - id: embedding-api
+    label: OpenAI embedding API
+    tags: [external]
+  - id: vector-db
+    label: Vector DB (Pinecone)
+    tags: [external]
+  - id: llm-api
+    label: Claude API (called directly)
+    tags: [external]
+  - id: history
+    label: Conversation history (DynamoDB)
+    icon: aws:dynamodb
+  - id: schedule
+    label: Nightly schedule (EventBridge)
+    icon: aws:eventbridge
+  - id: collector
+    label: Document collector (Lambda)
+    icon: aws:lambda
+  - id: confluence
+    label: Confluence
+    tags: [external]
+  - id: raw-docs
+    label: Original documents (S3)
+    icon: aws:s3
+edges:
+  - from: employee
+    to: slack
+    label: question
+  - from: slack
+    to: chatbot-api
+    label: forward question
+  - from: chatbot-api
+    to: embedding-api
+    label: embed question
+  - from: chatbot-api
+    to: vector-db
+    label: find similar documents
+    kind: data
+  - from: chatbot-api
+    to: llm-api
+    label: question with context
+  - from: chatbot-api
+    to: history
+    label: save conversation
+    kind: data
+  - from: chatbot-api
+    to: slack
+    label: post answer
+  - from: schedule
+    to: collector
+    label: every night
+    kind: async
+  - from: collector
+    to: confluence
+    label: fetch documents
+  - from: collector
+    to: raw-docs
+    label: store originals
+    kind: data
+  - from: collector
+    to: embedding-api
+    label: embed documents
+  - from: collector
+    to: vector-db
+    label: index
+    kind: data

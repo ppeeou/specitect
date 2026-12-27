@@ -99,6 +99,61 @@ test('long labels wrap instead of growing without limit', async () => {
   assert.equal(node.label.lines.join('').replace(/\s/g, ''), label.replace(/\s/g, ''));
 });
 
+test('wrapped lines are evened out', async () => {
+  const layout = (await render(specOf(VALID.replace('label: API', 'label: 토스페이먼츠 결제 대행 (외부 PG)')))).layout;
+  assert.deepEqual(layout.nodes[0]!.label.lines, ['토스페이먼츠 결제', '대행 (외부 PG)']);
+});
+
+test('a line break avoids splitting parentheses', async () => {
+  const layout = (await render(specOf(VALID.replace('label: API', 'label: 챗봇 API (ECS Fargate)\n    size: lg')))).layout;
+  assert.deepEqual(layout.nodes[0]!.label.lines, ['챗봇 API', '(ECS Fargate)']);
+});
+
+test('a flow without a cycle is not reordered by the order of the spec', async () => {
+  const source = `specitect: 1
+title: Listed backwards
+direction: down
+nodes:
+  - id: store
+    label: Store
+  - id: query
+    label: Query
+  - id: dashboard
+    label: Dashboard
+edges:
+  - from: query
+    to: store
+  - from: dashboard
+    to: query
+`;
+  const layout = (await render(specOf(source))).layout;
+  const y = (id: string) => layout.nodes.find((n) => n.node.id === id)!.y;
+  assert.ok(y('dashboard') < y('query') && y('query') < y('store'));
+});
+
+test('a cycle keeps the nodes listed first in front', async () => {
+  const source = `specitect: 1
+title: Cycle
+nodes:
+  - id: user
+    label: User
+  - id: chat
+    label: Chat
+  - id: bot
+    label: Bot
+edges:
+  - from: user
+    to: chat
+  - from: chat
+    to: bot
+  - from: bot
+    to: chat
+`;
+  const layout = (await render(specOf(source))).layout;
+  const x = (id: string) => layout.nodes.find((n) => n.node.id === id)!.x;
+  assert.ok(x('user') < x('chat') && x('chat') < x('bot'));
+});
+
 test('scale and fluid change the pixel size only', async () => {
   const spec = specOf(VALID);
   const base = await render(spec);

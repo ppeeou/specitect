@@ -1,0 +1,59 @@
+# Text in a spec can be in any language. This is the event-driven-order example in Korean;
+# it also exercises the width estimate and line wrapping for CJK text.
+specitect: 1
+title: 이벤트 기반 주문 처리
+description: 비동기 연결과 한 이벤트의 여러 소비자를 보여주는 예제
+direction: right
+groups:
+  - id: order-domain
+    label: 주문
+  - id: consumers
+    label: 이벤트 소비자
+nodes:
+  - id: client
+    label: 모바일 앱
+    icon: aws:mobile-client
+  - id: gateway
+    label: API 게이트웨이
+    icon: aws:api-gateway
+  - id: order-api
+    label: 주문 API
+    icon: aws:lambda
+    group: order-domain
+    size: lg
+  - id: order-db
+    label: 주문 DB
+    icon: aws:dynamodb
+    group: order-domain
+    tags: [critical]
+  - id: event-bus
+    label: 이벤트 버스
+    icon: aws:eventbridge
+  - id: payment
+    label: 결제 처리
+    icon: aws:lambda
+    group: consumers
+  - id: notification
+    label: 알림 발송
+    icon: aws:lambda
+    group: consumers
+edges:
+  - from: client
+    to: gateway
+    label: 주문 요청
+  - from: gateway
+    to: order-api
+  - from: order-api
+    to: order-db
+    label: 주문 저장
+    kind: data
+  - from: order-api
+    to: event-bus
+    label: 주문 생성됨
+    kind: async
+  - from: event-bus
+    to: payment
+    kind: async
+  - from: event-bus
+    to: notification
+    kind: async

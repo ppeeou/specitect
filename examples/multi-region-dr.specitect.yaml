@@ -1,0 +1,102 @@
+# Written by an LLM from eval/briefs/multi-region.md using only `specitect guide`, then translated.
+specitect: 1
+title: Disaster recovery, Seoul primary and Tokyo standby
+description: Traffic moves to Tokyo when Seoul fails.
+direction: right
+groups:
+  - id: seoul
+    label: Seoul region (primary)
+  - id: tokyo
+    label: Tokyo region (standby)
+nodes:
+  - id: user
+    label: User
+    icon: aws:user
+  - id: route53
+    label: Route 53
+    icon: aws:route53
+  - id: seoul-alb
+    label: ALB
+    icon: aws:alb
+    group: seoul
+  - id: seoul-api
+    label: API (ECS)
+    icon: aws:ecs
+    group: seoul
+    size: lg
+  - id: seoul-aurora
+    label: Aurora (writer)
+    icon: aws:aurora
+    group: seoul
+  - id: seoul-session
+    label: Sessions (ElastiCache, not replicated)
+    icon: aws:elasticache
+    group: seoul
+  - id: seoul-s3
+    label: Static files (S3)
+    icon: aws:s3
+    group: seoul
+  - id: tokyo-alb
+    label: ALB
+    icon: aws:alb
+    group: tokyo
+  - id: tokyo-api
+    label: API (ECS, at least 1 task on standby)
+    icon: aws:ecs
+    group: tokyo
+    size: lg
+  - id: tokyo-aurora
+    label: Aurora (read-only)
+    icon: aws:aurora
+    group: tokyo
+  - id: tokyo-session
+    label: Sessions (ElastiCache, not replicated)
+    icon: aws:elasticache
+    group: tokyo
+  - id: tokyo-s3
+    label: Static files (S3)
+    icon: aws:s3
+    group: tokyo
+edges:
+  - from: user
+    to: route53
+  - from: route53
+    to: seoul-alb
+    label: normally
+  - from: route53
+    to: tokyo-alb
+    label: when Seoul fails
+  - from: seoul-alb
+    to: seoul-api
+  - from: seoul-api
+    to: seoul-aurora
+    label: read/write
+    kind: data
+  - from: seoul-api
+    to: seoul-session
+    kind: data
+  - from: seoul-api
+    to: seoul-s3
+    label: read
+    kind: data
+  - from: tokyo-alb
+    to: tokyo-api
+  - from: tokyo-api
+    to: tokyo-aurora
+    label: read
+    kind: data
+  - from: tokyo-api
+    to: tokyo-session
+    kind: data
+  - from: tokyo-api
+    to: tokyo-s3
+    label: read
+    kind: data
+  - from: seoul-aurora
+    to: tokyo-aurora
+    label: global database replication
+    kind: async
+  - from: seoul-s3
+    to: tokyo-s3
+    label: cross-region replication
+    kind: async

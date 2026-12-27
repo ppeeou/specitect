@@ -94,6 +94,30 @@ test('all problems are reported together', () => {
   assert.deepEqual(codes, ['invalid-value', 'unknown-field', 'unknown-reference']);
 });
 
+test('a value under a wrong field name is still checked, so one run reports both', () => {
+  const diagnostics = parse(VALID.replace('from: api', 'source: api').replace('to: order-db', 'target: orderdb')).diagnostics;
+  assert.deepEqual(diagnostics.map((d) => d.code).sort(), ['unknown-field', 'unknown-field', 'unknown-reference']);
+  const d = only(diagnostics, 'unknown-reference');
+  assert.equal(d.path, 'edges[0].target');
+  assert.match(d.hint!, /"order-db"/);
+});
+
+test('an edge to a group names the nodes inside it', () => {
+  const d = only(parse(VALID.replace('to: order-db', 'to: vpc')).diagnostics, 'unknown-reference');
+  assert.match(d.hint!, /point to a node inside it: "api"/);
+});
+
+test('a mistyped parent does not also report its target as empty', () => {
+  const source = VALID.replace('    label: VPC\n', '    label: VPC\n  - id: subnet\n    label: Subnet\n    parent: vcp\n').replace('group: vpc', 'group: subnet');
+  const codes = parse(source).diagnostics.map((d) => d.code);
+  assert.deepEqual(codes, ['unknown-reference']);
+});
+
+test('an icon without a pack suggests real names', () => {
+  const d = only(parse(VALID.replace('label: API', 'label: API\n    icon: redis'), { icons }).diagnostics, 'invalid-icon');
+  assert.match(d.hint!, /Did you mean "aws:redis"/);
+});
+
 test('a renamed field is one mistake, not two', () => {
   const codes = parse(VALID.replace('from: api', 'source: api')).diagnostics.map((d) => d.code);
   assert.deepEqual(codes, ['unknown-field']);

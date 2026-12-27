@@ -1,6 +1,6 @@
 // Node-only helpers: reading icon folders, installed icon packages and theme files.
 
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, extname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -17,7 +17,7 @@ export const DEFAULT_PACK_PACKAGES = ['@specitect/icons-aws', '@specitect/icons-
  */
 export function directoryPack(dir: string, prefix: string): IconPack {
   if (!/^[a-z0-9-]+$/.test(prefix)) throw new Error(`Icon pack prefix "${prefix}" must use lowercase letters, digits and hyphens.`);
-  if (!existsSync(dir)) throw new Error(`Icon folder "${dir}" does not exist.`);
+  if (!existsSync(dir) || !statSync(dir).isDirectory()) throw new Error(`Icon folder "${dir}" does not exist or is not a folder.`);
   const icons: Record<string, string> = {};
   for (const file of readdirSync(dir).sort()) {
     if (extname(file).toLowerCase() !== '.svg') continue;

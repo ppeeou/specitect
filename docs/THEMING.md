@@ -1,97 +1,98 @@
-# 테마와 크기 조절
+# Themes and Sizing
 
-테마는 CSS 파일 하나다. 기본 테마 위에 겹쳐 쓰므로 바꿀 것만 적으면 된다.
+A theme is a single CSS file. It's layered over the base theme, so you only need to specify what you want to change.
 
 ```sh
-specitect theme > company.css          # 기본 테마 전체를 시작점으로
+specitect theme > company.css          # Start with the full default theme
 specitect render a.specitect.yaml --theme company.css
-specitect render a.specitect.yaml --theme dark --theme company.css   # 여러 개를 겹침. 뒤의 것이 우선
-specitect render a.specitect.yaml --set sp-font-size=16px            # 변수 하나만 변경
+specitect render a.specitect.yaml --theme dark --theme company.css   # Layer multiple themes. Later ones take precedence
+specitect render a.specitect.yaml --set sp-font-size=16px            # Change only one variable
 ```
 
-예시는 [examples/themes/acme.css](../examples/themes/acme.css), 결과는 [examples/out/web-3tier.acme.svg](../examples/out/web-3tier.acme.svg).
+Examples: [examples/themes/acme.css](../examples/themes/acme.css), output: [examples/out/web-3tier.acme.svg](../examples/out/web-3tier.acme.svg).
 
-아래의 변수 이름, 클래스 이름, 속성 이름은 사용자 CSS가 의존하는 공개 API다.
+The variable names, class names and attribute names below are public API: user CSS depends on them.
 
-## 크기 변수
+## Size Variables
 
-`.specitect { ... }` 블록에 적는다. 값은 px 또는 단위 없는 숫자다. 이 변수를 바꾸면 **배치를 다시 계산**하므로 겹치거나 넘치지 않는다.
+Write them inside the `.specitect { ... }` block. Values are in px or unitless numbers. Changing these variables **recalculates the layout**, so elements won't overlap or overflow.
 
-| 변수 | 기본값 | 설명 |
+| Variable | Default | Description |
 |---|---|---|
-| `--sp-font-size` | 14px | 노드 라벨 |
-| `--sp-title-font-size` | 20px | 제목 |
-| `--sp-group-font-size` | 13px | 그룹 라벨 |
-| `--sp-edge-font-size` | 12px | 연결선 라벨 |
-| `--sp-line-height` | 1.35 | 줄 높이 배수 |
-| `--sp-text-width-factor` | 1 | 글자 폭 보정. 넓은 글꼴이면 1보다 크게 |
-| `--sp-icon-size` | 48px | 노드 아이콘 |
-| `--sp-group-icon-size` | 20px | 그룹 아이콘 |
-| `--sp-node-layout` | stack | `stack`은 아이콘 아래 라벨, `row`는 아이콘 옆 라벨 |
-| `--sp-node-padding` | 12px | 노드 안쪽 여백 |
-| `--sp-node-min-width` | 104px | 노드 최소 폭 |
-| `--sp-node-max-width` | 176px | 이 폭을 넘는 라벨은 줄바꿈 |
-| `--sp-node-radius` | 10px | 노드 모서리 |
-| `--sp-group-padding` | 20px | 그룹 안쪽 여백 |
-| `--sp-group-radius` | 12px | 그룹 모서리 |
-| `--sp-gap` | 36px | 나란한 요소 사이 간격 |
-| `--sp-layer-gap` | 72px | 흐름 방향의 간격 |
-| `--sp-canvas-padding` | 28px | 그림 바깥 여백 |
-| `--sp-edge-radius` | 8px | 연결선이 꺾이는 곳의 둥글기 |
-| `--sp-arrow-size` | 9px | 화살촉 |
-| `--sp-size-sm` | 0.8 | 명세의 `size: sm` 배율 |
-| `--sp-size-lg` | 1.3 | 명세의 `size: lg` 배율 |
+| `--sp-font-size` | 14px | Node label |
+| `--sp-title-font-size` | 20px | Title |
+| `--sp-group-font-size` | 13px | Group label |
+| `--sp-edge-font-size` | 12px | Edge label |
+| `--sp-line-height` | 1.35 | Line height multiplier |
+| `--sp-text-width-factor` | 1 | Character width correction. Use greater than 1 for wide fonts |
+| `--sp-icon-size` | 48px | Node icon |
+| `--sp-group-icon-size` | 20px | Group icon |
+| `--sp-node-layout` | stack | `stack` puts label below icon, `row` puts label beside icon |
+| `--sp-node-padding` | 12px | Inner padding of node |
+| `--sp-node-min-width` | 104px | Minimum node width |
+| `--sp-node-max-width` | 176px | Labels exceeding this width will wrap |
+| `--sp-node-radius` | 10px | Node corner radius |
+| `--sp-group-padding` | 20px | Inner padding of group |
+| `--sp-group-radius` | 12px | Group corner radius |
+| `--sp-gap` | 36px | Spacing between parallel elements |
+| `--sp-layer-gap` | 72px | Spacing in flow direction |
+| `--sp-canvas-padding` | 28px | Outer padding of the canvas |
+| `--sp-edge-radius` | 8px | Curvature at edge bends |
+| `--sp-arrow-size` | 9px | Arrowhead size |
+| `--sp-size-sm` | 0.8 | Scale for `size: sm` in spec |
+| `--sp-size-lg` | 1.3 | Scale for `size: lg` in spec |
 
-주의:
+Notes:
 
-- 크기 변수는 `.specitect` 블록에서만 읽는다. `.sp-node { --sp-font-size: ... }`처럼 좁은 선택자에 쓰면 배치에 반영되지 않는다.
-- CSS 규칙에 `font-size`를 직접 쓰지 않는다. 레이아웃이 알 수 없어 글자가 넘치고, `theme-font-size` 경고가 나온다.
+- Size variables are only read from within the `.specitect` block. Writing them in narrow selectors like `.sp-node { --sp-font-size: ... }` won't reflect in layout.
+- Do not set `font-size` in a CSS rule. Layout cannot see it, so text overflows, and a `theme-font-size` warning is reported.
 
-## 전체 크기
+## Overall Sizing
 
-| 방법 | 효과 |
+| Method | Effect |
 |---|---|
-| `--scale 2` | 픽셀 크기만 2배. 그림은 같다 |
-| `--fluid` | 고정 크기를 빼서 컨테이너 폭에 맞춘다 |
-| 명세의 `size: sm \| md \| lg` | 노드 하나의 상대 크기 |
-| 크기 변수 | 글꼴, 아이콘, 간격을 바꾸고 다시 배치 |
+| `--scale 2` | Double pixel size only. The canvas remains the same |
+| `--fluid` | Remove fixed size to fit container width |
+| `size: sm \| md \| lg` in spec | Relative size of individual nodes |
+| Size variables | Change font, icons, spacing, and recalculate layout |
 
-## 색과 모양 변수
+## Color and Shape Variables
 
-| 변수 | 설명 |
+| Variable | Description |
 |---|---|
-| `--sp-font-family` | 글꼴 |
-| `--sp-bg`, `--sp-text`, `--sp-muted` | 배경, 글자, 보조 글자 |
-| `--sp-node-bg`, `--sp-node-border` | 노드 |
-| `--sp-group-bg` | 그룹 배경 |
-| `--sp-group-boundary`, `--sp-group-network`, `--sp-group-zone`, `--sp-group-cluster` | 그룹 종류별 테두리와 라벨 색 |
-| `--sp-edge`, `--sp-edge-data`, `--sp-edge-label-bg` | 연결선 |
-| `--sp-critical` | `critical` 태그 강조색 |
+| `--sp-font-family` | Font family |
+| `--sp-bg`, `--sp-text`, `--sp-muted` | Background, text, and muted text |
+| `--sp-node-bg`, `--sp-node-border` | Node |
+| `--sp-group-bg` | Group background |
+| `--sp-group-boundary`, `--sp-group-network`, `--sp-group-zone`, `--sp-group-cluster` | Border and label color per group kind |
+| `--sp-edge`, `--sp-edge-data`, `--sp-edge-label-bg` | Edge |
+| `--sp-critical` | Highlight color for `critical` tag |
 
-## 요소 지정하기
+## Element Selection
 
-변수로 부족하면 일반 CSS 규칙을 쓴다. 모든 규칙은 `.specitect`로 시작한다.
+When variables aren't enough, use standard CSS rules. All rules must start with `.specitect`.
 
-| 요소 | 클래스 | 속성 |
+| Element | Class | Attributes |
 |---|---|---|
-| 그림 전체 | `svg.specitect` | `data-direction` |
-| 배경, 제목 | `.sp-bg`, `.sp-title` | |
-| 그룹 | `.sp-group` > `.sp-group-box`, `.sp-group-label`, `.sp-icon` | `data-id`, `data-kind`, `data-depth`, `data-tags` |
-| 노드 | `.sp-node` > `.sp-node-box`, `.sp-label`, `.sp-icon` | `data-id`, `data-size`, `data-icon`, `data-group`, `data-tags` |
-| 연결선 | `.sp-edge` > `.sp-edge-line`, `.sp-edge-arrow`, `.sp-edge-label`, `.sp-edge-label-bg` | `data-from`, `data-to`, `data-kind`, `data-tags` |
+| Entire canvas | `svg.specitect` | `data-direction` |
+| Background, title | `.sp-bg`, `.sp-title` | |
+| Group | `.sp-group` > `.sp-group-box`, `.sp-group-label`, `.sp-icon` | `data-id`, `data-kind`, `data-depth`, `data-tags` |
+| Node | `.sp-node` > `.sp-node-box`, `.sp-label`, `.sp-icon` | `data-id`, `data-size`, `data-icon`, `data-group`, `data-tags` |
+| Edge | `.sp-edge` > `.sp-edge-line`, `.sp-edge-arrow`, `.sp-edge-label`, `.sp-edge-label-bg` | `data-from`, `data-to`, `data-kind`, `data-tags` |
 
 ```css
-/* 태그로: 명세에 tags: [external]을 붙인 노드 */
-.specitect .sp-node[data-tags~="external"] .sp-node-box { stroke-dasharray: 4 3; }
-/* 종류로 */
+/* By tag: nodes with tags: [deprecated] in the spec */
+.specitect .sp-node[data-tags~="deprecated"] .sp-node-box { stroke-dasharray: 2 3; }
+/* By kind */
 .specitect .sp-edge[data-kind="async"] .sp-edge-line { stroke: #9333ea; }
-/* 특정 요소 하나 */
+/* Specific element */
 .specitect .sp-node[data-id="order-db"] .sp-node-box { fill: #fef3c7; }
 ```
 
-태그 이름은 자유롭게 정한다. 기본 테마는 `critical`만 꾸민다.
+Tag names are yours to choose. The base theme styles two: `critical` (highlighted border) and `external` (dashed border).
 
-## 한계
+## Limitations
 
-- **아이콘 그림은 바꿀 수 없다.** 아이콘은 이미지로 들어가서 CSS가 닿지 않는다. AWS 아이콘은 라이선스상 수정도 금지다. 다른 그림이 필요하면 `--icons ./icons=acme`로 자체 SVG 폴더를 쓴다.
-- **CSS 변수를 모르는 변환기:** 일부 SVG → PNG 변환기는 `var()`를 지원하지 않는다. `--flatten`을 쓰면 값을 풀어서 넣는다. 이때 좁은 선택자에서 변수를 다시 정의한 것은 반영되지 않으니, 그런 곳에는 `stroke: #dc2626`처럼 속성을 직접 쓴다.
+- **Icon images cannot be changed.** Icons are embedded as images, so CSS can't affect them. The AWS icon license also forbids modifying them. For different artwork, add your own SVG folder with `--icons ./icons=acme`.
+- **Converters that don't understand CSS variables:** Some SVG → PNG converters don't support `var()`. Use `--flatten` to expand values into literals. Variables redefined in narrower selectors are not followed, so write the property directly there, as in `stroke: #dc2626`.
+- **Converters that ignore attribute selectors:** `--flatten` does not help with macOS `sips`. It ignores selectors such as `[data-kind="async"]` and applies their rules to every element (checked on 2026-12-27). Convert with a browser instead. Other converters have not been tried.

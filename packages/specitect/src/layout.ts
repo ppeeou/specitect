@@ -271,6 +271,9 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
       'elk.padding': `[top=${pad},left=${pad},bottom=${pad},right=${pad}]`,
       ...spacing,
       'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
+      // Only edges in a cycle are turned back, and the spec order decides which: nodes listed first stay in front.
+      // (MODEL_ORDER alone turns back every edge that points to an earlier node, cycle or not.)
+      'elk.layered.cycleBreaking.strategy': 'GREEDY_MODEL_ORDER',
       'elk.json.shapeCoords': 'ROOT',
       'elk.json.edgeCoords': 'ROOT',
     },

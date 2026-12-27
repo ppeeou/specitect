@@ -1,12 +1,12 @@
-# 명세 포맷 (v1)
+# Spec format (v1)
 
-문법이 정해진 포맷만 받는다. 기획서 같은 자유 형식 문서는 사용자의 LLM이 `specitect guide`를 읽고 이 포맷으로 변환한다. 도구 자체는 LLM API를 호출하지 않는다.
+Specitect accepts only this fixed grammar. Free-form documents such as planning notes are converted to it by the user's LLM, which reads `specitect guide`. The tool itself calls no LLM API.
 
-파일명은 `*.specitect.yaml`. JSON도 받는다. 원본은 [schema.ts](../packages/specitect/src/schema.ts)이고, `specitect schema`로 JSON Schema를 얻는다.
+File names are `*.specitect.yaml`. JSON is also accepted. The source of truth is [schema.ts](../packages/specitect/src/schema.ts), and you can get the JSON Schema with `specitect schema`.
 
 ```yaml
 specitect: 1
-title: 주문 서비스
+title: Order Service
 direction: right
 groups:
   - id: vpc
@@ -14,66 +14,66 @@ groups:
     kind: network
 nodes:
   - id: api
-    label: 주문 API
+    label: Order API
     icon: aws:ecs
     group: vpc
     size: lg
   - id: db
-    label: 주문 DB
+    label: Order DB
     icon: aws:rds
     group: vpc
     tags: [critical]
 edges:
   - from: api
     to: db
-    label: 주문 저장
+    label: save order
     kind: data
 ```
 
-## 필드
+## Fields
 
-| 위치 | 필드 | 필수 | 설명 |
+| Location | Field | Required | Description |
 |---|---|---|---|
-| 최상위 | `specitect` | O | 포맷 버전. 항상 `1` |
-| | `title` | O | 다이어그램 제목 |
-| | `description` | | 시스템 설명 |
-| | `direction` | | `right`(기본) 또는 `down` |
-| | `groups`, `edges` | | 기본값은 빈 목록 |
-| | `nodes` | O | 1개 이상 |
-| groups | `id`, `label` | O | |
-| | `kind` | | `boundary`(기본), `network`, `zone`, `cluster` |
-| | `parent` | | 상위 그룹 id |
-| | `icon` | | `팩:이름`. 라벨 옆에 표시 |
-| | `description` | | 툴팁으로 표시 |
-| | `tags` | | 테마가 참조할 태그 |
-| nodes | `id`, `label` | O | |
-| | `icon` | | `팩:이름`. 없으면 라벨만 있는 상자 |
-| | `group` | | 속한 그룹 id |
-| | `description` | | 툴팁으로 표시 |
-| | `size` | | `sm`, `md`(기본), `lg`. 중요도에 따른 상대 크기 |
-| | `tags` | | 테마가 참조할 태그. `critical`은 기본 테마가 강조 |
-| edges | `from`, `to` | O | 노드 id. 요청을 시작하는 쪽에서 받는 쪽으로 |
-| | `label` | | 오가는 내용 |
-| | `kind` | | `sync`(기본), `async`, `data` |
-| | `tags` | | 테마가 참조할 태그 |
+| Top-level | `specitect` | yes | Format version. Always `1` |
+| | `title` | yes | Diagram title |
+| | `description` | | System description |
+| | `direction` | | `right`(default) or `down` |
+| | `groups`, `edges` | | Default is empty list |
+| | `nodes` | yes | 1 or more |
+| groups | `id`, `label` | yes | |
+| | `kind` | | `boundary`(default), `network`, `zone`, `cluster` |
+| | `parent` | | Parent group id |
+| | `icon` | | `pack:name`. Displayed next to label |
+| | `description` | | Tooltip display |
+| | `tags` | | Tags for theme reference |
+| nodes | `id`, `label` | yes | |
+| | `icon` | | `pack:name`. Box with only label if not specified |
+| | `group` | | Group id it belongs to |
+| | `description` | | Tooltip display |
+| | `size` | | `sm`, `md`(default), `lg`. Relative size based on importance |
+| | `tags` | | Tags a theme can style. The base theme highlights `critical` and gives `external` a dashed border |
+| edges | `from`, `to` | yes | Node ids, from the side that starts the request to the side that receives it |
+| | `label` | | Content being transmitted |
+| | `kind` | | `sync`(default), `async`, `data` |
+| | `tags` | | Tags for theme reference |
 
-명세에는 좌표, 픽셀 크기, 색상, 글꼴이 없다. 목록에 적은 순서가 그림에서의 순서에 반영된다.
+A spec has no coordinates, pixel sizes, colors or fonts. The order of the lists carries over to the diagram. Titles, labels and descriptions can be in any language; ids, tags and field names are English.
 
-## 검증 규칙
+## Validation Rules
 
-오류 (렌더링하지 않음):
+Errors (not rendered):
 
-- id와 태그는 `^[a-z][a-z0-9-]*$`. id는 그룹과 노드를 통틀어 유일하다.
-- `group`, `parent`는 존재하는 그룹을, `from`, `to`는 존재하는 노드를 가리킨다. 연결선은 그룹에 직접 연결할 수 없다.
-- 그룹의 `parent`는 순환하지 않는다.
-- 정의되지 않은 필드는 허용하지 않는다.
+- id and tag names follow `^[a-z][a-z0-9-]*$`. Ids must be unique across groups and nodes.
+- `group`, `parent` point to existing groups, `from`, `to` point to existing nodes. Edges cannot connect directly to groups.
+- Group's `parent` does not create cycles.
+- Unknown fields are not allowed. A value under a commonly mistaken field name (`source` for `from`) is still checked, so one run reports both problems.
 
-경고 (렌더링함. `--strict`를 쓰면 실패 처리):
+Warnings (the spec still renders; with `--strict` they fail the run):
 
-- 없는 아이콘이나 아이콘 팩. 아이콘 없이 그린다.
-- 비어 있는 그룹, 중복된 연결선.
+- Nonexistent icons or icon packs. Draw without icon.
+- Empty groups (not reported while a group reference is broken, since that is the likelier cause) and duplicate edges.
 
-모든 문제를 한 번에 알려준다. 각 항목에는 위치, 고정된 코드, 원인, 고치는 방법이 있다.
+All issues are reported at once. Each entry has location, fixed code, cause, and fix suggestion.
 
 ```
 order.specitect.yaml:5:5 error unknown-field nodes[0].name
@@ -87,20 +87,21 @@ order.specitect.yaml:12:9 error unknown-reference edges[0].to
   hint: Did you mean "order-db"?
 ```
 
-`--json`을 붙이면 같은 내용을 `{ ok, results: [{ file, ok, diagnostics: [{ severity, code, message, path, line, column, hint }] }] }` 형태로 받는다.
+With `--json`, same content is returned in `{ ok, results: [{ file, ok, diagnostics: [{ severity, code, message, path, line, column, hint }] }] }` format.
 
-오류 코드: `syntax`, `invalid-type`, `missing-field`, `unknown-field`, `invalid-value`, `invalid-id`, `invalid-tag`, `invalid-icon`, `empty-list`, `empty-value`, `duplicate-id`, `unknown-reference`, `group-cycle`.
-경고 코드: `unknown-icon`, `unknown-icon-pack`, `empty-group`, `duplicate-edge`, `invalid-theme-value`, `theme-font-size`.
+Error codes: `syntax`, `invalid-type`, `missing-field`, `unknown-field`, `invalid-value`, `invalid-id`, `invalid-tag`, `invalid-icon`, `empty-list`, `empty-value`, `duplicate-id`, `unknown-reference`, `group-cycle`.
+Warning codes: `unknown-icon`, `unknown-icon-pack`, `empty-group`, `duplicate-edge`, `invalid-theme-value`, `theme-font-size`.
 
-## LLM 작성 가이드
+## LLM Writing Guide
 
-`specitect guide`가 출력한다. 원본은 [guide.ts](../packages/specitect/src/guide.ts). 담긴 내용:
+`specitect guide` prints it. The source is [guide.ts](../packages/specitect/src/guide.ts). Contents include:
 
-1. 작업 순서: 작성, `validate`, 오류 수정, `render`
-2. 규칙: 원문에 없는 구성 요소를 지어내지 말 것, 좌표와 색을 쓰지 말 것
-3. 필드 표와 허용 값
-4. 아이콘 이름 찾는 방법과 현재 쓸 수 있는 팩
-5. 완전한 예제와 자주 하는 실수
-6. 모양을 바꾸는 방법
+1. Workflow: Write, `validate`, fix errors, `render`
+2. Rules: do not invent components that the source does not state, do not write coordinates or colors, write text in the language of the source
+3. Modeling: what to leave out, when to add a group, external systems, queues, replies, conditions and order
+4. Field tables and allowed values
+5. How to find icon names, and the packs that are loaded
+6. A complete example and common mistakes
+7. How to change the look
 
-가이드의 예제가 유효한지, 모든 필드와 허용 값이 가이드에 있는지는 테스트가 확인한다.
+Tests check that the example in the guide is valid and that every field and allowed value appears in the guide. The guide was also tried with real LLMs; see [EVAL.md](EVAL.md).

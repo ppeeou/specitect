@@ -1,53 +1,53 @@
 specitect: 1
-title: 이벤트 기반 주문 처리
-description: 비동기 연결과 한 이벤트의 여러 소비자를 보여주는 예제
+title: Event-driven order processing
+description: Asynchronous edges and several consumers of one event
 direction: right
 groups:
   - id: order-domain
-    label: 주문
+    label: Orders
   - id: consumers
-    label: 이벤트 소비자
+    label: Event consumers
 nodes:
   - id: client
-    label: 모바일 앱
+    label: Mobile app
     icon: aws:mobile-client
   - id: gateway
-    label: API 게이트웨이
+    label: API gateway
     icon: aws:api-gateway
   - id: order-api
-    label: 주문 API
+    label: Order API
     icon: aws:lambda
     group: order-domain
     size: lg
   - id: order-db
-    label: 주문 DB
+    label: Order DB
     icon: aws:dynamodb
     group: order-domain
     tags: [critical]
   - id: event-bus
-    label: 이벤트 버스
+    label: Event bus
     icon: aws:eventbridge
   - id: payment
-    label: 결제 처리
+    label: Payment
     icon: aws:lambda
     group: consumers
   - id: notification
-    label: 알림 발송
+    label: Notification
     icon: aws:lambda
     group: consumers
 edges:
   - from: client
     to: gateway
-    label: 주문 요청
+    label: place order
   - from: gateway
     to: order-api
   - from: order-api
     to: order-db
-    label: 주문 저장
+    label: save order
     kind: data
   - from: order-api
     to: event-bus
-    label: 주문 생성됨
+    label: order created
     kind: async
   - from: event-bus
     to: payment

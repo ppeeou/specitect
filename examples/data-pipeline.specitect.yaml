@@ -1,64 +1,64 @@
 specitect: 1
-title: 로그 분석 파이프라인
-description: 위에서 아래로 흐르는 배치와 긴 라벨의 줄바꿈을 보여주는 예제
+title: Log analytics pipeline
+description: Top-down layout, and a long label that wraps
 direction: down
 groups:
   - id: ingest
-    label: 수집
+    label: Ingestion
   - id: lake
-    label: 데이터 레이크
+    label: Data lake
     kind: zone
 nodes:
   - id: app-servers
-    label: 애플리케이션 서버
+    label: Application servers
     icon: aws:ec2
     group: ingest
   - id: stream
-    label: 로그 스트림
+    label: Log stream
     icon: aws:kinesis-data-streams
     group: ingest
   - id: delivery
-    label: 전송 및 형식 변환 (Parquet)
+    label: Delivery and format conversion (Parquet)
     icon: aws:data-firehose
     group: ingest
   - id: raw-bucket
-    label: 원본 로그 버킷
+    label: Raw log bucket
     icon: aws:s3-bucket
     group: lake
   - id: catalog
-    label: 데이터 카탈로그
+    label: Data catalog
     icon: aws:glue-data-catalog
     group: lake
     size: sm
   - id: query
-    label: 대화형 쿼리
+    label: Interactive query
     icon: aws:athena
   - id: dashboard
-    label: 운영 대시보드
+    label: Operations dashboard
     size: lg
 edges:
   - from: app-servers
     to: stream
-    label: 로그 전송
+    label: send logs
     kind: async
   - from: stream
     to: delivery
     kind: async
   - from: delivery
     to: raw-bucket
-    label: 5분마다 적재
+    label: load every 5 min
     kind: data
   - from: catalog
     to: raw-bucket
-    label: 스키마 수집
+    label: crawl schema
     kind: data
   - from: query
     to: raw-bucket
-    label: 스캔
+    label: scan
     kind: data
   - from: query
     to: catalog
-    label: 테이블 조회
+    label: look up tables
   - from: dashboard
     to: query
     label: SQL

@@ -86,8 +86,10 @@ Add \`--json\` to any command for machine-readable output.
 
 ## Rules
 
-- Describe only what the source material states. Do not invent components, connections or
-  technologies. If something needed is unclear, ask instead of guessing.
+- Describe only what the source material states. Do not invent components, connections,
+  technologies or protocols. If something needed is unclear, ask instead of guessing.
+- Write titles, labels and descriptions in the language of the source material, unless the
+  user asks for another. Ids, tags and field names are always English.
 - Never write coordinates, pixel sizes, colors or fonts. They are not part of the format.
 - Unknown fields are errors. Use only the fields listed below.
 - An id uses lowercase letters, digits and hyphens and starts with a letter: \`order-db\`.
@@ -96,6 +98,30 @@ Add \`--json\` to any command for machine-readable output.
 - Edges connect nodes, not groups. Point an edge to a node inside the group.
 - Direct an edge from the side that initiates the call to the side that receives it.
 - Order matters: elements appear in the diagram roughly in the order they are listed.
+  List nodes in the order a request travels, starting with whoever starts it.
+
+## Modeling
+
+- **Left out on purpose:** leave out anything the source calls undecided, optional, future or
+  out of scope, and anything that is not architecture (schedules, people, costs). Say what you
+  left out when you report back.
+- **When you cannot ask:** leave the unclear part out, and report the question and every
+  assumption you made.
+- **Groups:** add a group only for a boundary the source names (a VPC, a subnet, a cluster, a
+  region, a team). Do not wrap everything in a provider box such as "AWS" unless the source does.
+- **Outside every group:** users, third-party systems and global services (DNS, CDN) take no
+  \`group\`. Tag third-party systems with \`external\`.
+- **Queues, topics and event buses:** edges follow the message: producer to queue, queue to
+  consumer, both \`async\`, even though the consumer is the one that polls.
+- **Responses:** draw one edge per interaction, in the direction of the request. Do not add a
+  second edge for the reply. A later call in the other direction (a webhook, a callback, an
+  answer posted back) is its own interaction and gets its own edge.
+- **Direction:** \`right\` suits request flows, \`down\` suits pipelines.
+- **Conditions and order:** put them in edge labels, such as \`on failover\` or \`1. check cache\`.
+- **What must be visible:** a \`description\` is only a tooltip, so it is missing from images and
+  print. Put what matters in the label: \`Order DB (Aurora)\`.
+- **No icon exists:** many products (most SaaS and third-party APIs) have no icon. Leave \`icon\`
+  out; a labeled box is the expected result.
 
 ## Format
 
@@ -126,8 +152,8 @@ Write the sections in this order: groups, then nodes, then edges.
 | \`tags\` | no | List of words a theme can style |
 
 Kinds: \`network\` for a VPC or virtual network, \`zone\` for a subnet or availability zone,
-\`cluster\` for a Kubernetes or compute cluster, \`boundary\` for anything else (a team, a domain,
-an account, a namespace).
+\`cluster\` for a Kubernetes or compute cluster, \`boundary\` for anything else (a region, an
+account, a namespace, a team, a domain).
 
 ### nodes: the components
 
@@ -139,7 +165,7 @@ an account, a namespace).
 | \`group\` | no | Id of the group the node is inside |
 | \`description\` | no | What the component does. Shown as a tooltip |
 | \`size\` | no | ${list(NODE_SIZES)}. Default \`md\`. Use \`lg\` for the main components, \`sm\` for minor ones |
-| \`tags\` | no | List of words a theme can style. \`critical\` is highlighted by default |
+| \`tags\` | no | List of words a theme can style. By default \`critical\` is highlighted and \`external\` gets a dashed border |
 
 ### edges: the connections
 
@@ -151,13 +177,15 @@ an account, a namespace).
 | \`kind\` | no | ${list(EDGE_KINDS)}. Default \`sync\` |
 | \`tags\` | no | List of words a theme can style |
 
-Kinds: \`sync\` for a request that waits for a response, \`async\` for messages and events,
-\`data\` for reads and writes to a data store.
+Kinds: \`sync\` for a request that waits for a response, \`async\` for messages, events,
+scheduled triggers and replication, \`data\` for reads and writes to a data store.
 
 ## Icons
 
 Find icon names with \`specitect icons <words>\`, for example \`specitect icons queue\`.
-Use a name exactly as printed. An unknown icon is a warning and the node is drawn without one.
+Use a name exactly as printed; the short aliases it prints, such as \`aws:sqs\`, are valid too.
+An unknown icon is a warning and the node is drawn without one.
+A folder of your own SVG files can be added with \`--icons <dir>=<prefix>\`; \`logo.svg\` becomes \`<prefix>:logo\`.
 
 ${packs}
 
@@ -175,6 +203,8 @@ ${GUIDE_EXAMPLE}${FENCE}
 | \`parent\` on a node | Use \`group\`. \`parent\` is for groups |
 | \`id: OrderDB\` or \`id: order_db\` | \`id: order-db\` |
 | An edge to a group id | Point it to a node inside the group |
+| A second edge for the reply to a request | Remove it. One edge per interaction |
+| An "AWS" or "Cloud" group the source never mentions | Remove the group |
 | \`x\`, \`y\`, \`width\`, \`color\`, \`style\` | Remove. Use \`size\`, \`tags\` and a theme |
 | A node for something the source never mentions | Remove it, or ask |
 

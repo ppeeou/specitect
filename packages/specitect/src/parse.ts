@@ -103,7 +103,7 @@ interface Issue {
 /** A diagnostic that also says which missing field it already explains. */
 type Structural = Diagnostic & { explains?: string };
 
-function structural(issue: Issue, data: unknown, locate: Locate): Structural[] {
+function structural(issue: Issue, data: unknown, locate: Locate, icons: IconRegistry | undefined): Structural[] {
   const path = issue.path.filter((s): s is string | number => typeof s !== 'symbol');
   const last = path[path.length - 1];
   const value = valueAt(data, path);
@@ -173,12 +173,15 @@ function structural(issue: Issue, data: unknown, locate: Locate): Structural[] {
 
   if (issue.code === 'invalid_format' && typeof value === 'string') {
     if (last === 'icon') {
+      const found = icons?.search(value, 3).map((match) => match.ref) ?? [];
       return [
         {
           ...base,
           code: 'invalid-icon',
           message: `Invalid icon reference "${value}".`,
-          hint: 'Use "pack:name", for example "aws:lambda". Find names with: specitect icons <query>',
+          hint: found.length
+            ? `An icon is written "pack:name". Did you mean ${quoteList(found)}?`
+            : 'Use "pack:name", for example "aws:lambda". Find names with: specitect icons <query>. If no icon fits, remove the field.',
         },
       ];
     }
@@ -214,6 +217,18 @@ function entries(data: Obj, key: string): Entry[] {
   return list.flatMap((value, index) => (isObj(value) ? [{ value, index }] : []));
 }
 
+/**
+ * Reads a field, also under the wrong names people use for it ("source" for "from").
+ * The wrong name is reported separately; reading through it lets one run report what is wrong with the value too.
+ */
+function read(entry: Obj, level: Level, name: string): { key: string; value: unknown } {
+  if (entry[name] !== undefined) return { key: name, value: entry[name] };
+  for (const [alias, real] of Object.entries(FIELD_ALIASES[level])) {
+    if (real === name && entry[alias] !== undefined) return { key: alias, value: entry[alias] };
+  }
+  return { key: name, value: undefined };
+}
+
 /** Checks that need the whole document: unique ids, references, cycles. */
 function semantic(data: Obj, locate: Locate, icons: IconRegistry | undefined): Diagnostic[] {
   const out: Diagnostic[] = [];
@@ -238,7 +253,7 @@ function semantic(data: Obj, locate: Locate, icons: IconRegistry | undefined): D
           message: `Duplicate id "${id}".`,
           path: pathString(path),
           ...locate(path),
-          hint: `Already used by ${pathString(first)}${line ? ` on line ${line}` : ''}. Ids must be unique across groups and nodes.`,
+          hint: `Already used by ${pathString(first)}${line ? ` on line ${line}` : ''}. Ids must be unique across groups and nodes: give this one a new id and use it in the edges that mean this element.`,
         });
       } else {
         firstSeen.set(id, path);
@@ -247,17 +262,32 @@ function semantic(data: Obj, locate: Locate, icons: IconRegistry | undefined): D
     }
   }
 
+  const parentOf = new Map<string, string>();
+  const groupOfNode = new Map<string, string>();
+  const nodesInside = (group: string): string[] =>
+    [...groupOfNode].flatMap(([node, own]) => {
+      for (let g: string | undefined = own, depth = 0; g !== undefined && depth < 50; g = parentOf.get(g), depth++) {
+        if (g === group) return [node];
+      }
+      return [];
+    });
+
+  // A mistyped group reference leaves its target looking empty, so "empty group" would mislead.
+  let brokenGroupReference = false;
   const reference = (path: Path, target: unknown, wanted: 'group' | 'node') => {
     if (typeof target !== 'string') return false;
     const [ids, others] = wanted === 'group' ? [groupIds, nodeIds] : [nodeIds, groupIds];
     if (ids.has(target)) return true;
+    if (wanted === 'group') brokenGroupReference = true;
     let hint: string;
     const typo = closest(target, ids);
     if (others.has(target)) {
-      hint =
-        wanted === 'node'
-          ? `"${target}" is a group. Edges connect nodes, so point to a node inside the group.`
-          : `"${target}" is a node. This field must name an entry of "groups".`;
+      if (wanted === 'node') {
+        const inside = nodesInside(target);
+        hint = `"${target}" is a group. Edges connect nodes, so point to a node inside it${inside.length ? `: ${quoteList(inside.slice(0, 6))}` : ''}.`;
+      } else {
+        hint = `"${target}" is a node. This field must name an entry of "groups".`;
+      }
     } else if (typo) {
       hint = `Did you mean "${typo}"?`;
     } else if (ids.size > 0) {
@@ -276,18 +306,20 @@ function semantic(data: Obj, locate: Locate, icons: IconRegistry | undefined): D
     return false;
   };
 
-  const parentOf = new Map<string, string>();
   const usedGroups = new Set<string>();
   for (const { value, index } of groups) {
-    if (value.parent === undefined) continue;
-    if (reference(['groups', index, 'parent'], value.parent, 'group') && typeof value.id === 'string') {
-      parentOf.set(value.id, value.parent as string);
-      usedGroups.add(value.parent as string);
+    const parent = read(value, 'groups', 'parent');
+    if (parent.value === undefined) continue;
+    if (reference(['groups', index, parent.key], parent.value, 'group') && typeof value.id === 'string') {
+      parentOf.set(value.id, parent.value as string);
+      usedGroups.add(parent.value as string);
     }
   }
   for (const { value, index } of nodes) {
-    if (value.group !== undefined && reference(['nodes', index, 'group'], value.group, 'group')) {
-      usedGroups.add(value.group as string);
+    const group = read(value, 'nodes', 'group');
+    if (group.value !== undefined && reference(['nodes', index, group.key], group.value, 'group')) {
+      usedGroups.add(group.value as string);
+      if (typeof value.id === 'string') groupOfNode.set(value.id, group.value as string);
     }
   }
 
@@ -316,10 +348,12 @@ function semantic(data: Obj, locate: Locate, icons: IconRegistry | undefined): D
 
   const seenEdges = new Map<string, number>();
   for (const { value, index } of edges) {
-    const fromOk = reference(['edges', index, 'from'], value.from, 'node');
-    const toOk = reference(['edges', index, 'to'], value.to, 'node');
+    const from = read(value, 'edges', 'from');
+    const to = read(value, 'edges', 'to');
+    const fromOk = reference(['edges', index, from.key], from.value, 'node');
+    const toOk = reference(['edges', index, to.key], to.value, 'node');
     if (!fromOk || !toOk) continue;
-    const key = JSON.stringify([value.from, value.to, value.label ?? null]);
+    const key = JSON.stringify([from.value, to.value, value.label ?? null]);
     const first = seenEdges.get(key);
     if (first === undefined) {
       seenEdges.set(key, index);
@@ -327,16 +361,16 @@ function semantic(data: Obj, locate: Locate, icons: IconRegistry | undefined): D
       out.push({
         severity: 'warning',
         code: 'duplicate-edge',
-        message: `Edge from "${String(value.from)}" to "${String(value.to)}" repeats edges[${first}].`,
+        message: `Edge from "${String(from.value)}" to "${String(to.value)}" repeats edges[${first}].`,
         path: pathString(['edges', index]),
         ...locate(['edges', index]),
-        hint: 'Remove the duplicate, or give the edges different labels.',
+        hint: 'Remove the duplicate, or set a different "label" on each edge.',
       });
     }
   }
 
   for (const { value, index } of groups) {
-    if (typeof value.id === 'string' && groupIds.has(value.id) && !usedGroups.has(value.id)) {
+    if (!brokenGroupReference && typeof value.id === 'string' && groupIds.has(value.id) && !usedGroups.has(value.id)) {
       out.push({
         severity: 'warning',
         code: 'empty-group',
@@ -351,10 +385,11 @@ function semantic(data: Obj, locate: Locate, icons: IconRegistry | undefined): D
   if (icons) {
     for (const [key, list] of [['groups', groups], ['nodes', nodes]] as const) {
       for (const { value, index } of list) {
-        const ref = value.icon;
+        const field = read(value, key, 'icon');
+        const ref = field.value;
         if (typeof ref !== 'string' || !ICON_PATTERN.test(ref) || icons.resolve(ref)) continue;
         const prefix = ref.slice(0, ref.indexOf(':'));
-        const path: Path = [key, index, 'icon'];
+        const path: Path = [key, index, field.key];
         const common = { severity: 'warning' as const, path: pathString(path), ...locate(path) };
         if (!icons.hasPack(prefix)) {
           const available = icons.prefixes();
@@ -420,7 +455,7 @@ export function parse(source: string, options: ParseOptions = {}): ParseResult {
   const result = specSchema.safeParse(data);
   const diagnostics: Diagnostic[] = [];
   if (!result.success) {
-    const found = result.error.issues.flatMap((issue) => structural(issue as unknown as Issue, data, locate));
+    const found = result.error.issues.flatMap((issue) => structural(issue as unknown as Issue, data, locate, options.icons));
     // "name" instead of "label" is one mistake, so report it once: drop the "label is missing" that it explains.
     const explained = new Set(found.flatMap((d) => (d.explains ? [d.explains] : [])));
     for (const { explains: _explains, ...diagnostic } of found) {

@@ -81,9 +81,11 @@ test('guide, schema, theme and icons print usable output', () => {
 });
 
 test('wrong usage exits 2 with a message', () => {
-  for (const args of [['nope'], ['render'], ['render', 'missing.yaml'], ['render', '-', '--theme', 'missing.css'], ['render', '-', '--scale', '0']]) {
+  const cases = [['nope'], ['render'], ['render', 'missing.yaml'], ['render', '-', '--theme', 'missing.css'], ['render', '-', '--scale', '0'], ['icons', 'x', '--icons', '/dev/null=x']];
+  for (const args of cases) {
     const r = run(args, VALID);
     assert.equal(r.code, 2, args.join(' '));
     assert.match(r.err, /^specitect: /);
+    assert.ok(!/\n\s+at /.test(r.err), `${args.join(' ')} prints a stack trace`);
   }
 });

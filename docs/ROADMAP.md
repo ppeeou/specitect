@@ -1,36 +1,35 @@
-# 로드맵
+# Roadmap
 
-## 완료 (2026-12-27)
+## Done (2026-12-27)
 
-- [x] M0. 프로젝트 구성: pnpm workspace, TypeScript, 테스트, MIT 라이선스
-- [x] M1. 명세에서 SVG까지: 스키마, 검증과 오류 메시지, 글자 폭 추정, ELK 레이아웃, SVG 렌더링, CLI `validate`·`render`
-- [x] M2. 에셋과 테마: AWS·Kubernetes 아이콘 팩과 별칭, 자체 아이콘 폴더, CSS 테마와 크기 변수, 기본·다크·회사 예시 테마
-- [x] M3 일부. CLI `guide`·`schema`·`icons`·`theme`, `--json` 출력
+- [x] M0. Project setup: pnpm workspace, TypeScript, tests, MIT license
+- [x] M1. Spec to SVG: schema, validation and messages, text width estimate, ELK layout, SVG rendering, CLI `validate` and `render`
+- [x] M2. Assets and themes: AWS and Kubernetes icon packs with aliases, own icon folders, CSS themes with size variables, default, dark and example company themes
+- [x] M3. LLM guide: CLI `guide`, `schema`, `icons`, `theme`, `--json` output, and an evaluation with real LLMs ([EVAL.md](EVAL.md))
+- [x] Examples: nine specs, four of them written by an LLM from a planning document
 
-확인한 것: 예제 4개가 테마 4종(기본, 다크, 크게, 작게)에서 겹침과 넘침 없이 그려진다(테스트). 기본, 다크, 회사 테마 결과는 눈으로도 확인했다. 같은 입력은 같은 SVG를 만든다.
+Verified: every example renders without overlap or overflow in four themes (tests). The default, dark and company themes were also checked by eye. The same input gives the same SVG.
 
-## 다음
+## Next
 
-### M3 나머지. LLM 가이드 검증
-- [ ] 자유 형식 기획서 여러 개를 준비해, 가이드만 받은 LLM이 만든 명세를 평가한다
+### M4. Getting ready to publish
+- [ ] Run the repair test again with the revised error messages (see EVAL.md, "Not verified")
+- [ ] Evaluate with models from other vendors and with briefs not written by the guide's author
+- [ ] Layout quality of large diagrams (30 nodes and more). Diagrams with six nested groups are already about 2300 px wide for 10 nodes
+- [ ] A label can cover a neighbouring edge when edges run close together ("look up tables" in `data-pipeline`)
+- [ ] A node outside a group that both calls into the group and is called from it gets a line around the whole diagram (`serverless-thumbnails`, CloudFront to web app)
+- [ ] Confirm the core runs in a browser (bundle `index.ts`)
+- [ ] CSS collisions when diagrams with different themes are inlined in one page
+- [ ] Test on Windows and Linux. Set up CI
+- [ ] Check the name and trademarks again, then publish to GitHub and npm with the user's approval
 
-완료 기준: 만든 명세가 검증을 통과하고, 원문에 없는 구성 요소가 없다. 실패 사례는 가이드나 오류 힌트를 고쳐 반영한다. **아직 실제 LLM으로 시험하지 않았다.**
-
-### M4. 공개 준비
-- [ ] 예제 추가: 서버리스, RAG, 멀티 리전, 마이크로서비스
-- [ ] 큰 다이어그램(노드 30개 이상)에서 배치 품질 확인
-- [ ] 연결선이 촘촘할 때 라벨이 옆 연결선을 가리는 문제 (`data-pipeline` 예제의 "테이블 조회")
-- [ ] 브라우저에서 코어가 동작하는지 확인 (번들러로 `index.ts` 묶기)
-- [ ] 한 페이지에 테마가 다른 그림을 인라인으로 여러 개 넣을 때의 CSS 충돌 해결
-- [ ] Windows, Linux에서 테스트. CI 구성
-- [ ] 이름과 상표 재확인, 사용자 승인 후 GitHub 공개와 npm 배포
-
-### 이후 검토
-- 양방향 연결, 그룹에 직접 연결하기
-- PNG 출력 (그림을 직접 볼 수 있는 에이전트용)
-- MCP 서버: `guide`, `validate`, `render`, `icons`를 도구로 제공
-- 자유롭게 고칠 수 있는 자체 아이콘 세트. 추상화된 계층을 그릴 때 필요할 수 있다. 설계 메모는 [ASSETS.md](ASSETS.md)
-- 하나의 명세에서 여러 뷰 만들기. 추상 계층과 구체 계층을 연결하는 방법과 함께 설계
-- 어두운 테마에서 아이콘 자동 교체 (`-dark` 변형)
-- GCP, Azure 아이콘 팩
-- 웹 에디터
+### Later
+- PNG output. Two of six evaluation agents converted the SVG to PNG on their own to look at it, and `--flatten` does not help with macOS `sips`
+- MCP server exposing `guide`, `validate`, `render` and `icons` as tools
+- An own, freely modifiable icon set for abstract layers. Design notes in [ASSETS.md](ASSETS.md)
+- Several views from one spec, designed together with linking abstract and concrete layers
+- Edges in both directions, edges to a group
+- A way to mark planned or undecided elements (asked for by three evaluation agents)
+- Automatic `-dark` icon variants in dark themes
+- GCP and Azure icon packs
+- Web editor
