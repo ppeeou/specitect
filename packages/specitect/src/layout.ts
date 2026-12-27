@@ -3,7 +3,7 @@ import type { ElkExtendedEdge, ElkNode } from 'elkjs/lib/elk-api.js';
 import type { Diagnostic } from './diagnostics.ts';
 import type { Icon, IconRegistry } from './icons.ts';
 import { textWidth, wrapText } from './measure.ts';
-import { ROLE_PACK } from './schema.ts';
+import { MARKER_COLORS, ROLE_PACK } from './schema.ts';
 import type { Spec, SpecEdge, SpecGroup, SpecNode } from './schema.ts';
 import type { Theme } from './theme.ts';
 
@@ -43,6 +43,17 @@ export interface NodeLayout extends Box {
   sublabel?: TextBlock;
   /** For a numeric `count`: the "x3" badge on the corner of the front card. */
   badge?: { box: Box; text: TextBlock };
+  /** Dots on the top border of the card, one per marker the node carries. */
+  markers: MarkerDot[];
+}
+
+/** `index` is 1 to MARKER_COLORS and picks the color; it follows the order of the spec's markers. */
+export interface MarkerDot {
+  id: string;
+  index: number;
+  cx: number;
+  cy: number;
+  r: number;
 }
 
 export interface GroupLayout extends Box {
@@ -63,7 +74,13 @@ export interface EdgeLayout {
   label?: { box: Box; text: TextBlock; step?: { cx: number; cy: number; r: number; text: TextBlock } };
 }
 
+export interface LegendItem extends MarkerDot {
+  label: TextBlock;
+}
+
 export interface Layout {
+  /** What each marker color stands for, in a row below the diagram. Empty without markers. */
+  legend: LegendItem[];
   /** Problems that only show once everything is placed, such as a label with no free spot. */
   diagnostics: Diagnostic[];
   width: number;
@@ -639,10 +656,45 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
     })
     .sort((a, b) => a.depth - b.depth);
 
+  const markerIndex = new Map(spec.markers.map((marker, i) => [marker.id, (i % MARKER_COLORS) + 1]));
+  const dot = 5;
   const nodes: NodeLayout[] = spec.nodes.map((node) => {
     const box = boxes.get(node.id)!;
-    return { node: nodeById.get(node.id)!, ...shift(box, 0, 0), ...place(box, measuredNodes.get(node.id)!) };
+    const placed = place(box, measuredNodes.get(node.id)!);
+    // Dots sit on the top border, so they cover nothing inside the node.
+    const markers = node.markers.map((id, i) => ({ id, index: markerIndex.get(id) ?? 1, cx: round(placed.card.x + 12 + i * (2 * dot + 3)), cy: round(placed.card.y), r: dot }));
+    return { node: nodeById.get(node.id)!, ...shift(box, 0, 0), ...placed, markers };
   });
+
+  // The legend: one dot and label per marker, in a row under everything else, wrapped to the width.
+  const legend: LegendItem[] = [];
+  let legendRight = 0;
+  let legendBottom = 0;
+  if (spec.markers.length > 0) {
+    const fontSize = t.edgeFontSize;
+    const lineHeight = fontSize * t.lineHeight;
+    const limit = Math.max((result.width ?? 0) - pad, 240);
+    let x = pad;
+    let y = (looseBottom > 0 ? looseBottom - pad : (result.height ?? 0) - pad + dy) + t.gap;
+    for (const marker of spec.markers) {
+      const width = 2 * dot + 6 + textWidth(marker.label, fontSize, t.textWidthFactor);
+      if (x > pad && x + width > limit) {
+        x = pad;
+        y += lineHeight + 8;
+      }
+      legend.push({
+        id: marker.id,
+        index: markerIndex.get(marker.id)!,
+        cx: round(x + dot),
+        cy: round(y + lineHeight / 2),
+        r: dot,
+        label: { lines: [marker.label], x: round(x + 2 * dot + 6), y: round(y + baseline(lineHeight, fontSize)), fontSize, lineHeight, anchor: 'start' },
+      });
+      legendRight = Math.max(legendRight, x + width + pad);
+      x += width + 18;
+      legendBottom = y + lineHeight + pad;
+    }
+  }
 
   const routed = new Map<string, ElkExtendedEdge>();
   const collectEdges = (node: ElkNode) => {
@@ -748,9 +800,10 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
 
   const titleWidth = textWidth(spec.title, titleFont, t.textWidthFactor) * 1.06 + 2 * pad;
   return {
+    legend,
     diagnostics,
-    width: Math.ceil(Math.max(result.width ?? 0, titleWidth, looseRight)),
-    height: Math.ceil(Math.max((result.height ?? 0) + dy, looseBottom)),
+    width: Math.ceil(Math.max(result.width ?? 0, titleWidth, looseRight, legendRight)),
+    height: Math.ceil(Math.max((result.height ?? 0) + dy, looseBottom, legendBottom)),
     title,
     groups,
     nodes,

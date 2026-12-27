@@ -157,6 +157,25 @@ test('a node that nothing connects to sits below the diagram, not beside the ent
   assertSound(layout, 'loose node');
 });
 
+test('markers are dots on the node and a legend below the diagram', async () => {
+  const source = VALID.replace('nodes:\n', 'markers:\n  - id: az-a\n    label: Zone A\n  - id: team\n    label: Payments team\nnodes:\n')
+    .replace('label: API', 'label: API\n    markers: [az-a, team]')
+    .replace('label: Order DB', 'label: Order DB\n    markers: [team]');
+  const plain = await render(specOf(VALID));
+  const { layout, svg } = await render(specOf(source));
+  const [api, db] = layout.nodes;
+  assert.deepEqual(api!.markers.map((m) => [m.id, m.index]), [['az-a', 1], ['team', 2]]);
+  assert.deepEqual(db!.markers.map((m) => [m.id, m.index]), [['team', 2]]);
+  for (const m of api!.markers) assert.ok(Math.abs(m.cy - api!.card.y) < 0.01 && m.cx > api!.card.x && m.cx < api!.card.x + api!.card.width, 'on the top border of the card');
+  assert.deepEqual(layout.legend.map((item) => item.label.lines[0]), ['Zone A', 'Payments team']);
+  const lowest = Math.max(...layout.nodes.map((n) => n.y + n.height), ...layout.groups.map((g) => g.y + g.height));
+  for (const item of layout.legend) assert.ok(item.cy - item.r >= lowest && item.cy + item.r <= layout.height, 'the legend is below the diagram and on the canvas');
+  assert.ok(layout.height > plain.layout.height);
+  assert.equal(api!.width, plain.layout.nodes[0]!.width, 'markers do not change the size of a node');
+  assert.equal((svg.match(/<circle class="sp-marker"/g) ?? []).length, 5);
+  assert.deepEqual(plain.layout.legend, []);
+});
+
 test('count: many draws the stack without a number', async () => {
   const { layout, svg } = await render(specOf(VALID.replace('label: API', 'label: API\n    count: many')));
   assert.equal(layout.nodes[0]!.badge, undefined);

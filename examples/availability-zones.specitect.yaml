@@ -1,0 +1,83 @@
+# Two boundaries at once. The subnets are groups; the availability zones and the owning teams
+# cut across them, so they are markers: a colored dot on each node and a legend.
+specitect: 1
+title: Checkout across two availability zones
+direction: right
+groups:
+  - id: vpc
+    label: VPC
+    kind: network
+  - id: public-subnet
+    label: Public subnets
+    kind: zone
+    parent: vpc
+  - id: private-subnet
+    label: Private subnets
+    kind: zone
+    parent: vpc
+markers:
+  - id: az-a
+    label: Availability zone A
+  - id: az-c
+    label: Availability zone C
+  - id: team-platform
+    label: Platform team
+  - id: team-payments
+    label: Payments team
+nodes:
+  - id: customer
+    label: Customer
+    role: user
+  - id: load-balancer
+    label: Load balancer
+    sublabel: ALB
+    icon: aws:alb
+    group: public-subnet
+    markers: [az-a, az-c, team-platform]
+  - id: checkout
+    label: Checkout service
+    sublabel: ECS Fargate
+    icon: aws:fargate
+    group: private-subnet
+    size: lg
+    count: 4
+    markers: [az-a, az-c, team-payments]
+  - id: db-primary
+    label: Orders DB
+    sublabel: Aurora writer
+    icon: aws:aurora
+    group: private-subnet
+    markers: [az-a, team-payments]
+    tags: [critical]
+  - id: db-replica
+    label: Orders DB
+    sublabel: Aurora reader
+    icon: aws:aurora
+    group: private-subnet
+    markers: [az-c, team-payments]
+  - id: cache
+    label: Session cache
+    sublabel: ElastiCache
+    icon: aws:elasticache
+    group: private-subnet
+    markers: [az-a, team-platform]
+edges:
+  - from: customer
+    to: load-balancer
+  - from: load-balancer
+    to: checkout
+  - from: checkout
+    to: db-primary
+    label: write
+    kind: data
+  - from: checkout
+    to: db-replica
+    label: read
+    kind: data
+  - from: checkout
+    to: cache
+    kind: data
+  - from: db-primary
+    to: db-replica
+    label: replication
+    kind: async

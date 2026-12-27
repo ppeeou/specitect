@@ -39,6 +39,7 @@ edges:
 | | `description` | | System description |
 | | `direction` | | `right`(default) or `down` |
 | | `groups`, `edges` | | Default is empty list |
+| | `markers` | | A second boundary that cuts across the groups: `id` and `label` each. See "Markers" |
 | | `views` | | Several diagrams from this one spec. See "Views" |
 | | `nodes` | yes | 1 or more |
 | groups | `id`, `label` | yes | |
@@ -54,6 +55,7 @@ edges:
 | | `group` | | Group id it belongs to |
 | | `description` | | Tooltip display |
 | | `size` | | `sm`, `md`(default), `lg`. Relative size based on importance |
+| | `markers` | | Ids of the markers the node carries |
 | | `count` | | Number of identical instances, 2 or more, or `many` when the source gives no number. Drawn as a stack of cards, with a badge for a number |
 | | `tags` | | Tags a theme can style. The base theme highlights `critical`, gives `external` a dashed border and draws `planned` faded |
 | edges | `from`, `to` | yes | Ids of nodes, or of groups when the edge concerns everything in the group. From the side that starts the request to the side that receives it |
@@ -64,6 +66,23 @@ edges:
 | | `tags` | | Tags for theme reference |
 
 A spec has no coordinates, pixel sizes, colors or fonts. The order of the lists carries over to the diagram. Titles, labels and descriptions can be in any language; ids, tags and field names are English.
+
+## Markers
+
+Groups are a tree: a node is in one group. For a second boundary that cuts across them, such as an availability zone across subnets or the team that owns a component, define markers and list them on the nodes:
+
+```yaml
+markers:
+  - id: az-a
+    label: Availability zone A
+nodes:
+  - id: db
+    label: Orders DB
+    group: private-subnet
+    markers: [az-a]
+```
+
+A marker is drawn as a colored dot on the top border of each node that carries it, and a legend under the diagram says what each color stands for. The base theme has eight colors; a ninth marker starts again at the first. See [examples/availability-zones.specitect.yaml](../examples/availability-zones.specitect.yaml).
 
 ## Views
 
@@ -112,7 +131,7 @@ order.specitect.yaml:12:9 error unknown-reference edges[0].to
 With `--json`, same content is returned in `{ ok, results: [{ file, ok, diagnostics: [{ severity, code, message, path, line, column, hint }] }] }` format.
 
 Error codes: `syntax`, `invalid-type`, `missing-field`, `unknown-field`, `invalid-value`, `invalid-id`, `invalid-tag`, `invalid-icon`, `empty-list`, `empty-value`, `duplicate-id`, `unknown-reference`, `edge-inside-group`, `unknown-view`, `empty-view`, `group-cycle`.
-Warning codes: `unknown-icon`, `unknown-icon-pack`, `unknown-role`, `empty-group`, `duplicate-edge`, `label-overlap`, `too-wide`, `compact-wider`, `png-emoji`, `invalid-theme-value`, `theme-font-size`, `unknown-theme-variable`, `theme-unscoped-rule`.
+Warning codes: `unknown-icon`, `unknown-icon-pack`, `unknown-role`, `unused-marker`, `empty-group`, `duplicate-edge`, `label-overlap`, `too-wide`, `compact-wider`, `png-emoji`, `invalid-theme-value`, `theme-font-size`, `unknown-theme-variable`, `theme-unscoped-rule`.
 
 ## LLM Writing Guide
 

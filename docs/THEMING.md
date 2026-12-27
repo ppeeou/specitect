@@ -73,6 +73,7 @@ Notes:
 | `--sp-group-boundary`, `--sp-group-network`, `--sp-group-zone`, `--sp-group-cluster` | Border and label color per group kind |
 | `--sp-edge`, `--sp-edge-data`, `--sp-edge-label-bg` | Edge |
 | `--sp-critical` | Highlight color for `critical` tag |
+| `--sp-marker-1` to `--sp-marker-8` | Colors of the markers, in the order the spec lists them |
 
 ## Element Selection
 
@@ -84,6 +85,7 @@ When variables aren't enough, use standard CSS rules. All rules must start with 
 | Background, title | `.sp-bg`, `.sp-title` | |
 | Group | `.sp-group` > `.sp-group-box`; and a second `.sp-group`, drawn above the edges, > `.sp-group-label-bg`, `.sp-group-label`, `.sp-icon` | `data-id`, `data-kind`, `data-depth`, `data-tags` |
 | Node | `.sp-node` > `.sp-node-box`, `.sp-label`, `.sp-sublabel`, `.sp-icon`; for `count` also `.sp-node-stack`, `.sp-count-bg`, `.sp-count-text` | `data-id`, `data-size`, `data-icon`, `data-group`, `data-count`, `data-tags` |
+| Marker | `.sp-marker` (a dot on a node and in the legend), `.sp-legend` > `.sp-legend-label` | `data-marker`, `data-index`; nodes carry `data-markers` |
 | Edge | `.sp-edge` > `.sp-edge-line`, `.sp-edge-arrow`, `.sp-edge-label`, `.sp-edge-label-bg`; for `step` also `.sp-step-badge`, `.sp-step` | `data-from`, `data-to`, `data-kind`, `data-bidirectional`, `data-tags` |
 
 ```css

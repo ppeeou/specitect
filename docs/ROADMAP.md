@@ -28,7 +28,7 @@ Verified: every example renders in four themes without overlap or overflow, with
 
 ### Expressiveness
 - [x] Text that is visible in an image (`sublabel`), replica counts (`count`), a numbered flow (`step`), edges in both directions (`bidirectional`), edges that end at a group
-- [ ] Overlapping boundaries: a node in an availability zone and a subnet, or in a team and a subnet. Groups are a tree, and the layout relies on that, so this needs a different model for the second boundary (for example a colored band or a tag drawn as a marker) rather than a second group
+- [x] Overlapping boundaries: `markers` put a second boundary (an availability zone across subnets, the owning team) on nodes as colored dots with a legend. Groups stay a tree
 
 ### M4. Getting ready to publish
 - [ ] Evaluate with models from other vendors and with briefs not written by the guide's author

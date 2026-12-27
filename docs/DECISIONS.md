@@ -46,6 +46,7 @@ How "the language is chosen where the library is used" is read: text in a spec (
 | Width | Tight default spacing, labeled edges share the layer gap, a compact layout where groups run across the flow, and `--max-width`, which picks the first arrangement that fits | Nested groups make a left-to-right diagram wide, and ELK alone can neither fold it nor turn the groups. See ARCHITECTURE.md |
 | Visible detail | `sublabel`, `count` and `step` are fields, not label text | Labels had grown long because `description` is invisible in an image, and numbers written in labels cannot be styled or checked |
 | Abstract and concrete | One spec with `role` on nodes and a list of `views`; a view chooses role or product icons and what to hide | Two separate specs drift apart. A hidden node is stepped over rather than cut out, because the things worth hiding in a logical view (load balancers, NAT) sit in the middle of the flow |
+| A second boundary | `markers`: a colored dot on the node and a legend | Groups are a tree and the layout relies on it, so an availability zone across subnets cannot be a second box |
 | Planned items | A `planned` tag, drawn faded | Leaving undecided items out hid the fact that a decision is pending |
 | Agent access | A CLI and an MCP server with the same steps and the same text output | Agents with a shell use the CLI; agents without one use the tools. One wording to evaluate |
 | Packages | pnpm workspace, five packages | Core and icons have different licenses |

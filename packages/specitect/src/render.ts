@@ -227,9 +227,10 @@ export function toSvg(spec: Spec, layout: Layout, theme: Theme, options: Pick<Re
     const role = n.node.role ? ` data-role="${n.node.role}"` : '';
     const group = n.node.group ? ` data-group="${n.node.group}"` : '';
     const count = n.node.count === undefined ? '' : ` data-count="${n.node.count}"`;
+    const marked = n.node.markers.length ? ` data-markers="${n.node.markers.join(' ')}"` : '';
     const rx = num(t.nodeRadius * scaleOf);
     const c = n.card;
-    out.push(`<g class="sp-node" data-id="${n.node.id}" data-size="${n.node.size}"${icon}${role}${group}${count}${dataTags(n.node.tags)}>`);
+    out.push(`<g class="sp-node" data-id="${n.node.id}" data-size="${n.node.size}"${icon}${role}${group}${count}${marked}${dataTags(n.node.tags)}>`);
     if (n.node.description) out.push(`<title>${esc(n.node.description)}</title>`);
     if (n.node.count !== undefined) {
       // Identical instances: cards behind the front one, farthest first.
@@ -237,6 +238,7 @@ export function toSvg(spec: Spec, layout: Layout, theme: Theme, options: Pick<Re
       for (const k of [2, 1]) out.push(`<rect class="sp-node-stack" x="${num(c.x + k * step)}" y="${num(c.y - k * step)}" width="${num(c.width)}" height="${num(c.height)}" rx="${rx}"/>`);
     }
     out.push(`<rect class="sp-node-box" x="${num(c.x)}" y="${num(c.y)}" width="${num(c.width)}" height="${num(c.height)}" rx="${rx}"/>`);
+    for (const m of n.markers) out.push(`<circle class="sp-marker" data-marker="${m.id}" data-index="${m.index}" cx="${num(m.cx)}" cy="${num(m.cy)}" r="${num(m.r)}"/>`);
     if (n.icon) out.push(image(n.icon));
     out.push(text('sp-label', n.label));
     if (n.sublabel) out.push(text('sp-sublabel', n.sublabel));
@@ -247,6 +249,14 @@ export function toSvg(spec: Spec, layout: Layout, theme: Theme, options: Pick<Re
     out.push('</g>');
   }
   out.push('</g>');
+
+  if (layout.legend.length > 0) {
+    out.push('<g class="sp-legend">');
+    for (const item of layout.legend) {
+      out.push(`<circle class="sp-marker" data-marker="${item.id}" data-index="${item.index}" cx="${num(item.cx)}" cy="${num(item.cy)}" r="${num(item.r)}"/>`, text('sp-legend-label', item.label));
+    }
+    out.push('</g>');
+  }
 
   // Edge labels go last so that no line or box covers them.
   out.push('<g class="sp-edge-labels">');

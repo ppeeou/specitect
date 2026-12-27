@@ -96,6 +96,20 @@ test('a value that belongs elsewhere in the format is pointed there', () => {
   assert.match(yes.hint!, /true or false/);
 });
 
+test('markers are checked: defined once, used, and every one a node lists exists', () => {
+  const withMarkers = VALID.replace('nodes:\n', 'markers:\n  - id: az-a\n    label: Zone A\nnodes:\n').replace('label: API', 'label: API\n    markers: [az-a]');
+  assert.deepEqual(parse(withMarkers).diagnostics, []);
+  const typo = only(parse(withMarkers.replace('markers: [az-a]', 'markers: [aza]')).diagnostics, 'unknown-reference');
+  assert.equal(typo.path, 'nodes[0].markers[0]');
+  assert.match(typo.hint!, /"az-a"/);
+  const unused = parse(withMarkers.replace('\n    markers: [az-a]', '')).diagnostics;
+  assert.deepEqual(unused.map((d) => [d.code, d.severity]), [['unused-marker', 'warning']]);
+  const group = only(parse(VALID.replace('label: API', 'label: API\n    markers: [vpc]')).diagnostics, 'unknown-reference');
+  assert.match(group.hint!, /is a group/);
+  const alias = only(parse(VALID.replace('label: API', 'label: API\n    az: a')).diagnostics, 'unknown-field');
+  assert.match(alias.hint!, /"markers"/);
+});
+
 test('an abbreviated value suggests the one it abbreviates', () => {
   const d = only(parse(VALID.replace('    label: VPC', '    label: VPC\n    kind: net')).diagnostics, 'invalid-value');
   assert.match(d.hint!, /"network"/);

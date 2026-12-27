@@ -12,6 +12,8 @@ export const EDGE_KINDS = ['sync', 'async', 'data'] as const;
 export const NODE_SIZES = ['sm', 'md', 'lg'] as const;
 /** How a view draws nodes: with the icon of the product, or with the icon of the role. */
 export const VIEW_ICONS = ['product', 'role'] as const;
+/** How many marker colors a theme defines. Further markers start again at the first. */
+export const MARKER_COLORS = 8;
 /** The pack that holds the icon for each `role`. */
 export const ROLE_PACK = 'generic';
 /** Tags that the base theme styles. Any other tag is the theme author's to define. */
@@ -34,6 +36,12 @@ export const groupSchema = z.strictObject({
   tags,
 });
 
+/** A second way to group nodes that cuts across the groups: an availability zone, an owning team. */
+export const markerSchema = z.strictObject({
+  id,
+  label: text,
+});
+
 export const nodeSchema = z.strictObject({
   id,
   label: text,
@@ -44,6 +52,7 @@ export const nodeSchema = z.strictObject({
   description: z.string().optional(),
   size: z.enum(NODE_SIZES).default('md'),
   count: z.union([z.number().int().min(2), z.literal('many')]).optional(),
+  markers: z.array(ref).default([]),
   tags,
 });
 
@@ -75,6 +84,7 @@ export const specSchema = z.strictObject({
   groups: z.array(groupSchema).default([]),
   nodes: z.array(nodeSchema).min(1),
   edges: z.array(edgeSchema).default([]),
+  markers: z.array(markerSchema).default([]),
   views: z.array(viewSchema).default([]),
 });
 
@@ -85,6 +95,7 @@ export type SpecGroup = z.infer<typeof groupSchema>;
 export type SpecNode = z.infer<typeof nodeSchema>;
 export type SpecEdge = z.infer<typeof edgeSchema>;
 export type SpecView = z.infer<typeof viewSchema>;
+export type SpecMarker = z.infer<typeof markerSchema>;
 
 /** Field names per level. The guide and the "did you mean" hints are checked against this. */
 export const FIELDS = {
@@ -93,6 +104,7 @@ export const FIELDS = {
   nodes: Object.keys(nodeSchema.shape),
   edges: Object.keys(edgeSchema.shape),
   views: Object.keys(viewSchema.shape),
+  markers: Object.keys(markerSchema.shape),
 } as const;
 
 /** JSON Schema of the spec format, for editors and for LLM structured output. */

@@ -35,9 +35,10 @@ const quoteList = (items: Iterable<string>): string => [...items].map((s) => `"$
 /** Field names that authors and LLMs commonly reach for, mapped to the real one. */
 const FIELD_ALIASES: Record<Level, Record<string, string>> = {
   views: {},
+  markers: { name: 'label', title: 'label' },
   top: { name: 'title', version: 'specitect', connections: 'edges', links: 'edges', relations: 'edges', services: 'nodes', components: 'nodes', clusters: 'groups', containers: 'groups', layout: 'direction' },
   groups: { name: 'label', title: 'label', group: 'parent', type: 'kind', desc: 'description', status: 'tags', state: 'tags', tag: 'tags' },
-  nodes: { name: 'label', title: 'label', text: 'label', parent: 'group', type: 'icon', desc: 'description', subtitle: 'sublabel', detail: 'sublabel', replicas: 'count', instances: 'count', status: 'tags', state: 'tags', tag: 'tags' },
+  nodes: { name: 'label', title: 'label', text: 'label', parent: 'group', type: 'icon', desc: 'description', subtitle: 'sublabel', detail: 'sublabel', replicas: 'count', instances: 'count', status: 'tags', state: 'tags', tag: 'tags', marker: 'markers', zone: 'markers', az: 'markers', team: 'markers', owner: 'markers' },
   edges: { source: 'from', target: 'to', src: 'from', dst: 'to', dest: 'to', name: 'label', text: 'label', type: 'kind', description: 'label', order: 'step', seq: 'step', sequence: 'step', both: 'bidirectional', twoWay: 'bidirectional', bidirection: 'bidirectional', status: 'tags', state: 'tags', tag: 'tags' },
 };
 
@@ -49,7 +50,7 @@ const PRESENTATION_FIELDS = new Set(['x', 'y', 'width', 'height', 'position', 'p
 function levelOf(path: Path): Level | undefined {
   if (path.length === 0) return 'top';
   const head = path[0];
-  if (path.length === 2 && (head === 'groups' || head === 'nodes' || head === 'edges' || head === 'views')) return head;
+  if (path.length === 2 && (head === 'groups' || head === 'nodes' || head === 'edges' || head === 'views' || head === 'markers')) return head;
   return undefined;
 }
 
@@ -408,6 +409,63 @@ function semantic(data: Obj, locate: Locate, icons: IconRegistry | undefined): D
         path: pathString(['edges', index]),
         ...locate(['edges', index]),
         hint: 'Remove the duplicate, or set a different "label" on each edge.',
+      });
+    }
+  }
+
+  // Markers: their own ids, and every marker a node lists must exist.
+  const markerIds = new Map<string, number>();
+  const usedMarkers = new Set<string>();
+  const markers = entries(data, 'markers');
+  for (const { value, index } of markers) {
+    if (typeof value.id !== 'string') continue;
+    const first = markerIds.get(value.id);
+    if (first === undefined) markerIds.set(value.id, index);
+    else {
+      out.push({
+        severity: 'error',
+        code: 'duplicate-id',
+        message: `Duplicate marker id "${value.id}".`,
+        path: pathString(['markers', index, 'id']),
+        ...locate(['markers', index, 'id']),
+        hint: `Already used by markers[${first}]. Give each marker its own id.`,
+      });
+    }
+  }
+  for (const { value, index } of nodes) {
+    if (!Array.isArray(value.markers)) continue;
+    value.markers.forEach((marker, i) => {
+      if (typeof marker !== 'string') return;
+      if (markerIds.has(marker)) {
+        usedMarkers.add(marker);
+        return;
+      }
+      const typo = closest(marker, markerIds.keys());
+      out.push({
+        severity: 'error',
+        code: 'unknown-reference',
+        message: `Marker "${marker}" does not exist.`,
+        path: pathString(['nodes', index, 'markers', i]),
+        ...locate(['nodes', index, 'markers', i]),
+        hint: typo
+          ? `Did you mean "${typo}"?`
+          : groupIds.has(marker)
+            ? `"${marker}" is a group. A node is put in a group with "group"; markers are listed under the top-level "markers".`
+            : markerIds.size
+              ? `Defined markers: ${quoteList(markerIds.keys())}.`
+              : `Define it under the top-level "markers": - id: ${marker}, label: ...`,
+      });
+    });
+  }
+  for (const { value, index } of markers) {
+    if (typeof value.id === 'string' && markerIds.get(value.id) === index && !usedMarkers.has(value.id)) {
+      out.push({
+        severity: 'warning',
+        code: 'unused-marker',
+        message: `Marker "${value.id}" is on no node.`,
+        path: pathString(['markers', index]),
+        ...locate(['markers', index]),
+        hint: `List it on the nodes it applies to (markers: [${value.id}]), or remove it.`,
       });
     }
   }

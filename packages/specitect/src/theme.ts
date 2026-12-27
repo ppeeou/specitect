@@ -55,6 +55,14 @@ export const BASE_CSS = `.specitect {
   --sp-edge-data: #0f766e;
   --sp-edge-label-bg: var(--sp-bg);
   --sp-critical: #dc2626;
+  --sp-marker-1: #2563eb;
+  --sp-marker-2: #d97706;
+  --sp-marker-3: #059669;
+  --sp-marker-4: #db2777;
+  --sp-marker-5: #7c3aed;
+  --sp-marker-6: #0891b2;
+  --sp-marker-7: #65a30d;
+  --sp-marker-8: #b45309;
 
   font-family: var(--sp-font-family);
 }
@@ -87,6 +95,16 @@ export const BASE_CSS = `.specitect {
 .specitect .sp-group[data-kind="cluster"] .sp-group-box { stroke: var(--sp-group-cluster); stroke-width: 1.5; }
 .specitect .sp-group[data-kind="cluster"] .sp-group-label { fill: var(--sp-group-cluster); }
 
+.specitect .sp-marker { fill: var(--sp-marker-1); stroke: var(--sp-node-bg); stroke-width: 2; }
+.specitect .sp-marker[data-index="2"] { fill: var(--sp-marker-2); }
+.specitect .sp-marker[data-index="3"] { fill: var(--sp-marker-3); }
+.specitect .sp-marker[data-index="4"] { fill: var(--sp-marker-4); }
+.specitect .sp-marker[data-index="5"] { fill: var(--sp-marker-5); }
+.specitect .sp-marker[data-index="6"] { fill: var(--sp-marker-6); }
+.specitect .sp-marker[data-index="7"] { fill: var(--sp-marker-7); }
+.specitect .sp-marker[data-index="8"] { fill: var(--sp-marker-8); }
+.specitect .sp-legend-label { fill: var(--sp-muted); }
+
 .specitect .sp-edge-line { fill: none; stroke: var(--sp-edge); stroke-width: 1.5; }
 .specitect .sp-edge-arrow { fill: var(--sp-edge); }
 .specitect .sp-edge[data-kind="async"] .sp-edge-line { stroke-dasharray: 5 4; }
@@ -115,6 +133,14 @@ const DARK_CSS = `.specitect {
   --sp-edge: #94a3b8;
   --sp-edge-data: #2dd4bf;
   --sp-critical: #f87171;
+  --sp-marker-1: #60a5fa;
+  --sp-marker-2: #fbbf24;
+  --sp-marker-3: #34d399;
+  --sp-marker-4: #f472b6;
+  --sp-marker-5: #a78bfa;
+  --sp-marker-6: #22d3ee;
+  --sp-marker-7: #a3e635;
+  --sp-marker-8: #fb923c;
 }
 `;
 

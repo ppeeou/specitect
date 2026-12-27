@@ -123,6 +123,11 @@ Add \`--json\` to any command for machine-readable output.
   assumption you made.
 - **Groups:** add a group only for a boundary the source names (a VPC, a subnet, a cluster, a
   region, a team). Do not wrap everything in a provider box such as "AWS" unless the source does.
+- **A second boundary:** a node is in one group. When the source also describes a boundary
+  that cuts across the groups, such as an availability zone across subnets or the team that
+  owns a component, define it under the top-level \`markers\` (each with an \`id\` and a
+  \`label\`) and list it on the nodes with \`markers: [az-a]\`. It is drawn as a colored dot on
+  the node, with a legend. Pick the boundary the diagram is mainly about for the groups.
 - **Outside every group:** users, third-party systems and global services (DNS, CDN) take no
   \`group\`. Tag third-party systems with \`external\`.
 - **Queues, topics and event buses:** edges follow the message: producer to queue, queue to
@@ -166,6 +171,7 @@ Write the sections in this order: groups, then nodes, then edges.
 | \`groups\` | no | List of groups |
 | \`nodes\` | yes | List of nodes, at least one |
 | \`edges\` | no | List of edges |
+| \`markers\` | no | List of markers, for a boundary that cuts across the groups. See "A second boundary" |
 | \`views\` | no | List of views, when one spec should give several diagrams. See "Views" |
 
 ### groups: boundaries that contain nodes
@@ -197,6 +203,7 @@ account, a namespace, a team, a domain).
 | \`description\` | no | What the component does. Shown as a tooltip |
 | \`size\` | no | ${list(NODE_SIZES)}. Default \`md\`. Use \`lg\` for the main components, \`sm\` for minor ones |
 | \`count\` | no | Number of identical instances, 2 or more, or \`many\` when the source gives no number. Drawn as a stack |
+| \`markers\` | no | Ids of the markers this node carries |
 | \`tags\` | no | List of words a theme can style. By default \`critical\` is highlighted, \`external\` gets a dashed border and \`planned\` is drawn faded |
 
 ### edges: the connections
