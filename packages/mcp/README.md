@@ -14,7 +14,7 @@ An [MCP](https://modelcontextprotocol.io) server for [Specitect](../../README.md
 
 `render` writes only files ending in `.svg` or `.png`. The picture it returns is scaled so its longest side is at most 1600 px; `preview: false` leaves it out.
 
-File paths are relative to the folder the server is started in. The server uses the icon packs installed in that folder's project first, then the three that come with this package (`aws`, `k8s`, `generic`).
+File paths are relative to the project folder (see Setup). The server uses the icon packs installed in that project first, then the three that come with this package (`aws`, `k8s`, `generic`).
 
 ## Setup
 
@@ -38,6 +38,10 @@ Then register the server with your MCP client. Most clients take this shape, for
 ```
 
 Once published, the command becomes `npx` with the arguments `["-y", "@specitect/mcp"]`.
+
+This repository has such a file, [.mcp.json](../../.mcp.json), so that the server can be tried here after `pnpm build`. It uses `${CLAUDE_PROJECT_DIR:-.}` instead of an absolute path.
+
+File paths in tool calls are relative to the project folder: `SPECITECT_ROOT` if set, else `CLAUDE_PROJECT_DIR`, which Claude Code sets for the servers it starts, else the folder the server was started in.
 
 The picture needs the optional package `@resvg/resvg-js`, which is installed with this package when the platform has a build for it. Without it `render` still works and says that no picture is available.
 

@@ -132,7 +132,8 @@ test('theme returns CSS to start from', async () => {
 
 test('the server starts as a process and speaks the protocol over stdio', async () => {
   const entry = fileURLToPath(new URL('../src/server.ts', import.meta.url));
-  const transport = new StdioClientTransport({ command: process.execPath, args: [entry], cwd: dir, stderr: 'pipe' });
+  // Started in another folder, as a client may do: the project folder comes from the environment.
+  const transport = new StdioClientTransport({ command: process.execPath, args: [entry], cwd: tmpdir(), env: { ...process.env, SPECITECT_ROOT: dir } as Record<string, string>, stderr: 'pipe' });
   const remote = new Client({ name: 'stdio-test', version: '0' });
   await remote.connect(transport);
   try {
