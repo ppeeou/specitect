@@ -7,7 +7,7 @@ import { formatDiagnostics, hasErrors, summarize } from './diagnostics.ts';
 import type { Diagnostic } from './diagnostics.ts';
 import { guide } from './guide.ts';
 import { IconRegistry } from './icons.ts';
-import { directoryPack, hasColorEmoji, loadInstalledPacks, loadThemeLayer, svgToPng } from './node.ts';
+import { directoryPack, directoryPacks, hasColorEmoji, loadInstalledPacks, loadThemeLayer, svgToPng } from './node.ts';
 import { parse } from './parse.ts';
 import { applyView } from './views.ts';
 import { render } from './render.ts';
@@ -29,7 +29,8 @@ Use "-" as the file to read the spec from standard input.
 Options
   --json                 Machine-readable output on stdout.
   --strict               Treat warnings as errors.
-  --icons <dir>=<prefix> Add a folder of SVG files as an icon pack. Repeatable.
+  --icons <dir>=<prefix> Add a folder of SVG files as an icon pack. Repeatable. Folders inside it are read too.
+                         SPECITECT_ICONS=<dir>=<prefix>,... in the environment does the same.
   --no-default-icons     Do not load the installed @specitect/icons-* packages.
 
 Render options
@@ -122,6 +123,11 @@ async function main(argv: string[]): Promise<number> {
 
   const loadIcons = async (): Promise<IconRegistry> => {
     const registry = new IconRegistry(values['no-default-icons'] ? [] : await loadInstalledPacks());
+    try {
+      for (const pack of directoryPacks(process.env.SPECITECT_ICONS ?? '')) registry.add(pack);
+    } catch (error) {
+      throw new UsageError(`SPECITECT_ICONS: ${(error as Error).message}`);
+    }
     for (const entry of values.icons ?? []) {
       const split = entry.lastIndexOf('=');
       if (split < 1) throw new UsageError(`--icons expects <dir>=<prefix>, got "${entry}".`);

@@ -40,6 +40,23 @@ They may be modified and redistributed. State the license and the source. The Ku
 
 Resources and infrastructure components use the `unlabeled` variants. The six control plane components exist only as `labeled` upstream, so those are used.
 
+## Azure and Google Cloud: not bundled
+
+Their icons are not shipped as packs, because neither set comes under terms that clearly allow redistributing it in a package (read on 2026-12-27):
+
+- **Azure** ([Azure icons](https://learn.microsoft.com/en-us/azure/architecture/icons/)): "Microsoft permits the use of these icons in architectural diagrams, training materials, or documentation. You can copy, distribute, and display the icons only for the permitted use unless granted explicit permission by Microsoft. Microsoft reserves all other rights." The download sits behind agreeing to these terms, and the guidelines forbid cropping, flipping, rotating or distorting the icons.
+- **Google Cloud** ([Google Cloud icons](https://cloud.google.com/icons)): the page offers the downloads and names no license.
+
+Using them in your own diagrams is what both vendors offer them for. So download the official set, unpack it, and point Specitect at the folder:
+
+```sh
+specitect render app.specitect.yaml --icons ./Azure_Public_Service_Icons=azure
+specitect icons azure:virtual        # find the names
+SPECITECT_ICONS=./Azure_Public_Service_Icons=azure,./gcp-icons=gcp specitect render app.specitect.yaml
+```
+
+Folders inside the folder are read too, and the numbering Azure puts in its file names is dropped: `10021-icon-service-Virtual-Machine.svg` becomes `azure:virtual-machine`. The MCP server reads the same `SPECITECT_ICONS` variable. Icons added this way are embedded unmodified, like the AWS ones. If either vendor publishes its icons under a license that allows redistribution, as AWS did through `aws-icons-for-plantuml`, a pack can be added then.
+
 ## Other icon packs
 
 A pack is either Iconify JSON (`format: 'iconify'`) or SVG documents by name (`format: 'svg'`). The JSON of an `@iconify-json/*` package can be passed to `createPack`. Single-color Iconify icons use `currentColor`, which comes out black when the icon is embedded as an image. Mark such a pack `themable` (see below) to have it follow the theme.

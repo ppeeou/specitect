@@ -134,6 +134,18 @@ test('icons lists packs, finds names and says what to do when nothing matches', 
   assert.match((await call('icons', { query: 'zzzz' })).text, /leave "icon" out/);
 });
 
+test('icon folders named in the server options are available as packs', async () => {
+  const folder = mkdtempSync(join(tmpdir(), 'specitect-mcp-icons-'));
+  writeFileSync(join(folder, 'Our Logo.svg'), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"/>');
+  const other = await createServer({ cwd: dir, icons: `${folder}=acme` });
+  const second = new Client({ name: 'test', version: '0' });
+  const [x, y] = InMemoryTransport.createLinkedPair();
+  await Promise.all([other.connect(x), second.connect(y)]);
+  const result = await second.callTool({ name: 'icons', arguments: { query: 'acme:' } });
+  assert.equal((result.content as Content[])[0]!.text, 'acme:our-logo');
+  await second.close();
+});
+
 test('theme returns CSS to start from', async () => {
   assert.match((await call('theme')).text, /--sp-font-size: 14px/);
   assert.match((await call('theme', { name: 'dark' })).text, /--sp-bg: #0b1220/);

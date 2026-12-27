@@ -41,6 +41,8 @@ Once published, the command becomes `npx` with the arguments `["-y", "@specitect
 
 This repository has such a file, [.mcp.json](../../.mcp.json), so that the server can be tried here after `pnpm build`. It uses `${CLAUDE_PROJECT_DIR:-.}` instead of an absolute path.
 
+Icon folders can be added with the environment variable `SPECITECT_ICONS`, as `<dir>=<prefix>` entries separated by commas, for a company's own icons or a vendor set that may not be redistributed (Azure, Google Cloud).
+
 File paths in tool calls are relative to the project folder: `SPECITECT_ROOT` if set, else `CLAUDE_PROJECT_DIR`, which Claude Code sets for the servers it starts, else the folder the server was started in.
 
 The picture needs the optional package `@resvg/resvg-js`, which is installed with this package when the platform has a build for it. Without it `render` still works and says that no picture is available.

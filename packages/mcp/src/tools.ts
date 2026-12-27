@@ -5,7 +5,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { BASE_CSS, IconRegistry, buildTheme, builtinThemes, formatDiagnostics, guide, parse, render, summarize } from 'specitect';
 import type { Diagnostic, RenderOptions } from 'specitect';
-import { DEFAULT_PACK_PACKAGES, hasColorEmoji, loadInstalledPacks, loadThemeLayer, svgToPng } from 'specitect/node';
+import { DEFAULT_PACK_PACKAGES, directoryPacks, hasColorEmoji, loadInstalledPacks, loadThemeLayer, svgToPng } from 'specitect/node';
 import { z } from 'zod';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
@@ -20,11 +20,12 @@ Then call "validate" and fix everything it reports, then "render".
 const PREVIEW_MAX = 1600;
 
 /** Icon packs of the project the server runs in, then the ones that come with this package. */
-export async function loadPacks(cwd: string = process.cwd()): Promise<IconRegistry> {
+export async function loadPacks(cwd: string = process.cwd(), folders: string = process.env.SPECITECT_ICONS ?? ''): Promise<IconRegistry> {
   const project = await loadInstalledPacks(DEFAULT_PACK_PACKAGES, cwd);
   const have = new Set(project.map((pack) => pack.prefix));
   const bundled = (await loadInstalledPacks(DEFAULT_PACK_PACKAGES, HERE)).filter((pack) => !have.has(pack.prefix));
-  return new IconRegistry([...project, ...bundled]);
+  // Folders of icons that cannot come as a package: a company's own, or a vendor set under terms that forbid redistribution.
+  return new IconRegistry([...project, ...bundled, ...directoryPacks(folders, cwd)]);
 }
 
 const text = (value: string): CallToolResult => ({ content: [{ type: 'text', text: value }] });
@@ -52,12 +53,14 @@ export interface ServerOptions {
   /** The folder that file paths are relative to. Default: where the server runs. */
   cwd?: string;
   version?: string;
+  /** Icon folders as `<dir>=<prefix>,...`. Default: the `SPECITECT_ICONS` environment variable. */
+  icons?: string;
 }
 
 /** An MCP server with the Specitect tools. Connect it to a transport to serve. */
 export async function createServer(options: ServerOptions = {}): Promise<McpServer> {
   const cwd = options.cwd ?? process.cwd();
-  const icons = await loadPacks(cwd);
+  const icons = await loadPacks(cwd, options.icons);
   const server = new McpServer({ name: 'specitect', version: options.version ?? '0.0.0' }, { instructions: INSTRUCTIONS });
   const readOnly = { readOnlyHint: true, openWorldHint: false };
 

@@ -9,6 +9,7 @@
 - [x] Examples: twelve specs, four of them written by an LLM from a planning document, one with 20 nodes, one that shows every optional feature, one logical view
 - [x] From the independent review: `planned` tag, distinct strokes for groups and async edges, theme warnings, object input, narrower defaults, edge label wrapping and placement, first node pinned in cycles, `--max-width`, `--compact`
 - [x] Several views from one spec: nodes carry a `role`, and each view chooses role or product icons and what to hide, so one spec gives a logical and a deployment diagram
+- [x] Azure and Google Cloud icons: not bundled, because their terms do not clearly allow redistribution. The official downloads work as folders (`--icons <dir>=azure`, or `SPECITECT_ICONS`), with nested folders read and Azure's file numbering dropped. See [ASSETS.md](ASSETS.md)
 - [x] MCP server (`packages/mcp`): `guide`, `validate`, `render`, `icons`, `theme` as tools, with a picture returned from `render`
 - [x] An own icon set: the `generic` pack, 28 concept icons under MIT that follow the theme color
 - [x] Edges that return (webhooks, a queue feeding back into a VPC) are laid out like forward edges instead of around the diagram; unconnected nodes sit below it
@@ -39,5 +40,4 @@ Open, each tried and not solved. What was tried is in ARCHITECTURE.md, "What did
 - [ ] Check the name and trademarks again, then publish to GitHub and npm with the project owner's approval
 
 ### Later
-- GCP and Azure icon packs
 - Web editor
