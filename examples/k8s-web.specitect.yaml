@@ -1,0 +1,45 @@
+specitect: 1
+title: Kubernetes 웹 서비스
+description: 클러스터와 네임스페이스 그룹, AWS와 Kubernetes 아이콘을 함께 쓰는 예제
+direction: right
+groups:
+  - id: cluster
+    label: EKS 클러스터
+    kind: cluster
+    icon: aws:eks
+  - id: shop
+    label: shop 네임스페이스
+    kind: boundary
+    parent: cluster
+nodes:
+  - id: user
+    label: 사용자
+    icon: aws:user
+  - id: ingress
+    label: 인그레스
+    icon: k8s:ing
+    group: shop
+  - id: web-service
+    label: 웹 서비스
+    icon: k8s:svc
+    group: shop
+  - id: web-pod
+    label: 웹 파드
+    icon: k8s:pod
+    group: shop
+  - id: db
+    label: 상품 DB
+    icon: aws:rds
+    tags: [critical]
+edges:
+  - from: user
+    to: ingress
+    label: HTTPS
+  - from: ingress
+    to: web-service
+  - from: web-service
+    to: web-pod
+  - from: web-pod
+    to: db
+    label: 상품 조회
+    kind: data

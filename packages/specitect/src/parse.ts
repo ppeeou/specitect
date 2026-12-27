@@ -1,0 +1,436 @@
+import { LineCounter, isMap, isScalar, isSeq, parseDocument } from 'yaml';
+import type { Document } from 'yaml';
+import { closest, hasErrors, sortDiagnostics } from './diagnostics.ts';
+import type { Diagnostic } from './diagnostics.ts';
+import type { IconRegistry } from './icons.ts';
+import { FIELDS, ICON_PATTERN, specSchema } from './schema.ts';
+import type { Spec } from './schema.ts';
+
+export interface ParseOptions {
+  /** When given, icon references are checked and unknown ones are reported as warnings. */
+  icons?: IconRegistry;
+}
+
+export interface ParseResult {
+  /** Present only when there are no errors. */
+  spec?: Spec;
+  diagnostics: Diagnostic[];
+}
+
+type Path = (string | number)[];
+type Level = keyof typeof FIELDS;
+type Locate = (path: Path, key?: string) => { line?: number; column?: number };
+type Obj = Record<string, unknown>;
+
+const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+const pathString = (path: Path): string =>
+  path.map((seg, i) => (typeof seg === 'number' ? `[${seg}]` : i === 0 ? seg : `.${seg}`)).join('') || '(root)';
+
+const typeName = (v: unknown): string =>
+  v === null ? 'null' : Array.isArray(v) ? 'a list' : typeof v === 'object' ? 'a mapping' : `a ${typeof v}`;
+
+const quoteList = (items: Iterable<string>): string => [...items].map((s) => `"${s}"`).join(', ');
+
+/** Field names that authors and LLMs commonly reach for, mapped to the real one. */
+const FIELD_ALIASES: Record<Level, Record<string, string>> = {
+  top: { name: 'title', version: 'specitect', connections: 'edges', links: 'edges', relations: 'edges', services: 'nodes', components: 'nodes', clusters: 'groups', containers: 'groups', layout: 'direction' },
+  groups: { name: 'label', title: 'label', group: 'parent', type: 'kind', desc: 'description' },
+  nodes: { name: 'label', title: 'label', text: 'label', parent: 'group', type: 'icon', kind: 'icon', desc: 'description' },
+  edges: { source: 'from', target: 'to', src: 'from', dst: 'to', dest: 'to', name: 'label', text: 'label', type: 'kind', description: 'label' },
+};
+
+const PRESENTATION_FIELDS = new Set(['x', 'y', 'width', 'height', 'position', 'pos', 'color', 'fill', 'stroke', 'style', 'font', 'fontSize', 'class', 'shape']);
+
+function levelOf(path: Path): Level | undefined {
+  if (path.length === 0) return 'top';
+  const head = path[0];
+  if (path.length === 2 && (head === 'groups' || head === 'nodes' || head === 'edges')) return head;
+  return undefined;
+}
+
+function slug(value: string): string {
+  const s = value
+    .trim()
+    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return /^[a-z]/.test(s) ? s : `n-${s}`.replace(/-$/, '');
+}
+
+function makeLocator(doc: Document, lineCounter: LineCounter): Locate {
+  const at = (offset: number | undefined) => {
+    if (offset === undefined) return {};
+    const pos = lineCounter.linePos(offset);
+    return { line: pos.line, column: pos.col };
+  };
+  return (path, key) => {
+    let node: unknown = doc.contents;
+    for (const seg of path) {
+      const next: unknown = isMap(node) || isSeq(node) ? node.get(seg, true) : undefined;
+      if (next === undefined || next === null) break;
+      node = next;
+    }
+    if (key !== undefined && isMap(node)) {
+      const pair = node.items.find((p) => isScalar(p.key) && p.key.value === key);
+      if (pair && isScalar(pair.key)) return at(pair.key.range?.[0]);
+    }
+    return at((node as { range?: [number, number, number] | null } | null)?.range?.[0]);
+  };
+}
+
+function valueAt(data: unknown, path: Path): unknown {
+  let value = data;
+  for (const seg of path) {
+    if (Array.isArray(value) && typeof seg === 'number') value = value[seg];
+    else if (isObj(value)) value = value[seg];
+    else return undefined;
+  }
+  return value;
+}
+
+interface Issue {
+  code: string;
+  path: PropertyKey[];
+  message: string;
+  expected?: string;
+  keys?: string[];
+  values?: unknown[];
+  origin?: string;
+}
+
+/** A diagnostic that also says which missing field it already explains. */
+type Structural = Diagnostic & { explains?: string };
+
+function structural(issue: Issue, data: unknown, locate: Locate): Structural[] {
+  const path = issue.path.filter((s): s is string | number => typeof s !== 'symbol');
+  const last = path[path.length - 1];
+  const value = valueAt(data, path);
+  const base = { severity: 'error' as const, path: pathString(path), ...locate(path) };
+
+  if (issue.code === 'unrecognized_keys') {
+    const level = levelOf(path);
+    const allowed: readonly string[] = level ? FIELDS[level] : [];
+    return (issue.keys ?? []).map((key) => {
+      let hint: string;
+      const alias = level ? FIELD_ALIASES[level][key] : undefined;
+      const typo = closest(key, allowed);
+      if (PRESENTATION_FIELDS.has(key)) {
+        hint = 'Remove it. Layout and styling are computed; use "size" or "tags" on the element and a theme for the look.';
+      } else if (alias) {
+        hint = `Use "${alias}" instead.`;
+      } else if (typo) {
+        hint = `Did you mean "${typo}"?`;
+      } else {
+        hint = `Allowed fields: ${allowed.join(', ')}.`;
+      }
+      const intended = PRESENTATION_FIELDS.has(key) ? undefined : (alias ?? typo);
+      return {
+        severity: 'error',
+        code: 'unknown-field',
+        message: `Unknown field "${key}".`,
+        path: pathString([...path, key]),
+        ...locate(path, key),
+        hint,
+        ...(intended ? { explains: pathString([...path, intended]) } : {}),
+      };
+    });
+  }
+
+  if (issue.code === 'invalid_type') {
+    if (value === undefined) {
+      const parent = path.slice(0, -1);
+      return [
+        {
+          ...base,
+          ...locate(parent),
+          code: 'missing-field',
+          message: `Missing required field "${String(last)}".`,
+          hint: `Add "${String(last)}" to ${parent.length ? pathString(parent) : 'the top level'}.`,
+        },
+      ];
+    }
+    const expected = issue.expected === 'array' ? 'a list' : issue.expected === 'object' ? 'a mapping' : `a ${issue.expected}`;
+    return [{ ...base, code: 'invalid-type', message: `"${base.path}" must be ${expected}, but is ${typeName(value)}.` }];
+  }
+
+  if (issue.code === 'invalid_value') {
+    const allowed = (issue.values ?? []).map(String);
+    if (last === 'specitect') {
+      return [{ ...base, code: 'invalid-value', message: '"specitect" must be 1, the format version.', hint: 'Write: specitect: 1' }];
+    }
+    const typo = typeof value === 'string' ? closest(value, allowed) : undefined;
+    return [
+      {
+        ...base,
+        code: 'invalid-value',
+        message: `"${base.path}" must be one of ${allowed.join(', ')}, but is ${JSON.stringify(value)}.`,
+        ...(typo ? { hint: `Did you mean "${typo}"?` } : {}),
+      },
+    ];
+  }
+
+  if (issue.code === 'invalid_format' && typeof value === 'string') {
+    if (last === 'icon') {
+      return [
+        {
+          ...base,
+          code: 'invalid-icon',
+          message: `Invalid icon reference "${value}".`,
+          hint: 'Use "pack:name", for example "aws:lambda". Find names with: specitect icons <query>',
+        },
+      ];
+    }
+    const what = path.includes('tags') ? 'tag' : 'id';
+    return [
+      {
+        ...base,
+        code: `invalid-${what}`,
+        message: `Invalid ${what} "${value}".`,
+        hint: `Use lowercase letters, digits and hyphens, starting with a letter. Try "${slug(value)}".`,
+      },
+    ];
+  }
+
+  if (issue.code === 'too_small') {
+    if (issue.origin === 'array') {
+      return [{ ...base, code: 'empty-list', message: `"${base.path}" must contain at least one entry.` }];
+    }
+    return [{ ...base, code: 'empty-value', message: `"${base.path}" must not be empty.` }];
+  }
+
+  return [{ ...base, code: 'invalid-spec', message: issue.message }];
+}
+
+interface Entry {
+  value: Obj;
+  index: number;
+}
+
+function entries(data: Obj, key: string): Entry[] {
+  const list = data[key];
+  if (!Array.isArray(list)) return [];
+  return list.flatMap((value, index) => (isObj(value) ? [{ value, index }] : []));
+}
+
+/** Checks that need the whole document: unique ids, references, cycles. */
+function semantic(data: Obj, locate: Locate, icons: IconRegistry | undefined): Diagnostic[] {
+  const out: Diagnostic[] = [];
+  const groups = entries(data, 'groups');
+  const nodes = entries(data, 'nodes');
+  const edges = entries(data, 'edges');
+
+  const groupIds = new Set<string>();
+  const nodeIds = new Set<string>();
+  const firstSeen = new Map<string, Path>();
+  for (const [key, list, ids] of [['groups', groups, groupIds], ['nodes', nodes, nodeIds]] as const) {
+    for (const { value, index } of list) {
+      const id = value.id;
+      if (typeof id !== 'string') continue;
+      const path: Path = [key, index, 'id'];
+      const first = firstSeen.get(id);
+      if (first) {
+        const line = locate(first).line;
+        out.push({
+          severity: 'error',
+          code: 'duplicate-id',
+          message: `Duplicate id "${id}".`,
+          path: pathString(path),
+          ...locate(path),
+          hint: `Already used by ${pathString(first)}${line ? ` on line ${line}` : ''}. Ids must be unique across groups and nodes.`,
+        });
+      } else {
+        firstSeen.set(id, path);
+        ids.add(id);
+      }
+    }
+  }
+
+  const reference = (path: Path, target: unknown, wanted: 'group' | 'node') => {
+    if (typeof target !== 'string') return false;
+    const [ids, others] = wanted === 'group' ? [groupIds, nodeIds] : [nodeIds, groupIds];
+    if (ids.has(target)) return true;
+    let hint: string;
+    const typo = closest(target, ids);
+    if (others.has(target)) {
+      hint =
+        wanted === 'node'
+          ? `"${target}" is a group. Edges connect nodes, so point to a node inside the group.`
+          : `"${target}" is a node. This field must name an entry of "groups".`;
+    } else if (typo) {
+      hint = `Did you mean "${typo}"?`;
+    } else if (ids.size > 0) {
+      hint = `Defined ${wanted}s: ${quoteList(ids)}.`;
+    } else {
+      hint = `No ${wanted}s are defined. Add one under "${wanted}s" or remove this field.`;
+    }
+    out.push({
+      severity: 'error',
+      code: 'unknown-reference',
+      message: `${wanted === 'group' ? 'Group' : 'Node'} "${target}" does not exist.`,
+      path: pathString(path),
+      ...locate(path),
+      hint,
+    });
+    return false;
+  };
+
+  const parentOf = new Map<string, string>();
+  const usedGroups = new Set<string>();
+  for (const { value, index } of groups) {
+    if (value.parent === undefined) continue;
+    if (reference(['groups', index, 'parent'], value.parent, 'group') && typeof value.id === 'string') {
+      parentOf.set(value.id, value.parent as string);
+      usedGroups.add(value.parent as string);
+    }
+  }
+  for (const { value, index } of nodes) {
+    if (value.group !== undefined && reference(['nodes', index, 'group'], value.group, 'group')) {
+      usedGroups.add(value.group as string);
+    }
+  }
+
+  const inReportedCycle = new Set<string>();
+  for (const { value, index } of groups) {
+    const start = value.id;
+    if (typeof start !== 'string' || inReportedCycle.has(start)) continue;
+    const chain = [start];
+    let current = parentOf.get(start);
+    while (current !== undefined && current !== start && !chain.includes(current)) {
+      chain.push(current);
+      current = parentOf.get(current);
+    }
+    if (current !== start) continue;
+    for (const id of chain) inReportedCycle.add(id);
+    const path: Path = ['groups', index, 'parent'];
+    out.push({
+      severity: 'error',
+      code: 'group-cycle',
+      message: `Group nesting forms a cycle: ${[...chain, start].join(' -> ')}.`,
+      path: pathString(path),
+      ...locate(path),
+      hint: 'Remove one "parent" so that the groups form a tree.',
+    });
+  }
+
+  const seenEdges = new Map<string, number>();
+  for (const { value, index } of edges) {
+    const fromOk = reference(['edges', index, 'from'], value.from, 'node');
+    const toOk = reference(['edges', index, 'to'], value.to, 'node');
+    if (!fromOk || !toOk) continue;
+    const key = JSON.stringify([value.from, value.to, value.label ?? null]);
+    const first = seenEdges.get(key);
+    if (first === undefined) {
+      seenEdges.set(key, index);
+    } else {
+      out.push({
+        severity: 'warning',
+        code: 'duplicate-edge',
+        message: `Edge from "${String(value.from)}" to "${String(value.to)}" repeats edges[${first}].`,
+        path: pathString(['edges', index]),
+        ...locate(['edges', index]),
+        hint: 'Remove the duplicate, or give the edges different labels.',
+      });
+    }
+  }
+
+  for (const { value, index } of groups) {
+    if (typeof value.id === 'string' && groupIds.has(value.id) && !usedGroups.has(value.id)) {
+      out.push({
+        severity: 'warning',
+        code: 'empty-group',
+        message: `Group "${value.id}" contains no nodes or groups.`,
+        path: pathString(['groups', index]),
+        ...locate(['groups', index]),
+        hint: `Set group: ${value.id} on the nodes that belong to it, or remove the group.`,
+      });
+    }
+  }
+
+  if (icons) {
+    for (const [key, list] of [['groups', groups], ['nodes', nodes]] as const) {
+      for (const { value, index } of list) {
+        const ref = value.icon;
+        if (typeof ref !== 'string' || !ICON_PATTERN.test(ref) || icons.resolve(ref)) continue;
+        const prefix = ref.slice(0, ref.indexOf(':'));
+        const path: Path = [key, index, 'icon'];
+        const common = { severity: 'warning' as const, path: pathString(path), ...locate(path) };
+        if (!icons.hasPack(prefix)) {
+          const available = icons.prefixes();
+          out.push({
+            ...common,
+            code: 'unknown-icon-pack',
+            message: `Icon pack "${prefix}" is not available, so "${ref}" is drawn without an icon.`,
+            hint: available.length ? `Available packs: ${available.join(', ')}.` : 'No icon packs are loaded. Install @specitect/icons-aws or pass --icons <dir>=<prefix>.',
+          });
+        } else {
+          const suggestions = icons.suggest(ref);
+          out.push({
+            ...common,
+            code: 'unknown-icon',
+            message: `Icon "${ref}" does not exist, so it is drawn without an icon.`,
+            hint: suggestions.length ? `Did you mean ${quoteList(suggestions)}?` : `Find names with: specitect icons ${prefix}:<query>`,
+          });
+        }
+      }
+    }
+  }
+
+  return out;
+}
+
+/**
+ * Parse and validate a spec written in YAML or JSON.
+ * All problems are reported at once, each with a location and, where possible, a fix.
+ */
+export function parse(source: string, options: ParseOptions = {}): ParseResult {
+  const lineCounter = new LineCounter();
+  const doc = parseDocument(source, { lineCounter, prettyErrors: true });
+
+  if (doc.errors.length > 0) {
+    return {
+      diagnostics: doc.errors.map((error) => ({
+        severity: 'error',
+        code: 'syntax',
+        message: error.message.split('\n')[0]!.replace(/ at line \d+, column \d+:?$/, ''),
+        ...(error.linePos ? { line: error.linePos[0].line, column: error.linePos[0].col } : {}),
+        hint: 'Fix the YAML syntax first. Check indentation and quote values that contain ": " or "#".',
+      })),
+    };
+  }
+
+  const data: unknown = doc.toJS();
+  if (!isObj(data)) {
+    return {
+      diagnostics: [
+        {
+          severity: 'error',
+          code: 'invalid-type',
+          message: `The spec must be a mapping with "specitect", "title" and "nodes", but is ${data === undefined || data === null ? 'empty' : typeName(data)}.`,
+          line: 1,
+          column: 1,
+          hint: 'Run: specitect guide',
+        },
+      ],
+    };
+  }
+
+  const locate = makeLocator(doc, lineCounter);
+  const result = specSchema.safeParse(data);
+  const diagnostics: Diagnostic[] = [];
+  if (!result.success) {
+    const found = result.error.issues.flatMap((issue) => structural(issue as unknown as Issue, data, locate));
+    // "name" instead of "label" is one mistake, so report it once: drop the "label is missing" that it explains.
+    const explained = new Set(found.flatMap((d) => (d.explains ? [d.explains] : [])));
+    for (const { explains: _explains, ...diagnostic } of found) {
+      if (diagnostic.code === 'missing-field' && explained.has(diagnostic.path!)) continue;
+      diagnostics.push(diagnostic);
+    }
+  }
+  diagnostics.push(...semantic(data, locate, options.icons));
+
+  const sorted = sortDiagnostics(diagnostics);
+  if (result.success && !hasErrors(sorted)) return { spec: result.data, diagnostics: sorted };
+  return { diagnostics: sorted };
+}

@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="specitect" data-direction="right" viewBox="0 0 1302 447" width="1302" height="447" role="img" aria-label="3계층 웹 서비스">
+<title>3계층 웹 서비스</title>
+<desc>중첩 그룹과 동기 연결을 보여주는 기본 예제</desc>
+<style><![CDATA[
+.specitect {
+  /* Sizes. Layout reads these. */
+  --sp-font-size: 14px;
+  --sp-title-font-size: 20px;
+  --sp-group-font-size: 13px;
+  --sp-edge-font-size: 12px;
+  --sp-line-height: 1.35;
+  --sp-text-width-factor: 1;
+  --sp-icon-size: 48px;
+  --sp-group-icon-size: 20px;
+  --sp-node-layout: stack;
+  --sp-node-padding: 12px;
+  --sp-node-min-width: 104px;
+  --sp-node-max-width: 176px;
+  --sp-node-radius: 10px;
+  --sp-group-padding: 20px;
+  --sp-group-radius: 12px;
+  --sp-gap: 36px;
+  --sp-layer-gap: 72px;
+  --sp-canvas-padding: 28px;
+  --sp-edge-radius: 8px;
+  --sp-arrow-size: 9px;
+  --sp-size-sm: 0.8;
+  --sp-size-lg: 1.3;
+
+  /* Appearance. */
+  --sp-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --sp-bg: #ffffff;
+  --sp-text: #0f172a;
+  --sp-muted: #475569;
+  --sp-node-bg: #ffffff;
+  --sp-node-border: #cbd5e1;
+  --sp-group-bg: rgba(100, 116, 139, 0.06);
+  --sp-group-boundary: #64748b;
+  --sp-group-network: #7c3aed;
+  --sp-group-zone: #0284c7;
+  --sp-group-cluster: #c2410c;
+  --sp-edge: #64748b;
+  --sp-edge-data: #0f766e;
+  --sp-edge-label-bg: var(--sp-bg);
+  --sp-critical: #dc2626;
+
+  font-family: var(--sp-font-family);
+}
+.specitect .sp-bg { fill: var(--sp-bg); }
+.specitect text { fill: var(--sp-text); }
+.specitect .sp-title { font-weight: 700; }
+
+.specitect .sp-node-box { fill: var(--sp-node-bg); stroke: var(--sp-node-border); stroke-width: 1.5; }
+.specitect .sp-label { font-weight: 500; }
+.specitect .sp-node[data-tags~="critical"] .sp-node-box { stroke: var(--sp-critical); stroke-width: 2; }
+
+.specitect .sp-group-box { fill: var(--sp-group-bg); stroke: var(--sp-group-boundary); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.specitect .sp-group-label { fill: var(--sp-group-boundary); font-weight: 600; }
+.specitect .sp-group[data-kind="network"] .sp-group-box { stroke: var(--sp-group-network); stroke-dasharray: none; }
+.specitect .sp-group[data-kind="network"] .sp-group-label { fill: var(--sp-group-network); }
+.specitect .sp-group[data-kind="zone"] .sp-group-box { stroke: var(--sp-group-zone); }
+.specitect .sp-group[data-kind="zone"] .sp-group-label { fill: var(--sp-group-zone); }
+.specitect .sp-group[data-kind="cluster"] .sp-group-box { stroke: var(--sp-group-cluster); stroke-dasharray: none; }
+.specitect .sp-group[data-kind="cluster"] .sp-group-label { fill: var(--sp-group-cluster); }
+
+.specitect .sp-edge-line { fill: none; stroke: var(--sp-edge); stroke-width: 1.5; }
+.specitect .sp-edge-arrow { fill: var(--sp-edge); }
+.specitect .sp-edge[data-kind="async"] .sp-edge-line { stroke-dasharray: 6 5; }
+.specitect .sp-edge[data-kind="data"] .sp-edge-line { stroke: var(--sp-edge-data); }
+.specitect .sp-edge[data-kind="data"] .sp-edge-arrow { fill: var(--sp-edge-data); }
+.specitect .sp-edge-label-bg { fill: var(--sp-edge-label-bg); }
+.specitect .sp-edge-label { fill: var(--sp-muted); }
+]]></style>
+<rect class="sp-bg" width="1302" height="447"/>
+<text class="sp-title" font-size="20" text-anchor="start" x="28" y="48.5">3계층 웹 서비스</text>
+<g class="sp-groups">
+<g class="sp-group" data-id="vpc" data-kind="network" data-depth="0">
+<rect class="sp-group-box" x="512" y="69" width="762" height="350" rx="12"/>
+<text class="sp-group-label" font-size="13" text-anchor="start" x="532" y="92.33">VPC</text>
+</g>
+<g class="sp-group" data-id="public-subnet" data-kind="zone" data-depth="1">
+<rect class="sp-group-box" x="539" y="123.5" width="144" height="157" rx="12"/>
+<text class="sp-group-label" font-size="13" text-anchor="start" x="559" y="146.82">퍼블릭 서브넷</text>
+</g>
+<g class="sp-group" data-id="private-subnet" data-kind="zone" data-depth="1">
+<rect class="sp-group-box" x="769" y="107" width="485" height="292" rx="12"/>
+<text class="sp-group-label" font-size="13" text-anchor="start" x="789" y="130.32">프라이빗 서브넷</text>
+</g>
+</g>
+<g class="sp-edges">
+<g class="sp-edge" data-from="user" data-to="cdn" data-kind="sync">
+<path class="sp-edge-line" d="M132 211L323.6 211"/>
+<path class="sp-edge-arrow" d="M329 211L320 214.78L320 207.22Z"/>
+</g>
+<g class="sp-edge" data-from="cdn" data-to="load-balancer" data-kind="sync">
+<path class="sp-edge-line" d="M433 211L553.6 211"/>
+<path class="sp-edge-arrow" d="M559 211L550 214.78L550 207.22Z"/>
+</g>
+<g class="sp-edge" data-from="load-balancer" data-to="app" data-kind="sync">
+<path class="sp-edge-line" d="M663 211L783.6 211"/>
+<path class="sp-edge-arrow" d="M789 211L780 214.78L780 207.22Z"/>
+</g>
+<g class="sp-edge" data-from="app" data-to="cache" data-kind="sync">
+<path class="sp-edge-line" d="M921 194.5L1124.6 194.5"/>
+<path class="sp-edge-arrow" d="M1130 194.5L1121 198.28L1121 190.72Z"/>
+</g>
+<g class="sp-edge" data-from="app" data-to="db" data-kind="data">
+<path class="sp-edge-line" d="M921 227.5L931 227.5Q939 227.5 939 235.5L939 321.5Q939 329.5 947 329.5L1124.6 329.5"/>
+<path class="sp-edge-arrow" d="M1130 329.5L1121 333.28L1121 325.72Z"/>
+</g>
+</g>
+<g class="sp-nodes">
+<g class="sp-node" data-id="user" data-size="md" data-icon="aws:user">
+<rect class="sp-node-box" x="28" y="161.5" width="104" height="99" rx="10"/>
+<image class="sp-icon" x="56" y="173.5" width="48" height="48" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCI+PGcgaWQ9Ikljb24tUmVzb3VyY2UvR2VuZXJhbC1SZXNvdXJjZS9SZXNfVXNlcl80OCIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjEiIGZpbGw9Im5vbmUiIGZpbGwtcnVsZT0iZXZlbm9kZCI+PHBhdGggZD0iTTYuMDI1LDQ0IEM2LjUyNCwzNC4wODUgMTQuMzk1LDI2LjE3OCAyNCwyNi4xNzggQzI3LjI0OCwyNi4xNzggMzAuNDMsMjcuMDkyIDMzLjIwNSwyOC44MjIgQzM4LjM1NCwzMi4wMzMgNDEuNjUzLDM3Ljc4MyA0MS45NzQsNDQgTDYuMDI1LDQ0IFogTTE0LjE5MiwxMy44NzggQzE0LjE5Miw4LjQzMiAxOC41OTIsNCAyNC4wMDEsNCBDMjkuNDA4LDQgMzMuODA3LDguNDMyIDMzLjgwNywxMy44NzggQzMzLjgwNywxOS4zMjUgMjkuNDA4LDIzLjc1NyAyNC4wMDEsMjMuNzU3IEMxOC41OTIsMjMuNzU3IDE0LjE5MiwxOS4zMjUgMTQuMTkyLDEzLjg3OCBMMTQuMTkyLDEzLjg3OCBaIE0zNC4yNjMsMjcuMTI1IEMzMi41MywyNi4wNDQgMzAuNjUsMjUuMjYgMjguNjk4LDI0Ljc3MSBDMzIuODc3LDIyLjkzOSAzNS44MDcsMTguNzQ5IDM1LjgwNywxMy44NzggQzM1LjgwNyw3LjMyOSAzMC41MSwyIDI0LjAwMSwyIEMxNy40ODksMiAxMi4xOTIsNy4zMjkgMTIuMTkyLDEzLjg3OCBDMTIuMTkyLDE4Ljc1NSAxNS4xMywyMi45NSAxOS4zMTcsMjQuNzc4IEMxMC41NDUsMjYuOTgxIDQsMzUuMiA0LDQ1IEM0LDQ1LjU1MiA0LjQ0Nyw0NiA1LDQ2IEw0Myw0NiBDNDMuNTUyLDQ2IDQ0LDQ1LjU1MiA0NCw0NSBDNDQsMzcuNzE5IDQwLjI2OSwzMC44NyAzNC4yNjMsMjcuMTI1IEwzNC4yNjMsMjcuMTI1IFoiIGlkPSJGaWxsLTEiIGZpbGw9IiMyNDJGM0UiIC8+PC9nPjwvc3ZnPg=="/>
+<text class="sp-label" font-size="14" text-anchor="middle" x="80" y="243.05">사용자</text>
+</g>
+<g class="sp-node" data-id="cdn" data-size="md" data-icon="aws:cloudfront">
+<rect class="sp-node-box" x="329" y="161.5" width="104" height="99" rx="10"/>
+<image class="sp-icon" x="357" y="173.5" width="48" height="48" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgaWQ9Ikljb24tQXJjaGl0ZWN0dXJlLzQ4L0FyY2hfQW1hem9uLUNsb3VkRnJvbnRfNDgiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIxIiBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGlkPSJJY29uLUFyY2hpdGVjdHVyZS1CRy80OC9OZXR3b3JraW5nLUNvbnRlbnQtRGVsaXZlcnkiIGZpbGw9IiM4QzRGRkYiPjxyZWN0IGlkPSJSZWN0YW5nbGUiIHg9IjAiIHk9IjAiIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgLz48L2c+PHBhdGggZD0iTTQxLjUsNDMuNSBDNDAuMzk3LDQzLjUgMzkuNSw0Mi42MDMgMzkuNSw0MS41IEMzOS41LDQwLjM5NyA0MC4zOTcsMzkuNSA0MS41LDM5LjUgQzQyLjYwMywzOS41IDQzLjUsNDAuMzk3IDQzLjUsNDEuNSBDNDMuNSw0Mi42MDMgNDIuNjAzLDQzLjUgNDEuNSw0My41IEw0MS41LDQzLjUgWiBNNDEuNSwzNy41IEMzOS4yOTQsMzcuNSAzNy41LDM5LjI5NCAzNy41LDQxLjUgQzM3LjUsNDMuNzA2IDM5LjI5NCw0NS41IDQxLjUsNDUuNSBDNDMuNzA2LDQ1LjUgNDUuNSw0My43MDYgNDUuNSw0MS41IEM0NS41LDM5LjI5NCA0My43MDYsMzcuNSA0MS41LDM3LjUgTDQxLjUsMzcuNSBaIE0yMi41LDMyLjUgQzIxLjM5NywzMi41IDIwLjUsMzEuNjAzIDIwLjUsMzAuNSBDMjAuNSwyOS4zOTcgMjEuMzk3LDI4LjUgMjIuNSwyOC41IEMyMy42MDMsMjguNSAyNC41LDI5LjM5NyAyNC41LDMwLjUgQzI0LjUsMzEuNjAzIDIzLjYwMywzMi41IDIyLjUsMzIuNSBMMjIuNSwzMi41IFogTTIyLjUsMjYuNSBDMjAuMjk0LDI2LjUgMTguNSwyOC4yOTQgMTguNSwzMC41IEMxOC41LDMyLjcwNiAyMC4yOTQsMzQuNSAyMi41LDM0LjUgQzI0LjcwNiwzNC41IDI2LjUsMzIuNzA2IDI2LjUsMzAuNSBDMjYuNSwyOC4yOTQgMjQuNzA2LDI2LjUgMjIuNSwyNi41IEwyMi41LDI2LjUgWiBNNDUuMzg5LDQ3LjEyNCBDNDUuMTY4LDQ2LjYwNyA0NC45MzYsNDYuMDk0IDQ0LjY4NSw0NS41OTEgTDQyLjg5Niw0Ni40ODYgQzQzLjE3LDQ3LjAzNSA0My40Miw0Ny41OTkgNDMuNjU2LDQ4LjE2NSBDNDIuODIsNDguNzYyIDQxLjk0Myw0OS4yODggNDEuMDI4LDQ5Ljc0IEM0MS4zODQsNDguODY1IDQxLjY5NCw0Ny45NzUgNDEuOTc0LDQ3LjAxMiBMNDAuMDU0LDQ2LjQ1NCBDMzkuNTY0LDQ4LjEzNCAzOC45ODUsNDkuNTgxIDM4LjE4NCw1MS4xMzMgQzM2LjM1Nyw1MS42OTggMzQuNDUyLDUyIDMyLjUsNTIgQzI5LjQ2NSw1MiAyNi41NjcsNTEuMzE0IDIzLjg3MSw0OS45NzYgQzIyLjUwMyw0Ni42MTUgMjEuODM4LDQzLjUzNCAyMS44MzgsNDAuNTU5IEMyMS44MzgsMzkuMjY3IDIyLjA2MywzOC4xOTYgMjIuMzIyLDM2Ljk1NiBDMjIuMzg2LDM2LjY1MiAyMi40NSwzNi4zNDMgMjIuNTE0LDM2LjAyNCBMMjAuNTUxLDM1LjYzOCBDMjAuNDksMzUuOTQ5IDIwLjQyNywzNi4yNSAyMC4zNjUsMzYuNTQ1IEMyMC4wOTQsMzcuODM4IDE5LjgzOCwzOS4wNiAxOS44MzgsNDAuNTU5IEMxOS44MzgsNDMuMDc0IDIwLjI3NCw0NS42NDQgMjEuMTU0LDQ4LjM1NCBDMTYuMDcyLDQ0LjcyNCAxMywzOC44NTQgMTMsMzIuNSBDMTMsMzIuMzg5IDEzLjAxLDMyLjI3MyAxMy4wMTIsMzIuMTYxIEMxNC42NDIsMzEuNzk5IDE2LjEyMywzMS42MTQgMTcuODU0LDMxLjU3MSBMMTcuODA0LDI5LjU3MiBDMTYuMTY5LDI5LjYxMiAxNC42OTQsMjkuNzc5IDEzLjE2MywzMC4wODQgQzE0LjA4MSwyMi42ODMgMTkuMjEyLDE2LjM5NCAyNi4zMjMsMTQuMDE5IEMyNy44NzMsMTQuODE4IDI5LjAyLDE1LjUyNCAzMC4xMzUsMTYuMzcgTDMxLjM0NCwxNC43NzYgQzMwLjY0NiwxNC4yNDggMjkuOTM0LDEzLjc3MSAyOS4xNDYsMTMuMjk5IEMzMC4yNDQsMTMuMTA4IDMxLjM2MywxMyAzMi41LDEzIEMzNS4wMzIsMTMgMzcuNTMyLDEzLjQ5NCAzOS44NDksMTQuNDM5IEMzOS4zNDIsMTQuNTkzIDM4LjgyLDE0Ljc2MyAzOC4yNDMsMTQuOTcxIEwzOC45MjMsMTYuODUyIEM0MC4zMTYsMTYuMzQ5IDQxLjQwOCwxNi4wNCA0Mi41NzEsMTUuODIxIEM0OC4zOTksMTkuMzQxIDUyLDI1LjY2NyA1MiwzMi41IEM1MiwzOC4xNTYgNDkuNjA1LDQzLjQxNiA0NS4zODksNDcuMTI0IEw0NS4zODksNDcuMTI0IFogTTQzLjAwOCwxMy43NDkgQzM5LjgyNiwxMS45NSAzNi4xOTIsMTEgMzIuNSwxMSBDMzAuMzkyLDExIDI4LjMyNCwxMS4zMDEgMjYuMzU3LDExLjg5NSBDMTcuNzIzLDE0LjQ2NCAxMS41NjgsMjIuMjMgMTEuMDQ1LDMxLjE5NiBDMTEuMDEsMzEuNjI1IDExLDMyLjA2MiAxMSwzMi41IEMxMSw0MC40NDQgMTUuMzUyLDQ3LjcwNyAyMi4zNTQsNTEuNDU1IEMyNS40NTksNTMuMTIgMjguOTY4LDU0IDMyLjUsNTQgQzM0Ljg5Miw1NCAzNy4yMjksNTMuNjEgMzkuNDM3LDUyLjg0MyBDNDEuNjg0LDUyLjA4NiA0My43NzMsNTAuOTYzIDQ1LjY0Niw0OS41MDcgQzUwLjk1NSw0NS4zOTkgNTQsMzkuMiA1NCwzMi41IEM1NCwyNC43MzIgNDkuNzg3LDE3LjU0NiA0My4wMDgsMTMuNzQ5IEw0My4wMDgsMTMuNzQ5IFogTTM4LjM4NCwzNy40MTEgTDM3LjAwMywzOC44NTggQzM0LjAyMiwzNi4wMTUgMzEuMDQ3LDM0LjE0NiAyNy42MzcsMzIuOTc1IEwyOC4yODcsMzEuMDgzIEMzMS45NzksMzIuMzUxIDM1LjE4OCwzNC4zNjIgMzguMzg0LDM3LjQxMSBMMzguMzg0LDM3LjQxMSBaIE0zOC40NDQsMjIuMzY0IEM0MS4yODIsMjYuNjkyIDQyLjg4LDMxLjQ0NCA0My4xOTMsMzYuNDg4IEw0MS4xOTcsMzYuNjEyIEM0MC45MDUsMzEuOTE5IDM5LjQxNywyNy40OTUgMzYuNzcyLDIzLjQ2IEwzOC40NDQsMjIuMzY0IFogTTI2LjQ1MSwyNi43OTcgTDI0Ljc3MywyNS43MDggQzI2LjMxNiwyMy4zMzIgMjcuNjM5LDIxLjc1OCAyOS4zMzYsMjAuMjc4IEwzMC42NSwyMS43ODYgQzI5LjEwMywyMy4xMzUgMjcuODg2LDI0LjU4NyAyNi40NTEsMjYuNzk3IEwyNi40NTEsMjYuNzk3IFogTTM0LjUsMTYuNSBDMzUuNjAzLDE2LjUgMzYuNSwxNy4zOTcgMzYuNSwxOC41IEMzNi41LDE5LjYwMyAzNS42MDMsMjAuNSAzNC41LDIwLjUgQzMzLjM5NywyMC41IDMyLjUsMTkuNjAzIDMyLjUsMTguNSBDMzIuNSwxNy4zOTcgMzMuMzk3LDE2LjUgMzQuNSwxNi41IEwzNC41LDE2LjUgWiBNMzQuNSwyMi41IEMzNi43MDYsMjIuNSAzOC41LDIwLjcwNiAzOC41LDE4LjUgQzM4LjUsMTYuMjk0IDM2LjcwNiwxNC41IDM0LjUsMTQuNSBDMzIuMjk0LDE0LjUgMzAuNSwxNi4yOTQgMzAuNSwxOC41IEMzMC41LDIwLjcwNiAzMi4yOTQsMjIuNSAzNC41LDIyLjUgTDM0LjUsMjIuNSBaIiBpZD0iQW1hem9uLUNsb3VkRnJvbnRfSWNvbl80OF9TcXVpZCIgZmlsbD0iI0ZGRkZGRiIgLz48L2c+PC9zdmc+"/>
+<text class="sp-label" font-size="14" text-anchor="middle" x="381" y="243.05">CDN</text>
+</g>
+<g class="sp-node" data-id="load-balancer" data-size="md" data-icon="aws:elb" data-group="public-subnet">
+<rect class="sp-node-box" x="559" y="161.5" width="104" height="99" rx="10"/>
+<image class="sp-icon" x="587" y="173.5" width="48" height="48" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgaWQ9Ikljb24tQXJjaGl0ZWN0dXJlLzQ4L0FyY2hfRWxhc3RpYy1Mb2FkLUJhbGFuY2luZ180OCIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjEiIGZpbGw9Im5vbmUiIGZpbGwtcnVsZT0iZXZlbm9kZCI+PGcgaWQ9Ikljb24tQXJjaGl0ZWN0dXJlLUJHLzQ4L05ldHdvcmtpbmctQ29udGVudC1EZWxpdmVyeSIgZmlsbD0iIzhDNEZGRiI+PHJlY3QgaWQ9IlJlY3RhbmdsZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiAvPjwvZz48cGF0aCBkPSJNMjMuNSw0MiBDMTcuNzEsNDIgMTMsMzcuMjkgMTMsMzEuNSBDMTMsMjUuNzEgMTcuNzEsMjEgMjMuNSwyMSBDMjkuMjksMjEgMzQsMjUuNzEgMzQsMzEuNSBDMzQsMzcuMjkgMjkuMjksNDIgMjMuNSw0MiBNNDgsNDggQzQ4LDQ5LjY1NCA0Ni42NTQsNTEgNDUsNTEgQzQzLjM0Niw1MSA0Miw0OS42NTQgNDIsNDggQzQyLDQ2LjM0NiA0My4zNDYsNDUgNDUsNDUgQzQ2LjY1NCw0NSA0OCw0Ni4zNDYgNDgsNDggTTQ1LDEzIEM0Ni42NTQsMTMgNDgsMTQuMzQ2IDQ4LDE2IEM0OCwxNy42NTQgNDYuNjU0LDE5IDQ1LDE5IEM0My4zNDYsMTkgNDIsMTcuNjU0IDQyLDE2IEM0MiwxNC4zNDYgNDMuMzQ2LDEzIDQ1LDEzIE00OCwyOSBDNDkuNjU0LDI5IDUxLDMwLjM0NiA1MSwzMiBDNTEsMzMuNjU0IDQ5LjY1NCwzNSA0OCwzNSBDNDYuMzQ2LDM1IDQ1LDMzLjY1NCA0NSwzMiBDNDUsMzAuMzQ2IDQ2LjM0NiwyOSA0OCwyOSBNMzUuOTAxLDMzIEw0My4xMDIsMzMgQzQzLjU2NSwzNS4yNzkgNDUuNTg2LDM3IDQ4LDM3IEM1MC43NTcsMzcgNTMsMzQuNzU3IDUzLDMyIEM1MywyOS4yNDMgNTAuNzU3LDI3IDQ4LDI3IEM0NS41ODYsMjcgNDMuNTY1LDI4LjcyMSA0My4xMDIsMzEgTDM1Ljk3NSwzMSBDMzUuOTE2LDI5LjU0MSAzNS42MTQsMjguMTQ2IDM1LjA5NiwyNi44NTYgTDQyLjc5OSwyMC40NjcgQzQzLjQ2NiwyMC43OTcgNDQuMjA2LDIxIDQ1LDIxIEM0Ny43NTcsMjEgNTAsMTguNzU3IDUwLDE2IEM1MCwxMy4yNDMgNDcuNzU3LDExIDQ1LDExIEM0Mi4yNDMsMTEgNDAsMTMuMjQzIDQwLDE2IEM0MCwxNy4yMjQgNDAuNDU5LDE4LjMzMSA0MS4xOTEsMTkuMjAxIEwzNC4xNzIsMjUuMDI0IEMzMS45NzcsMjEuNDIgMjguMDIxLDE5IDIzLjUsMTkgQzE2LjYwNywxOSAxMSwyNC42MDcgMTEsMzEuNSBDMTEsMzguMzkzIDE2LjYwNyw0NCAyMy41LDQ0IEMyNy43NDMsNDQgMzEuNDkzLDQxLjg3MSAzMy43NTQsMzguNjI5IEw0MS4xOTEsNDQuNzk5IEM0MC40NTksNDUuNjY5IDQwLDQ2Ljc3NiA0MCw0OCBDNDAsNTAuNzU3IDQyLjI0Myw1MyA0NSw1MyBDNDcuNzU3LDUzIDUwLDUwLjc1NyA1MCw0OCBDNTAsNDUuMjQzIDQ3Ljc1Nyw0MyA0NSw0MyBDNDQuMjA2LDQzIDQzLjQ2Niw0My4yMDMgNDIuNzk5LDQzLjUzMyBMMzQuNzcsMzYuODczIEMzNS4zNDQsMzUuNjczIDM1LjczNiwzNC4zNzMgMzUuOTAxLDMzIiBpZD0iRWxhc3RpYy1Mb2FkLUJhbGFuY2luZ19JY29uXzQ4X1NxdWlkIiBmaWxsPSIjRkZGRkZGIiAvPjwvZz48L3N2Zz4="/>
+<text class="sp-label" font-size="14" text-anchor="middle" x="611" y="243.05">로드 밸런서</text>
+</g>
+<g class="sp-node" data-id="app" data-size="md" data-icon="aws:ecs" data-group="private-subnet">
+<rect class="sp-node-box" x="789" y="161.5" width="132" height="99" rx="10"/>
+<image class="sp-icon" x="831" y="173.5" width="48" height="48" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgaWQ9Ikljb24tQXJjaGl0ZWN0dXJlLzQ4L0FyY2hfQW1hem9uLUVsYXN0aWMtQ29udGFpbmVyLVNlcnZpY2VfNDgiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIxIiBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGlkPSJJY29uLUFyY2hpdGVjdHVyZS1CRy80OC9Db21wdXRlIiBmaWxsPSIjRUQ3MTAwIj48cmVjdCBpZD0iUmVjdGFuZ2xlIiB4PSIwIiB5PSIwIiB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIC8+PC9nPjxwYXRoIGQ9Ik01MCwzNi4zODIyNDY2IEw0NCwzMy4zODIyODg1IEw0NCwyNS4wMDA0MDU4IEM0NCwyNC42Mzc0MTA5IDQzLjgwMywyNC4zMDI0MTU2IDQzLjQ4NSwyNC4xMjY0MTgxIEwzNSwxOS40MTI0ODQgTDM1LDEyLjc0OTU3NzMgTDUwLDIxLjU3MjQ1MzggTDUwLDM2LjM4MjI0NjYgWiBNNTEuNTA3LDIwLjEzODQ3MzkgTDM0LjUwNywxMC4xMzg2MTM4IEMzNC4xOTksOS45NTc2MTYzNyAzMy44MTUsOS45NTQ2MTY0MSAzMy41MDQsMTAuMTMyNjEzOSBDMzMuMTkyLDEwLjMxMDYxMTQgMzMsMTAuNjQxNjA2OCAzMywxMS4wMDA2MDE4IEwzMywyMC4wMDA0NzU4IEMzMywyMC4zNjM0NzA3IDMzLjE5NywyMC42OTg0NjYxIDMzLjUxNSwyMC44NzQ0NjM2IEw0MiwyNS41ODgzOTc2IEw0MiwzNC4wMDAyNzk5IEM0MiwzNC4zNzkyNzQ2IDQyLjIxNCwzNC43MjUyNjk3IDQyLjU1MywzNC44OTUyNjc0IEw1MC41NTMsMzguODk1MjExNCBDNTAuNjk0LDM4Ljk2NTIxMDQgNTAuODQ3LDM5LjAwMDIwOTkgNTEsMzkuMDAwMjA5OSBDNTEuMTgzLDM5LjAwMDIwOTkgNTEuMzY1LDM4Ljk1MDIxMDYgNTEuNTI1LDM4Ljg1MTIxMiBDNTEuODIsMzguNjY4MjE0NiA1MiwzOC4zNDcyMTkxIDUyLDM4LjAwMDIyMzkgTDUyLDIxLjAwMDQ2MTggQzUyLDIwLjY0NjQ2NjggNTEuODEyLDIwLjMxODQ3MTQgNTEuNTA3LDIwLjEzODQ3MzkgTDUxLjUwNywyMC4xMzg0NzM5IFogTTMyLDUxLjgyODAzMDQgTDE1LDQxLjQzOTE3NTggTDE1LDIxLjU1NDQ1NDEgTDI5LDEyLjgwNDU3NjUgTDI5LDE5LjQ0NjQ4MzYgTDIxLjQ3LDI0LjE1MjQxNzcgQzIxLjE3OCwyNC4zMzU0MTUyIDIxLDI0LjY1NTQxMDcgMjEsMjUuMDAwNDA1OCBMMjEsMzguMDAwMjIzOSBDMjEsMzguMzUxMjE5IDIxLjE4NSwzOC42NzcyMTQ0IDIxLjQ4NSwzOC44NTcyMTE5IEwzMS40ODUsNDQuODU3MTI4IEMzMS43ODksNDUuMDQwMTI1NCAzMi4xNjcsNDUuMDQ4MTI1MyAzMi40NzksNDQuODc4MTI3NyBMNDIuOTg4LDM5LjE0NjIwNzkgTDQ4LjAzNSw0Mi4wMjkxNjc1IEwzMiw1MS44MjgwMzA0IFogTTUwLjQ5Niw0MS4xMzIxODAxIEw0My40OTYsMzcuMTMyMjM2MSBDNDMuMTk0LDM2Ljk1OTIzODUgNDIuODI1LDM2Ljk1NjIzODUgNDIuNTIxLDM3LjEyMjIzNjIgTDMyLjAyMyw0Mi44NDgxNTYxIEwyMywzNy40MzQyMzE4IEwyMywyNS41NTQzOTgxIEwzMC41MywyMC44NDg0NjQgQzMwLjgyMiwyMC42NjU0NjY1IDMxLDIwLjM0NTQ3MSAzMSwyMC4wMDA0NzU4IEwzMSwxMS4wMDA2MDE4IEMzMSwxMC42MzY2MDY5IDMwLjgwMywxMC4zMDI2MTE1IDMwLjQ4NCwxMC4xMjU2MTQgQzMwLjE2OCw5Ljk0ODYxNjUgMjkuNzc4LDkuOTU5NjE2MzQgMjkuNDcsMTAuMTUyNjEzNiBMMTMuNDcsMjAuMTUyNDczNyBDMTMuMTc4LDIwLjMzNTQ3MTEgMTMsMjAuNjU1NDY2NyAxMywyMS4wMDA0NjE4IEwxMyw0Mi4wMDAxNjc5IEMxMyw0Mi4zNDgxNjMxIDEzLjE4Miw0Mi42NzExNTg1IDEzLjQ3OSw0Mi44NTQxNTYgTDMxLjQ3OSw1My44NTQwMDIgQzMxLjYzOSw1My45NTEwMDA3IDMxLjgxOSw1NCAzMiw1NCBDMzIuMTgxLDU0IDMyLjM2MSw1My45NTEwMDA3IDMyLjUyMSw1My44NTQwMDIgTDUwLjUyMSw0Mi44NTQxNTYgQzUwLjgyMyw0Mi42NjkxNTg2IDUxLjAwNSw0Mi4zMzkxNjMyIDUxLjAwMDEwMDQsNDEuOTg1MTY4MSBDNTAuOTk1LDQxLjYzMjE3MzEgNTAuODAzLDQxLjMwNzE3NzYgNTAuNDk2LDQxLjEzMjE4MDEgTDUwLjQ5Niw0MS4xMzIxODAxIFoiIGlkPSJBbWF6b24tRWxhc3RpYy1Db250YWluZXItU2VydmljZV9JY29uXzQ4X1NxdWlkIiBmaWxsPSIjRkZGRkZGIiAvPjwvZz48L3N2Zz4="/>
+<text class="sp-label" font-size="14" text-anchor="middle" x="855" y="243.05">웹 애플리케이션</text>
+</g>
+<g class="sp-node" data-id="cache" data-size="md" data-icon="aws:elasticache" data-group="private-subnet">
+<rect class="sp-node-box" x="1130" y="145" width="104" height="99" rx="10"/>
+<image class="sp-icon" x="1158" y="157" width="48" height="48" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgaWQ9Ikljb24tQXJjaGl0ZWN0dXJlLzQ4L0FyY2hfQW1hem9uLUVsYXN0aUNhY2hlXzQ4IiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMSIgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIj48ZyBpZD0iSWNvbi1BcmNoaXRlY3R1cmUtQkcvNDgvRGF0YWJhc2UiIGZpbGw9IiNDOTI1RDEiPjxyZWN0IGlkPSJSZWN0YW5nbGUiIHg9IjAiIHk9IjAiIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgLz48L2c+PHBhdGggZD0iTTQwLjA1LDM1LjI3ODczNjUgTDQwLjA1LDMwLjYyMDk4NzYgQzM4LjA2MiwzMS43MjM4NzUzIDM0Ljg1NiwzMi4yNDAyOTEgMzEuNjY0LDMyLjI0MDI5MSBDMjguMzE0LDMyLjI0MDI5MSAyNS42MzksMzEuNjg2ODQ1NSAyMy45NSwzMC43MjQwNzA2IEwyMy45NSwzNS4yNzg3MzY1IEMyMy45NSwzNi4yMzE1MDM0IDI2LjQwMiwzNy42NDI2MzkyIDMxLjY2NCwzNy42NDI2MzkyIEMzNy4xNywzNy42NDI2MzkyIDQwLjA1LDM2LjEwMzQwMDMgNDAuMDUsMzUuMjc4NzM2NSBMNDAuMDUsMzUuMjc4NzM2NSBaIE00MC4wNSw0Mi4wMDgxNTI5IEw0MC4wNSwzOC4wMjQ5NDY5IEMzOC4wNjIsMzkuMTI3ODM0NiAzNC44NTYsMzkuNjQ0MjUwMyAzMS42NjQsMzkuNjQ0MjUwMyBDMjguMzE0LDM5LjY0NDI1MDMgMjUuNjM5LDM5LjA5MDgwNDggMjMuOTUsMzguMTI3MDI5MSBMMjMuOTUsNDIuMDA5MTUzNyBDMjMuOTUsNDIuOTYxOTIwNiAyNi40MDIsNDQuMzcyMDU1NiAzMS42NjQsNDQuMzcyMDU1NiBDMzcuMTcsNDQuMzcyMDU1NiA0MC4wNSw0Mi44MzI4MTY3IDQwLjA1LDQyLjAwODE1MjkgTDQwLjA1LDQyLjAwODE1MjkgWiBNNDAuMDUsNDguNjYzNTA5NyBMNDAuMDUsNDQuNzU0MzYzMyBDMzguMDYyLDQ1Ljg1NzI1MSAzNC44NTYsNDYuMzczNjY2NiAzMS42NjQsNDYuMzczNjY2NiBDMjguMzE0LDQ2LjM3MzY2NjYgMjUuNjM5LDQ1LjgyMDIyMTIgMjMuOTUsNDQuODU3NDQ2MiBMMjMuOTUsNDguNjYzNTA5NyBDMjMuOTUsNDkuNjQyMjk3NSAyNi42MzIsNTAuOTk4Mzg4OSAzMS42NjcsNTAuOTk4Mzg4OSBDMzcuMTcxLDUwLjk5ODM4ODkgNDAuMDUsNDkuNDc4MTY1NCA0MC4wNSw0OC42NjM1MDk3IEw0MC4wNSw0OC42NjM1MDk3IFogTTIzLjk1LDI3Ljg3NDc3NzMgQzIzLjk1LDI4Ljg2NTU3NDcgMjYuNjMxLDMwLjIzODY3OTkgMzEuNjY0LDMwLjIzODY3OTkgQzM3LjE3LDMwLjIzODY3OTkgNDAuMDUsMjguNjk5NDQxIDQwLjA1LDI3Ljg3NDc3NzMgQzQwLjA1LDI3LjA1MDExMzUgMzcuMTcsMjUuNTEwODc0NiAzMS42NjQsMjUuNTEwODc0NiBDMjYuNjMxLDI1LjUxMDg3NDYgMjMuOTUsMjYuODgzOTc5OCAyMy45NSwyNy44NzQ3NzczIEwyMy45NSwyNy44NzQ3NzczIFogTTQyLjA1LDI3Ljg3NDc3NzMgQzQyLjA1LDI3LjkyNDgxNzUgNDIuMDM3LDI3Ljk3MDg1NDYgNDIuMDM0LDI4LjAxOTg5NDEgTDQyLjA1LDI4LjAxOTg5NDEgTDQyLjA1LDQ4LjY2MzUwOTcgQzQyLjA1LDUxLjY1ODkyMDYgMzYuODM1LDUzIDMxLjY2Nyw1MyBDMjUuNzY1LDUzIDIxLjk1LDUxLjI5NzYyOTggMjEuOTUsNDguNjYzNTA5NyBMMjEuOTUsMjguMDE4ODkzMyBMMjEuOTYzLDI4LjAxODg5MzMgQzIxLjk2MSwyNy45NzA4NTQ2IDIxLjk1LDI3LjkyMzgxNjcgMjEuOTUsMjcuODc0Nzc3MyBDMjEuOTUsMjUuMjIyNjQyNiAyNS43NjMsMjMuNTA5MjYzNiAzMS42NjQsMjMuNTA5MjYzNiBDMzYuODM0LDIzLjUwOTI2MzYgNDIuMDUsMjQuODU4MzQ5NCA0Mi4wNSwyNy44NzQ3NzczIEw0Mi4wNSwyNy44NzQ3NzczIFogTTUzLDE4LjAwNDgzMzIgQzUzLjU1MywxOC4wMDQ4MzMyIDU0LDE3LjU1NjQ3MjMgNTQsMTcuMDA0MDI3NiBMNTQsMTMuMDAwODA1NSBDNTQsMTIuNDQ4MzYwOSA1My41NTMsMTIgNTMsMTIgTDExLDEyIEMxMC40NDcsMTIgMTAsMTIuNDQ4MzYwOSAxMCwxMy4wMDA4MDU1IEwxMCwxNy4wMDQwMjc2IEMxMCwxNy41NTY0NzIzIDEwLjQ0NywxOC4wMDQ4MzMyIDExLDE4LjAwNDgzMzIgQzExLjgyNywxOC4wMDQ4MzMyIDEyLjUsMTguNjc4Mzc1MyAxMi41LDE5LjUwNjA0MTQgQzEyLjUsMjAuMzMzNzA3NiAxMS44MjcsMjEuMDA3MjQ5NyAxMSwyMS4wMDcyNDk3IEMxMC40NDcsMjEuMDA3MjQ5NyAxMCwyMS40NTQ2MDk4IDEwLDIyLjAwODA1NTMgTDEwLDM4LjAyMDk0MzcgQzEwLDM4LjU3MzM4ODMgMTAuNDQ3LDM5LjAyMTc0OTIgMTEsMzkuMDIxNzQ5MiBMMTksMzkuMDIxNzQ5MiBMMTksMzcuMDIwMTM4MiBMMTUsMzcuMDIwMTM4MiBMMTUsMzUuMDE4NTI3MSBMMTksMzUuMDE4NTI3MSBMMTksMzMuMDE2OTE2MSBMMTQsMzMuMDE2OTE2MSBDMTMuNDQ3LDMzLjAxNjkxNjEgMTMsMzMuNDY1Mjc2OSAxMywzNC4wMTc3MjE2IEwxMywzNy4wMjAxMzgyIEwxMiwzNy4wMjAxMzgyIEwxMiwyMi44NjI3NDMyIEMxMy40NDUsMjIuNDMxMzk2IDE0LjUsMjEuMDg5MzE1OCAxNC41LDE5LjUwNjA0MTQgQzE0LjUsMTcuOTIxNzY2MyAxMy40NDUsMTYuNTc5Njg2MSAxMiwxNi4xNDgzMzg5IEwxMiwxNC4wMDE2MTExIEw1MiwxNC4wMDE2MTExIEw1MiwxNi4xNDgzMzg5IEM1MC41NTYsMTYuNTc5Njg2MSA0OS41LDE3LjkyMTc2NjMgNDkuNSwxOS41MDYwNDE0IEM0OS41LDIxLjA4OTMxNTggNTAuNTU2LDIyLjQzMTM5NiA1MiwyMi44NjI3NDMyIEw1MiwzNy4wMjAxMzgyIEw1MSwzNy4wMjAxMzgyIEw1MSwzNC4wMTc3MjE2IEM1MSwzMy40NjUyNzY5IDUwLjU1MywzMy4wMTY5MTYxIDUwLDMzLjAxNjkxNjEgTDQ1LDMzLjAxNjkxNjEgTDQ1LDM1LjAxODUyNzEgTDQ5LDM1LjAxODUyNzEgTDQ5LDM3LjAyMDEzODIgTDQ1LDM3LjAyMDEzODIgTDQ1LDM5LjAyMTc0OTIgTDUzLDM5LjAyMTc0OTIgQzUzLjU1MywzOS4wMjE3NDkyIDU0LDM4LjU3MzM4ODMgNTQsMzguMDIwOTQzNyBMNTQsMjIuMDA4MDU1MyBDNTQsMjEuNDU0NjA5OCA1My41NTMsMjEuMDA3MjQ5NyA1MywyMS4wMDcyNDk3IEM1Mi4xNzMsMjEuMDA3MjQ5NyA1MS41LDIwLjMzMzcwNzYgNTEuNSwxOS41MDYwNDE0IEM1MS41LDE4LjY3ODM3NTMgNTIuMTczLDE4LjAwNDgzMzIgNTMsMTguMDA0ODMzMiBMNTMsMTguMDA0ODMzMiBaIE0yMiwyMy4wMDg4NjA4IEwyMiwxNy4wMDQwMjc2IEMyMiwxNi40NTE1ODMgMjEuNTUzLDE2LjAwMzIyMjEgMjEsMTYuMDAzMjIyMSBMMTcsMTYuMDAzMjIyMSBDMTYuNDQ3LDE2LjAwMzIyMjEgMTYsMTYuNDUxNTgzIDE2LDE3LjAwNDAyNzYgTDE2LDMwLjAxNDQ5OTUgQzE2LDMwLjU2Njk0NDEgMTYuNDQ3LDMxLjAxNTMwNSAxNywzMS4wMTUzMDUgTDE5LDMxLjAxNTMwNSBMMTksMjkuMDEzNjkzOSBMMTgsMjkuMDEzNjkzOSBMMTgsMTguMDA0ODMzMiBMMjAsMTguMDA0ODMzMiBMMjAsMjMuMDA4ODYwOCBMMjIsMjMuMDA4ODYwOCBaIE00NiwyOS4wMTM2OTM5IEw0NSwyOS4wMTM2OTM5IEw0NSwzMS4wMTUzMDUgTDQ3LDMxLjAxNTMwNSBDNDcuNTUzLDMxLjAxNTMwNSA0OCwzMC41NjY5NDQxIDQ4LDMwLjAxNDQ5OTUgTDQ4LDE3LjAwNDAyNzYgQzQ4LDE2LjQ1MTU4MyA0Ny41NTMsMTYuMDAzMjIyMSA0NywxNi4wMDMyMjIxIEw0MywxNi4wMDMyMjIxIEM0Mi40NDcsMTYuMDAzMjIyMSA0MiwxNi40NTE1ODMgNDIsMTcuMDA0MDI3NiBMNDIsMjMuMDA4ODYwOCBMNDQsMjMuMDA4ODYwOCBMNDQsMTguMDA0ODMzMiBMNDYsMTguMDA0ODMzMiBMNDYsMjkuMDEzNjkzOSBaIE00MCwyMi4wMDgwNTUzIEw0MCwxNy4wMDQwMjc2IEM0MCwxNi40NTE1ODMgMzkuNTUzLDE2LjAwMzIyMjEgMzksMTYuMDAzMjIyMSBMMzQsMTYuMDAzMjIyMSBDMzMuNDQ3LDE2LjAwMzIyMjEgMzMsMTYuNDUxNTgzIDMzLDE3LjAwNDAyNzYgTDMzLDIxLjAwNzI0OTcgTDM1LDIxLjAwNzI0OTcgTDM1LDE4LjAwNDgzMzIgTDM4LDE4LjAwNDgzMzIgTDM4LDIyLjAwODA1NTMgTDQwLDIyLjAwODA1NTMgWiBNMjksMjEuMDA3MjQ5NyBMMjksMTguMDA0ODMzMiBMMjYsMTguMDA0ODMzMiBMMjYsMjIuMDA4MDU1MyBMMjQsMjIuMDA4MDU1MyBMMjQsMTcuMDA0MDI3NiBDMjQsMTYuNDUxNTgzIDI0LjQ0NywxNi4wMDMyMjIxIDI1LDE2LjAwMzIyMjEgTDMwLDE2LjAwMzIyMjEgQzMwLjU1MywxNi4wMDMyMjIxIDMxLDE2LjQ1MTU4MyAzMSwxNy4wMDQwMjc2IEwzMSwyMS4wMDcyNDk3IEwyOSwyMS4wMDcyNDk3IFoiIGlkPSJBbWF6b24tRWxhc3RpQ2FjaGVfSWNvbl80OF9TcXVpZCIgZmlsbD0iI0ZGRkZGRiIgLz48L2c+PC9zdmc+"/>
+<text class="sp-label" font-size="14" text-anchor="middle" x="1182" y="226.55">세션 캐시</text>
+</g>
+<g class="sp-node" data-id="db" data-size="md" data-icon="aws:rds" data-group="private-subnet" data-tags="critical">
+<rect class="sp-node-box" x="1130" y="280" width="104" height="99" rx="10"/>
+<image class="sp-icon" x="1158" y="292" width="48" height="48" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgaWQ9Ikljb24tQXJjaGl0ZWN0dXJlLzQ4L0FyY2hfQW1hem9uLVJEU180OCIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjEiIGZpbGw9Im5vbmUiIGZpbGwtcnVsZT0iZXZlbm9kZCI+PGcgaWQ9Ikljb24tQXJjaGl0ZWN0dXJlLUJHLzQ4L0RhdGFiYXNlIiBmaWxsPSIjQzkyNUQxIj48cmVjdCBpZD0iUmVjdGFuZ2xlIiB4PSIwIiB5PSIwIiB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIC8+PC9nPjxwYXRoIGQ9Ik01NCwxMSBMNTQsMTkgTDUyLDE5IEw1MiwxMy40MTQgTDQ1LjcwNywxOS43MDcgTDQ0LjI5MywxOC4yOTMgTDUwLjU4NiwxMiBMNDUuMTI1LDEyIEw0NS4xMjUsMTAgTDUzLDEwIEM1My41NTMsMTAgNTQsMTAuNDQ4IDU0LDExIEw1NCwxMSBaIE0xMiwxOC44NzUgTDEwLDE4Ljg3NSBMMTAsMTEgQzEwLDEwLjQ0OCAxMC40NDcsMTAgMTEsMTAgTDE5LDEwIEwxOSwxMiBMMTMuNDE0LDEyIEwxOS43MDcsMTguMjkzIEwxOC4yOTMsMTkuNzA3IEwxMiwxMy40MTQgTDEyLDE4Ljg3NSBaIE0xOS43MDcsNDUuNzA3IEwxMy40MTQsNTIgTDE4Ljg3NSw1MiBMMTguODc1LDU0IEwxMSw1NCBDMTAuNDQ3LDU0IDEwLDUzLjU1MiAxMCw1MyBMMTAsNDUgTDEyLDQ1IEwxMiw1MC41ODYgTDE4LjI5Myw0NC4yOTMgTDE5LjcwNyw0NS43MDcgWiBNNTEuNSwzMS43ODEgQzUxLjUsMjkuMzUyIDQ4LjYzNCwyNi45MzIgNDMuODMzLDI1LjMwNyBMNDQuNDc0LDIzLjQxMyBDNTAuMjEsMjUuMzU0IDUzLjUsMjguNDA0IDUzLjUsMzEuNzgxIEM1My41LDM1LjE1OCA1MC4yMSwzOC4yMDggNDQuNDc0LDQwLjE1IEw0My44MzMsMzguMjU1IEM0OC42MzQsMzYuNjMxIDUxLjUsMzQuMjEgNTEuNSwzMS43ODEgTDUxLjUsMzEuNzgxIFogTTEyLjU0MywzMS43ODEgQzEyLjU0MywzNC4xMDUgMTUuMjI0LDM2LjQ2IDE5LjcxNSwzOC4wODEgTDE5LjAzNSwzOS45NjEgQzEzLjYzOSwzOC4wMTQgMTAuNTQzLDM1LjAzMyAxMC41NDMsMzEuNzgxIEMxMC41NDMsMjguNTMgMTMuNjM5LDI1LjU0OCAxOS4wMzUsMjMuNjAxIEwxOS43MTUsMjUuNDgyIEMxNS4yMjQsMjcuMTAzIDEyLjU0MywyOS40NTggMTIuNTQzLDMxLjc4MSBMMTIuNTQzLDMxLjc4MSBaIE01Miw0NS4xMjUgTDU0LDQ1LjEyNSBMNTQsNTMgQzU0LDUzLjU1MiA1My41NTMsNTQgNTMsNTQgTDQ1LDU0IEw0NSw1MiBMNTAuNTg2LDUyIEw0NC4yOTMsNDUuNzA3IEw0NS43MDcsNDQuMjkzIEw1Miw1MC41ODYgTDUyLDQ1LjEyNSBaIE0zMi4wMjIsMzEuNDAyIEMyNi45OTksMzEuNDAyIDI0LjEyNiwzMC4wNTkgMjQsMjkuNDgzIEwyNCwyNi4yNTcgQzI2LjE1OSwyNy4yNjYgMjkuNjA5LDI3LjU5MyAzMiwyNy41OTMgQzM0LjM5MSwyNy41OTMgMzcuODQxLDI3LjI2NiA0MCwyNi4yNTcgTDQwLDI5LjQ4MyBDMzkuODk0LDMwLjA1NyAzNy4wNTEsMzEuNDAyIDMyLjAyMiwzMS40MDIgTDMyLjAyMiwzMS40MDIgWiBNMzIuMDIyLDM3LjEzIEMyNi45OTksMzcuMTMgMjQuMTI2LDM1Ljc4NiAyNCwzNS4yMSBMMjQsMzEuOTU2IEMyNS45NTMsMzIuOTM3IDI5LjA1NSwzMy40MDIgMzIuMDIyLDMzLjQwMiBDMzQuOTczLDMzLjQwMiAzOC4wNTUsMzIuOTM4IDQwLDMxLjk2IEw0MCwzNS4yMSBDMzkuODk0LDM1Ljc4NSAzNy4wNTIsMzcuMTMgMzIuMDIyLDM3LjEzIEwzMi4wMjIsMzcuMTMgWiBNMzIsNDIuMjY4IEMyNi45NSw0Mi4yNjggMjQuMTA0LDQwLjkxNyAyNCw0MC4zNDYgTDI0LDM3LjY4MyBDMjUuOTUzLDM4LjY2NSAyOS4wNTUsMzkuMTMgMzIuMDIyLDM5LjEzIEMzNC45NzMsMzkuMTMgMzguMDU1LDM4LjY2NiA0MCwzNy42ODcgTDQwLDQwLjM0MiBDMzkuODk2LDQwLjkxNyAzNy4wNSw0Mi4yNjggMzIsNDIuMjY4IEwzMiw0Mi4yNjggWiBNMzIsMjIuMTkzIEMzNi45NzEsMjIuMTkzIDM5LjY0MiwyMy4zNyAzOS45ODIsMjMuODk0IEMzOS42NDIsMjQuNDE3IDM2Ljk3MSwyNS41OTMgMzIsMjUuNTkzIEMyNi45MDksMjUuNTkzIDI0LjIzMywyNC4zNjEgMjQsMjMuOTQ5IEwyNCwyMy45MyBDMjQuMjMzLDIzLjQyNiAyNi45MDksMjIuMTkzIDMyLDIyLjE5MyBMMzIsMjIuMTkzIFogTTMyLDIwLjE5MyBDMjguMjg2LDIwLjE5MyAyMiwyMC45NzMgMjIsMjMuODk0IEwyMiw0MC4zNDYgQzIyLDQzLjA0MSAyNy4xODQsNDQuMjY4IDMyLDQ0LjI2OCBDMzYuODE2LDQ0LjI2OCA0Miw0My4wNDEgNDIsNDAuMzQ2IEw0MiwyMy44OTQgQzQyLDIwLjk3MyAzNS43MTQsMjAuMTkzIDMyLDIwLjE5MyBMMzIsMjAuMTkzIFoiIGlkPSJBbWF6b24tUkRTX0ljb25fNDhfU3F1aWQiIGZpbGw9IiNGRkZGRkYiIC8+PC9nPjwvc3ZnPg=="/>
+<text class="sp-label" font-size="14" text-anchor="middle" x="1182" y="361.55">서비스 DB</text>
+</g>
+</g>
+<g class="sp-edge-labels">
+<g class="sp-edge" data-from="user" data-to="cdn" data-kind="sync">
+<rect class="sp-edge-label-bg" x="204" y="201.5" width="53" height="19" rx="3"/>
+<text class="sp-edge-label" font-size="12" text-anchor="middle" x="230.5" y="215.2">HTTPS</text>
+</g>
+<g class="sp-edge" data-from="app" data-to="cache" data-kind="sync">
+<rect class="sp-edge-label-bg" x="993.5" y="185" width="64" height="19" rx="3"/>
+<text class="sp-edge-label" font-size="12" text-anchor="middle" x="1025.5" y="198.7">세션 조회</text>
+</g>
+<g class="sp-edge" data-from="app" data-to="db" data-kind="data">
+<rect class="sp-edge-label-bg" x="993" y="320" width="65" height="19" rx="3"/>
+<text class="sp-edge-label" font-size="12" text-anchor="middle" x="1025.5" y="333.7">읽기/쓰기</text>
+</g>
+</g>
+</svg>

@@ -1,0 +1,25 @@
+/* Example company theme: larger type, icon beside the label, brand colors.
+   Use it with: specitect render <file> --theme examples/themes/acme.css */
+.specitect {
+  /* Sizes: the diagram is laid out again for these. */
+  --sp-font-size: 15px;
+  --sp-icon-size: 36px;
+  --sp-node-layout: row;
+  --sp-node-padding: 14px;
+  --sp-node-radius: 4px;
+  --sp-group-radius: 4px;
+  --sp-gap: 28px;
+
+  /* Colors. */
+  --sp-font-family: Georgia, "Noto Serif KR", serif;
+  --sp-bg: #fbf7f0;
+  --sp-text: #2b2118;
+  --sp-node-bg: #fffdf8;
+  --sp-node-border: #b8a48a;
+  --sp-edge: #7a6652;
+  --sp-group-network: #9a3412;
+}
+
+/* Any element can be targeted by its class, kind, tag or id. */
+.specitect .sp-node[data-tags~="critical"] .sp-node-box { fill: #fde8e4; }
+.specitect .sp-edge[data-kind="async"] .sp-edge-line { stroke-dasharray: 2 4; }

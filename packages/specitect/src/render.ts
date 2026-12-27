@@ -1,0 +1,188 @@
+import type { Diagnostic } from './diagnostics.ts';
+import { toRegistry } from './icons.ts';
+import type { IconPack, IconRegistry } from './icons.ts';
+import { computeLayout } from './layout.ts';
+import type { Layout, PlacedIcon, Point, TextBlock } from './layout.ts';
+import type { Spec } from './schema.ts';
+import { buildTheme, inlineVars } from './theme.ts';
+import type { Theme } from './theme.ts';
+
+export interface RenderOptions {
+  /** A built theme, or CSS texts / built-in theme names layered on the base. */
+  theme?: Theme | string | string[];
+  /** Variable overrides, e.g. `{ '--sp-font-size': '16px' }`. Ignored when `theme` is a built theme. */
+  vars?: Record<string, string>;
+  icons?: IconRegistry | Iterable<IconPack>;
+  /** Multiplies the pixel size of the output. The viewBox, and so the drawing, is unchanged. */
+  scale?: number;
+  /** Omit the fixed pixel size so the SVG fills its container. */
+  fluid?: boolean;
+  /** Write variable values into the CSS, for renderers without custom property support. */
+  inlineVars?: boolean;
+}
+
+export interface RenderResult {
+  svg: string;
+  /** Natural size in px, before `scale`. */
+  width: number;
+  height: number;
+  layout: Layout;
+  /** Theme problems. Spec problems are reported by `parse`. */
+  diagnostics: Diagnostic[];
+}
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const num = (v: number) => String(Math.round(v * 100) / 100);
+
+function toBase64(text: string): string {
+  if (typeof Buffer !== 'undefined') return Buffer.from(text, 'utf8').toString('base64');
+  let binary = '';
+  for (const byte of new TextEncoder().encode(text)) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
+function text(cls: string, block: TextBlock): string {
+  const attrs = `class="${cls}" font-size="${num(block.fontSize)}" text-anchor="${block.anchor}"`;
+  if (block.lines.length === 1) {
+    return `<text ${attrs} x="${num(block.x)}" y="${num(block.y)}">${esc(block.lines[0]!)}</text>`;
+  }
+  const spans = block.lines.map((line, i) => `<tspan x="${num(block.x)}" y="${num(block.y + i * block.lineHeight)}">${esc(line)}</tspan>`);
+  return `<text ${attrs}>${spans.join('')}</text>`;
+}
+
+const dataTags = (tags: string[]) => (tags.length ? ` data-tags="${esc(tags.join(' '))}"` : '');
+
+/** A polyline with rounded corners, ending in a separate arrowhead. */
+function edgeShapes(points: Point[], radius: number, arrowSize: number): { line: string; arrow: string } {
+  if (points.length < 2) return { line: '', arrow: '' };
+  const end = points[points.length - 1]!;
+  const before = points[points.length - 2]!;
+  const length = Math.hypot(end.x - before.x, end.y - before.y) || 1;
+  const ux = (end.x - before.x) / length;
+  const uy = (end.y - before.y) / length;
+  const size = Math.min(arrowSize, length);
+  const half = size * 0.42;
+  const base = { x: end.x - ux * size, y: end.y - uy * size };
+  const arrow = `M${num(end.x)} ${num(end.y)}L${num(base.x - uy * half)} ${num(base.y + ux * half)}L${num(base.x + uy * half)} ${num(base.y - ux * half)}Z`;
+
+  // The line stops inside the arrowhead so its square end does not show past the tip.
+  const pts = [...points.slice(0, -1), { x: end.x - ux * size * 0.6, y: end.y - uy * size * 0.6 }];
+  let line = `M${num(pts[0]!.x)} ${num(pts[0]!.y)}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const prev = pts[i - 1]!;
+    const corner = pts[i]!;
+    const next = pts[i + 1]!;
+    const inLen = Math.hypot(corner.x - prev.x, corner.y - prev.y);
+    const outLen = Math.hypot(next.x - corner.x, next.y - corner.y);
+    const r = Math.min(radius, inLen / 2, outLen / 2);
+    if (r < 0.5) {
+      line += `L${num(corner.x)} ${num(corner.y)}`;
+      continue;
+    }
+    const a = { x: corner.x - ((corner.x - prev.x) / inLen) * r, y: corner.y - ((corner.y - prev.y) / inLen) * r };
+    const b = { x: corner.x + ((next.x - corner.x) / outLen) * r, y: corner.y + ((next.y - corner.y) / outLen) * r };
+    line += `L${num(a.x)} ${num(a.y)}Q${num(corner.x)} ${num(corner.y)} ${num(b.x)} ${num(b.y)}`;
+  }
+  const last = pts[pts.length - 1]!;
+  line += `L${num(last.x)} ${num(last.y)}`;
+  return { line, arrow };
+}
+
+/** Draw a computed layout. Icons are embedded as images so their artwork is never altered. */
+export function toSvg(spec: Spec, layout: Layout, theme: Theme, options: Pick<RenderOptions, 'scale' | 'fluid' | 'inlineVars'> = {}): string {
+  const t = theme.tokens;
+  const encoded = new Map<string, string>();
+  const image = (icon: PlacedIcon) => {
+    let data = encoded.get(icon.ref);
+    if (!data) {
+      data = toBase64(icon.icon.svg);
+      encoded.set(icon.ref, data);
+    }
+    return `<image class="sp-icon" x="${num(icon.x)}" y="${num(icon.y)}" width="${num(icon.width)}" height="${num(icon.height)}" href="data:image/svg+xml;base64,${data}"/>`;
+  };
+
+  const css = (options.inlineVars ? inlineVars(theme.css, theme.vars) : theme.css).replace(/\]\]>/g, ']] >');
+  const scale = options.scale ?? 1;
+  const size = options.fluid ? '' : ` width="${num(layout.width * scale)}" height="${num(layout.height * scale)}"`;
+
+  const out: string[] = [];
+  out.push(
+    `<svg xmlns="http://www.w3.org/2000/svg" class="specitect" data-direction="${spec.direction}" viewBox="0 0 ${layout.width} ${layout.height}"${size} role="img" aria-label="${esc(spec.title)}">`,
+    `<title>${esc(spec.title)}</title>`,
+  );
+  if (spec.description) out.push(`<desc>${esc(spec.description)}</desc>`);
+  out.push(`<style><![CDATA[\n${css}]]></style>`);
+  out.push(`<rect class="sp-bg" width="${layout.width}" height="${layout.height}"/>`);
+  out.push(text('sp-title', layout.title));
+
+  out.push('<g class="sp-groups">');
+  for (const g of layout.groups) {
+    out.push(`<g class="sp-group" data-id="${g.group.id}" data-kind="${g.group.kind}" data-depth="${g.depth}"${dataTags(g.group.tags)}>`);
+    if (g.group.description) out.push(`<title>${esc(g.group.description)}</title>`);
+    out.push(`<rect class="sp-group-box" x="${num(g.x)}" y="${num(g.y)}" width="${num(g.width)}" height="${num(g.height)}" rx="${num(t.groupRadius)}"/>`);
+    if (g.icon) out.push(image(g.icon));
+    out.push(text('sp-group-label', g.label), '</g>');
+  }
+  out.push('</g>');
+
+  out.push('<g class="sp-edges">');
+  for (const e of layout.edges) {
+    const { line, arrow } = edgeShapes(e.points, t.edgeRadius, t.arrowSize);
+    if (!line) continue;
+    out.push(
+      `<g class="sp-edge" data-from="${e.edge.from}" data-to="${e.edge.to}" data-kind="${e.edge.kind}"${dataTags(e.edge.tags)}>`,
+      `<path class="sp-edge-line" d="${line}"/>`,
+      `<path class="sp-edge-arrow" d="${arrow}"/>`,
+      '</g>',
+    );
+  }
+  out.push('</g>');
+
+  out.push('<g class="sp-nodes">');
+  for (const n of layout.nodes) {
+    const scaleOf = n.node.size === 'sm' ? t.sizeSm : n.node.size === 'lg' ? t.sizeLg : 1;
+    const icon = n.node.icon ? ` data-icon="${esc(n.node.icon)}"` : '';
+    const group = n.node.group ? ` data-group="${n.node.group}"` : '';
+    out.push(`<g class="sp-node" data-id="${n.node.id}" data-size="${n.node.size}"${icon}${group}${dataTags(n.node.tags)}>`);
+    if (n.node.description) out.push(`<title>${esc(n.node.description)}</title>`);
+    out.push(`<rect class="sp-node-box" x="${num(n.x)}" y="${num(n.y)}" width="${num(n.width)}" height="${num(n.height)}" rx="${num(t.nodeRadius * scaleOf)}"/>`);
+    if (n.icon) out.push(image(n.icon));
+    out.push(text('sp-label', n.label), '</g>');
+  }
+  out.push('</g>');
+
+  // Edge labels go last so that no line or box covers them.
+  out.push('<g class="sp-edge-labels">');
+  for (const e of layout.edges) {
+    if (!e.label) continue;
+    const b = e.label.box;
+    out.push(
+      `<g class="sp-edge" data-from="${e.edge.from}" data-to="${e.edge.to}" data-kind="${e.edge.kind}"${dataTags(e.edge.tags)}>`,
+      `<rect class="sp-edge-label-bg" x="${num(b.x)}" y="${num(b.y)}" width="${num(b.width)}" height="${num(b.height)}" rx="3"/>`,
+      text('sp-edge-label', e.label.text),
+      '</g>',
+    );
+  }
+  out.push('</g>', '</svg>');
+  return out.join('\n') + '\n';
+}
+
+function resolveTheme(options: RenderOptions): Theme {
+  const theme = options.theme;
+  if (theme && typeof theme === 'object' && !Array.isArray(theme)) return theme;
+  const layers = theme === undefined ? [] : Array.isArray(theme) ? theme : [theme];
+  return buildTheme(options.vars ? { layers, vars: options.vars } : { layers });
+}
+
+/** Lay out and draw a validated spec. The same spec, theme and icons always give the same SVG. */
+export async function render(spec: Spec, options: RenderOptions = {}): Promise<RenderResult> {
+  const theme = resolveTheme(options);
+  const layout = await computeLayout(spec, theme, toRegistry(options.icons));
+  return {
+    svg: toSvg(spec, layout, theme, options),
+    width: layout.width,
+    height: layout.height,
+    layout,
+    diagnostics: theme.diagnostics,
+  };
+}

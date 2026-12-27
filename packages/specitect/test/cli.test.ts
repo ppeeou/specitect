@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { VALID, examplesDir } from './helpers.ts';
+
+const cli = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
+const run = (args: string[], input?: string) => {
+  const r = spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', input });
+  return { code: r.status, out: r.stdout, err: r.stderr };
+};
+const example = (name: string) => fileURLToPath(new URL(name, examplesDir));
+const tmp = () => mkdtempSync(join(tmpdir(), 'specitect-cli-'));
+
+test('validate: valid file exits 0', () => {
+  const r = run(['validate', example('web-3tier.specitect.yaml')]);
+  assert.equal(r.code, 0);
+  assert.match(r.out, /valid \(0 errors, 0 warnings\)/);
+});
+
+test('validate --json: invalid spec from stdin exits 1 with structured diagnostics', () => {
+  const r = run(['validate', '-', '--json'], VALID.replace('to: order-db', 'to: orderdb'));
+  assert.equal(r.code, 1);
+  const report = JSON.parse(r.out);
+  assert.equal(report.ok, false);
+  assert.deepEqual(Object.keys(report.results[0].diagnostics[0]).sort(), ['code', 'column', 'hint', 'line', 'message', 'path', 'severity']);
+});
+
+test('validate: readable report with file, line and hint', () => {
+  const file = join(tmp(), 'bad.specitect.yaml');
+  writeFileSync(file, VALID.replace('label: API', 'name: API'));
+  const r = run(['validate', file]);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /bad\.specitect\.yaml:8:5 error unknown-field nodes\[0\]\.name/);
+  assert.match(r.out, /hint: Use "label" instead\./);
+});
+
+test('--strict turns warnings into failures', () => {
+  const source = VALID.replace('    group: vpc\n', '');
+  assert.equal(run(['validate', '-'], source).code, 0);
+  assert.equal(run(['validate', '-', '--strict'], source).code, 1);
+});
+
+test('render writes an SVG and reports it as JSON', () => {
+  const dir = tmp();
+  const r = run(['render', example('k8s-web.specitect.yaml'), '--out-dir', dir, '--theme', 'dark', '--set', 'sp-font-size=16px', '--json']);
+  assert.equal(r.code, 0, r.err);
+  const result = JSON.parse(r.out).results[0];
+  assert.equal(result.output, join(dir, 'k8s-web.svg'));
+  assert.equal(result.nodes, 5);
+  const svg = readFileSync(result.output, 'utf8');
+  assert.ok(svg.startsWith('<svg') && svg.includes('--sp-font-size: 16px'));
+});
+
+test('render -o - prints only the SVG on stdout', () => {
+  const r = run(['render', '-', '-o', '-'], VALID);
+  assert.equal(r.code, 0, r.err);
+  assert.ok(r.out.startsWith('<svg') && r.out.trimEnd().endsWith('</svg>'));
+});
+
+test('render refuses an invalid spec and writes nothing', () => {
+  const dir = tmp();
+  const file = join(dir, 'bad.specitect.yaml');
+  writeFileSync(file, VALID.replace('to: order-db', 'to: nope'));
+  const r = run(['render', file]);
+  assert.equal(r.code, 1);
+  assert.match(r.err, /unknown-reference/);
+  assert.ok(!existsSync(join(dir, 'bad.svg')));
+});
+
+test('guide, schema, theme and icons print usable output', () => {
+  assert.match(run(['guide']).out, /- `aws`: AWS Architecture Icons, \d+ icons/);
+  assert.equal(JSON.parse(run(['schema']).out).title, 'Specitect spec');
+  assert.match(run(['theme']).out, /--sp-font-size: 14px/);
+  assert.match(run(['theme', 'dark']).out, /--sp-bg: #0b1220/);
+  assert.equal(run(['icons', 'lambda']).out.split('\n')[0], 'aws:lambda');
+  assert.equal(JSON.parse(run(['icons', 'k8s:pod', '--json']).out).matches[0].ref, 'k8s:pod');
+});
+
+test('wrong usage exits 2 with a message', () => {
+  for (const args of [['nope'], ['render'], ['render', 'missing.yaml'], ['render', '-', '--theme', 'missing.css'], ['render', '-', '--scale', '0']]) {
+    const r = run(args, VALID);
+    assert.equal(r.code, 2, args.join(' '));
+    assert.match(r.err, /^specitect: /);
+  }
+});

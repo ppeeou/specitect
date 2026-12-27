@@ -1,0 +1,82 @@
+export type Severity = 'error' | 'warning';
+
+/**
+ * One problem found in a spec or theme.
+ * `code` is stable and safe to branch on. `hint` says how to fix it.
+ */
+export interface Diagnostic {
+  severity: Severity;
+  code: string;
+  message: string;
+  /** Location in the spec, e.g. `edges[2].to`. */
+  path?: string;
+  /** 1-based. */
+  line?: number;
+  /** 1-based. */
+  column?: number;
+  hint?: string;
+}
+
+export function hasErrors(diagnostics: Diagnostic[]): boolean {
+  return diagnostics.some((d) => d.severity === 'error');
+}
+
+export function sortDiagnostics(diagnostics: Diagnostic[]): Diagnostic[] {
+  return [...diagnostics].sort(
+    (a, b) =>
+      (a.line ?? Infinity) - (b.line ?? Infinity) ||
+      (a.column ?? Infinity) - (b.column ?? Infinity) ||
+      (a.severity === b.severity ? 0 : a.severity === 'error' ? -1 : 1),
+  );
+}
+
+export function summarize(diagnostics: Diagnostic[]): string {
+  const errors = diagnostics.filter((d) => d.severity === 'error').length;
+  const warnings = diagnostics.length - errors;
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  return `${plural(errors, 'error')}, ${plural(warnings, 'warning')}`;
+}
+
+/** Human-readable report. Every entry has a location, a cause and, when known, a fix. */
+export function formatDiagnostics(diagnostics: Diagnostic[], file = '<input>'): string {
+  return diagnostics
+    .map((d) => {
+      const where = d.line === undefined ? file : `${file}:${d.line}:${d.column ?? 1}`;
+      const head = `${where} ${d.severity} ${d.code}${d.path ? ` ${d.path}` : ''}`;
+      const lines = [head, `  ${d.message}`];
+      if (d.hint) lines.push(`  hint: ${d.hint}`);
+      return lines.join('\n');
+    })
+    .join('\n');
+}
+
+function levenshtein(a: string, b: string): number {
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      row.push(Math.min(row[j - 1]! + 1, prev[j]! + 1, prev[j - 1]! + cost));
+    }
+    prev = row;
+  }
+  return prev[b.length]!;
+}
+
+/** The candidate most similar to `input`, if any is close enough to be a likely typo. */
+export function closest(input: string, candidates: Iterable<string>): string | undefined {
+  const needle = input.toLowerCase();
+  const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  let best: string | undefined;
+  let bestDistance = Infinity;
+  for (const candidate of candidates) {
+    if (squash(candidate) === squash(input) && squash(input) !== '') return candidate;
+    const distance = levenshtein(needle, candidate.toLowerCase());
+    if (distance < bestDistance) {
+      best = candidate;
+      bestDistance = distance;
+    }
+  }
+  const limit = Math.max(2, Math.floor(needle.length / 3));
+  return bestDistance <= limit ? best : undefined;
+}

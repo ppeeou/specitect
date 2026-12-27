@@ -1,0 +1,38 @@
+{
+  "name": "specitect",
+  "version": "0.0.0",
+  "description": "Write the spec. Get the architecture. Renders system architecture diagrams from a fixed-grammar spec.",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "specitect": "./dist/cli.js" },
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./node": { "types": "./dist/node.d.ts", "default": "./dist/node.js" }
+  },
+  "files": ["dist"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.ts\""
+  },
+  "dependencies": {
+    "elkjs": "^0.12.2",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "@specitect/icons-aws": "workspace:*",
+    "@specitect/icons-k8s": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@specitect/icons-aws": { "optional": true },
+    "@specitect/icons-k8s": { "optional": true }
+  },
+  "devDependencies": {
+    "@specitect/icons-aws": "workspace:*",
+    "@specitect/icons-k8s": "workspace:*",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

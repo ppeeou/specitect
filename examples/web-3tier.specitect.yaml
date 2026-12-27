@@ -1,0 +1,55 @@
+specitect: 1
+title: 3계층 웹 서비스
+description: 중첩 그룹과 동기 연결을 보여주는 기본 예제
+direction: right
+groups:
+  - id: vpc
+    label: VPC
+    kind: network
+  - id: public-subnet
+    label: 퍼블릭 서브넷
+    kind: zone
+    parent: vpc
+  - id: private-subnet
+    label: 프라이빗 서브넷
+    kind: zone
+    parent: vpc
+nodes:
+  - id: user
+    label: 사용자
+    icon: aws:user
+  - id: cdn
+    label: CDN
+    icon: aws:cloudfront
+  - id: load-balancer
+    label: 로드 밸런서
+    icon: aws:elb
+    group: public-subnet
+  - id: app
+    label: 웹 애플리케이션
+    icon: aws:ecs
+    group: private-subnet
+  - id: cache
+    label: 세션 캐시
+    icon: aws:elasticache
+    group: private-subnet
+  - id: db
+    label: 서비스 DB
+    icon: aws:rds
+    group: private-subnet
+    tags: [critical]
+edges:
+  - from: user
+    to: cdn
+    label: HTTPS
+  - from: cdn
+    to: load-balancer
+  - from: load-balancer
+    to: app
+  - from: app
+    to: cache
+    label: 세션 조회
+  - from: app
+    to: db
+    label: 읽기/쓰기
+    kind: data

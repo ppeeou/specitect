@@ -1,0 +1,131 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { parse } from '../src/index.ts';
+import type { Diagnostic } from '../src/index.ts';
+import { VALID, exampleFiles, icons, readExample } from './helpers.ts';
+
+const only = (diagnostics: Diagnostic[], code: string) => {
+  const found = diagnostics.filter((d) => d.code === code);
+  assert.equal(found.length, 1, `expected one ${code}, got ${JSON.stringify(diagnostics)}`);
+  return found[0]!;
+};
+
+test('examples are valid, with no warnings, including icon references', () => {
+  assert.ok(exampleFiles.length >= 4);
+  for (const file of exampleFiles) {
+    const { spec, diagnostics } = parse(readExample(file), { icons });
+    assert.deepEqual(diagnostics, [], file);
+    assert.ok(spec, file);
+  }
+});
+
+test('defaults are filled in', () => {
+  const { spec } = parse(VALID);
+  assert.equal(spec?.direction, 'right');
+  assert.equal(spec?.nodes[0]?.size, 'md');
+  assert.equal(spec?.edges[0]?.kind, 'sync');
+  assert.equal(spec?.groups[0]?.kind, 'boundary');
+});
+
+test('JSON input is accepted', () => {
+  const { spec, diagnostics } = parse('{"specitect": 1, "title": "T", "nodes": [{"id": "a", "label": "A"}]}');
+  assert.deepEqual(diagnostics, []);
+  assert.equal(spec?.nodes.length, 1);
+});
+
+test('unknown reference: location, cause and a suggested fix', () => {
+  const { spec, diagnostics } = parse(VALID.replace('to: order-db', 'to: orderdb'));
+  assert.equal(spec, undefined);
+  const d = only(diagnostics, 'unknown-reference');
+  assert.equal(d.path, 'edges[0].to');
+  assert.equal(d.line, 14);
+  assert.match(d.message, /"orderdb" does not exist/);
+  assert.match(d.hint!, /"order-db"/);
+});
+
+test('edge pointing to a group explains that edges connect nodes', () => {
+  const d = only(parse(VALID.replace('to: order-db', 'to: vpc')).diagnostics, 'unknown-reference');
+  assert.match(d.hint!, /is a group/);
+});
+
+test('unknown field suggests the real field name', () => {
+  const d = only(parse(VALID.replace('label: API', 'name: API')).diagnostics, 'unknown-field');
+  assert.equal(d.path, 'nodes[0].name');
+  assert.equal(d.line, 8);
+  assert.match(d.hint!, /"label"/);
+});
+
+test('presentation fields are rejected with an explanation', () => {
+  const d = only(parse(VALID.replace('label: API', 'label: API\n    x: 10')).diagnostics, 'unknown-field');
+  assert.match(d.hint!, /theme/);
+});
+
+test('missing field', () => {
+  const d = only(parse(VALID.replace('    label: API\n', '')).diagnostics, 'missing-field');
+  assert.equal(d.path, 'nodes[0].label');
+  assert.equal(d.line, 7);
+});
+
+test('invalid id suggests a valid one', () => {
+  const d = only(parse(VALID.replace('- id: api', '- id: Order_API')).diagnostics, 'invalid-id');
+  assert.match(d.hint!, /"order-api"/);
+});
+
+test('invalid enum value suggests the closest one', () => {
+  const d = only(parse(VALID.replace('to: order-db', 'to: order-db\n    kind: asynch')).diagnostics, 'invalid-value');
+  assert.match(d.hint!, /"async"/);
+});
+
+test('duplicate id across groups and nodes', () => {
+  const d = only(parse(VALID.replace('- id: order-db', '- id: vpc')).diagnostics, 'duplicate-id');
+  assert.equal(d.path, 'nodes[1].id');
+  assert.match(d.hint!, /groups\[0\]\.id on line 4/);
+});
+
+test('group cycle is reported once', () => {
+  const source = VALID.replace('    label: VPC\n', '    label: VPC\n    parent: inner\n  - id: inner\n    label: Inner\n    parent: vpc\n');
+  const d = only(parse(source).diagnostics, 'group-cycle');
+  assert.match(d.message, /vpc -> inner -> vpc/);
+});
+
+test('all problems are reported together', () => {
+  const source = VALID.replace('label: API', 'name: API').replace('to: order-db', 'to: nope').replace('specitect: 1', 'specitect: 2');
+  const codes = parse(source).diagnostics.map((d) => d.code).sort();
+  assert.deepEqual(codes, ['invalid-value', 'unknown-field', 'unknown-reference']);
+});
+
+test('a renamed field is one mistake, not two', () => {
+  const codes = parse(VALID.replace('from: api', 'source: api')).diagnostics.map((d) => d.code);
+  assert.deepEqual(codes, ['unknown-field']);
+  const untouched = parse(VALID.replace('    label: API\n', '    color: red\n')).diagnostics.map((d) => d.code).sort();
+  assert.deepEqual(untouched, ['missing-field', 'unknown-field']);
+});
+
+test('syntax error has a position', () => {
+  const { spec, diagnostics } = parse('specitect: 1\ntitle: [unclosed\n');
+  assert.equal(spec, undefined);
+  assert.equal(diagnostics[0]?.code, 'syntax');
+  assert.ok(diagnostics[0]?.line);
+});
+
+test('empty input', () => {
+  assert.equal(parse('').diagnostics[0]?.code, 'invalid-type');
+});
+
+test('warnings do not block the spec', () => {
+  const { spec, diagnostics } = parse(VALID.replace('    group: vpc\n', ''));
+  assert.ok(spec);
+  assert.equal(only(diagnostics, 'empty-group').severity, 'warning');
+});
+
+test('unknown icon is a warning with similar names', () => {
+  const { spec, diagnostics } = parse(VALID.replace('label: API', 'label: API\n    icon: aws:lamda'), { icons });
+  assert.ok(spec);
+  const d = only(diagnostics, 'unknown-icon');
+  assert.match(d.hint!, /aws:lambda/);
+});
+
+test('unknown icon pack lists the available packs', () => {
+  const d = only(parse(VALID.replace('label: API', 'label: API\n    icon: gcp:run'), { icons }).diagnostics, 'unknown-icon-pack');
+  assert.match(d.hint!, /aws, k8s/);
+});
