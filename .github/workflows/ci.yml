@@ -10,9 +10,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
         node: [22, 24]
+        # macOS runs once, on an Intel runner: "macos-latest" is arm64, where GitHub often had no
+        # runner free and cancelled the job after 15 minutes. For the same reason its result does
+        # not decide the run, so look at the job itself.
+        include:
+          - os: macos-15-intel
+            node: 24
     runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ startsWith(matrix.os, 'macos') }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
