@@ -798,6 +798,33 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
     }
   }
 
+  // The strip a group keeps free for its name runs along its whole top. When a line crosses the
+  // name on the left, the name moves right to the first free part of the strip, if there is one.
+  for (const group of groups) {
+    const { header } = group;
+    const inset = header.x - group.x;
+    const strip: Box = { x: group.x, y: header.y, width: group.width, height: header.height };
+    const taken: Box[] = [];
+    for (const { points, label } of edges) {
+      if (label && overlaps(label.box, strip)) taken.push(label.box);
+      for (let i = 0; i < points.length - 1; i++) {
+        const [p, q] = [points[i]!, points[i + 1]!];
+        if (segmentCrosses(p, q, strip)) taken.push({ x: Math.min(p.x, q.x), y: Math.min(p.y, q.y), width: Math.abs(p.x - q.x), height: Math.abs(p.y - q.y) });
+      }
+    }
+    const free = (x: number) => !taken.some((box) => overlaps({ ...header, x }, box, 2));
+    if (free(header.x)) continue;
+    const x = taken
+      .map((box) => box.x + box.width + 8)
+      .filter((start) => start > header.x && start + header.width <= group.x + group.width - inset && free(start))
+      .sort((a, b) => a - b)[0];
+    if (x === undefined) continue;
+    const dx = x - header.x;
+    group.header = shift(header, dx, 0);
+    group.label = shift(group.label, dx, 0);
+    if (group.icon) group.icon = shift(group.icon, dx, 0);
+  }
+
   const titleWidth = textWidth(spec.title, titleFont, t.textWidthFactor) * 1.06 + 2 * pad;
   return {
     legend,

@@ -160,8 +160,8 @@
 <text class="sp-group-label" font-size="13" text-anchor="start" x="48" y="299.83">VPC</text>
 </g>
 <g class="sp-group" data-id="public-subnet" data-kind="zone" data-depth="1">
-<rect class="sp-group-label-bg" x="144.83" y="334" width="93.72" height="21.55" rx="3"/>
-<text class="sp-group-label" font-size="13" text-anchor="start" x="148.83" y="349.33">Public subnet</text>
+<rect class="sp-group-label-bg" x="217.33" y="334" width="93.72" height="21.55" rx="3"/>
+<text class="sp-group-label" font-size="13" text-anchor="start" x="221.33" y="349.33">Public subnet</text>
 </g>
 <g class="sp-group" data-id="private-subnet" data-kind="zone" data-depth="1">
 <rect class="sp-group-label-bg" x="64" y="580" width="99.73" height="21.55" rx="3"/>

@@ -154,8 +154,8 @@
 <text class="sp-group-label" font-size="13" text-anchor="start" x="56" y="245.33">Ingestion</text>
 </g>
 <g class="sp-group" data-id="lake" data-kind="zone" data-depth="0">
-<rect class="sp-group-label-bg" x="120.5" y="868" width="67.38" height="21.55" rx="3"/>
-<text class="sp-group-label" font-size="13" text-anchor="start" x="124.5" y="883.33">Data lake</text>
+<rect class="sp-group-label-bg" x="230" y="868" width="67.38" height="21.55" rx="3"/>
+<text class="sp-group-label" font-size="13" text-anchor="start" x="234" y="883.33">Data lake</text>
 </g>
 </g>
 <g class="sp-nodes">

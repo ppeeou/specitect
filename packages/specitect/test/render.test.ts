@@ -489,3 +489,29 @@ test('inlineVars leaves no var() for converters without CSS variable support', a
   assert.ok(!svg.includes('var('));
   assert.ok(svg.includes('#0b1220'));
 });
+
+test('a group name moves along the top of its group to stay clear of lines', async () => {
+  const crossed = (layout: Layout, box: Box) =>
+    layout.edges.some((e) => (e.label && overlaps(box, e.label.box)) || e.points.some((p, i) => i > 0 && overlaps(box, lineBox(e.points[i - 1]!, p))));
+  let moved = 0;
+  for (const file of exampleFiles) {
+    const spec = { ...specOf(readExample(file)), direction: 'down' as const };
+    for (const compact of [false, true]) {
+      const { layout } = await render(spec, { icons, compact });
+      for (const g of layout.groups) {
+        const context = `${file} ${g.group.id}`;
+        const inset = 16;
+        assert.ok(inside(g.header, g), `${context}: the name leaves its group`);
+        assert.ok(g.label.x >= g.header.x && g.label.x < g.header.x + g.header.width, `${context}: the text is not on its backdrop`);
+        for (const n of layout.nodes) assert.ok(!overlaps(g.header, n), `${context}: the name covers ${n.node.id}`);
+        if (g.header.x > g.x + inset + 0.01) moved++;
+        if (!crossed(layout, g.header)) continue;
+        // Crossed only when no place in the strip is free.
+        for (let x = g.x + inset; x + g.header.width + inset <= g.x + g.width; x += 4) {
+          assert.ok(crossed(layout, { ...g.header, x: x - 10, width: g.header.width + 20 }), `${context}: the name is crossed although there is room at ${x}`);
+        }
+      }
+    }
+  }
+  assert.ok(moved > 0, 'the examples contain groups whose name has to move');
+});

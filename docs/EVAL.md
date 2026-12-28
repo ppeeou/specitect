@@ -199,9 +199,9 @@ Every run called `guide` first, looked up icons, and ended with a rendered diagr
 
 The misplaced `output` took three attempts. A hint that names the mistake did not stop the repetition (2 of 3 Haiku runs still did it). Listing `spec` as the last argument did not either (2 of 4). Now `render` takes the lines out, uses them as arguments and says so. In the two runs after that, one made the mistake and still finished with a single `render`. `validate` stays strict.
 
-Reported and not changed:
+Also reported:
 
-- A line that enters a group from above can pass behind the group's title. The title has a background and stays readable.
+- A line that enters a group from above passed behind the title of the group. Changed the same day: the title moves to a free place when the group is wide enough. See the roadmap for the rest.
 - A view cannot drop a tag or change a label, so `critical` also shows in a proposal.
 - An undecided item without a place in the flow (personal data filtering) was drawn as `planned` in one of six runs and only reported in the others.
 

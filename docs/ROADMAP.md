@@ -29,7 +29,7 @@ Open, each tried and not solved. What was tried is in ARCHITECTURE.md, "What did
 - [ ] In compact layouts an edge leaves a group on the side that faces the outer flow, which adds a detour inside the group
 - [ ] About 20 nodes with many edges between groups still do not fit 1000 px: an agent-written spec reaches 1235 px at best, because its VPC is 1187 px wide on its own. It needs the inside of a group laid out in several rows, which ELK's layering strategies do not give reliably
 - [ ] Large diagrams (30 nodes and more) are tall: 32 nodes are 1188 x 2520 at best. The same limit: every row is one layer
-- [ ] A line that enters a group from above can pass behind the group's title
+- [ ] In a group barely wider than its title, a line that enters from above passes behind the title. In wider groups the title moves out of the way (2026-12-28). Solving the rest needs wider groups, so a layout change
 
 ### Expressiveness
 - [x] Text that is visible in an image (`sublabel`), replica counts (`count`), a numbered flow (`step`), edges in both directions (`bidirectional`), edges that end at a group

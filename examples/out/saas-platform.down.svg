@@ -239,8 +239,8 @@
 <text class="sp-group-label" font-size="13" text-anchor="start" x="402" y="825.33">app namespace</text>
 </g>
 <g class="sp-group" data-id="ns-data" data-kind="boundary" data-depth="2">
-<rect class="sp-group-label-bg" x="137" y="1770" width="111.33" height="21.55" rx="3"/>
-<text class="sp-group-label" font-size="13" text-anchor="start" x="141" y="1785.33">data namespace</text>
+<rect class="sp-group-label-bg" x="265" y="1770" width="111.33" height="21.55" rx="3"/>
+<text class="sp-group-label" font-size="13" text-anchor="start" x="269" y="1785.33">data namespace</text>
 </g>
 </g>
 <g class="sp-nodes">
