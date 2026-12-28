@@ -37,10 +37,11 @@ Open, each tried and not solved. What was tried is in ARCHITECTURE.md, "What did
 
 ### M4. Getting ready to publish
 
-Each of these needs the project owner: an approval, a remote repository, or access this work did not have.
+Each of these needs the project owner: an approval, or access this work did not have.
 
 - [ ] Evaluate with models from other vendors and with briefs not written by the guide's author
 - [x] Try the MCP server in a real client: Claude Code, twelve runs with only the MCP tools. What it showed and what changed is in [EVAL.md](EVAL.md), round 7 (2026-12-28)
 - [ ] Try the MCP server in clients of other vendors
-- [ ] Run the CI workflow. It is written (`.github/workflows/ci.yml`: Linux, macOS and Windows, Node 22 and 24) but has never run, because the repository has no remote. Windows and Linux are untested until it does
-- [ ] Check the name and trademarks again, then publish to GitHub and npm with the project owner's approval
+- [x] Run the CI workflow (`.github/workflows/ci.yml`). First run on 2026-12-27: Linux and Windows passed on Node 22 and 24, macOS on Node 22
+- [ ] Get a green CI run. The macOS job on Node 24 never started, because GitHub had no runner free, so the first run counts as failed
+- [ ] Check the name and trademarks again, then publish to npm with the project owner's approval. The GitHub repository is public since 2026-12-27

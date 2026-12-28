@@ -58,14 +58,14 @@ Dependencies: `elkjs` 0.12.2 (EPL-2.0 OR GPL-3.0-or-later), `yaml` 2.9.1 (ISC), 
 
 ## Name check (2026-12-27)
 
-- npm, PyPI, GitHub account: all unused. No GitHub repository with this name.
+- npm, PyPI, GitHub account: all unused. No other GitHub repository with this name.
 - `specitect.com`, `specitect.dev`: no registration found. `.io`: not determined.
 - Trademark registries: **not checked**.
-- The name has not been reserved anywhere. Check again right before publishing.
+- The name has not been reserved on npm or PyPI. Check again right before publishing.
 - The JSON Schema `$id` in `schema.ts` points to `https://specitect.dev/...`. Change it if the domain is not obtained.
 
 ## Open
 
-- Where the GitHub repository lives and when to publish to npm. Needs the project owner's approval.
+- When to publish to npm. Needs the project owner's approval.
 - The copyright holder named in LICENSE. Currently "Specitect contributors".
 - Whether `role` should also drive anything besides icons, for example default styling per role.

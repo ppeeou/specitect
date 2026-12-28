@@ -6,7 +6,8 @@ A library and CLI that draws system architecture diagrams from a spec with a fix
 
 - Works: spec parsing and validation, layout (normal and compact), views, markers, SVG and PNG output, CSS themes, AWS, Kubernetes and generic icon packs, CLI, MCP server, browser editor, guide for LLMs
 - Checked: 192 tests, type check and build pass. The guide, error messages and MCP server were tried with real LLMs ([docs/EVAL.md](docs/EVAL.md))
-- Not there yet: npm release, public repository (no remote, so CI has never run). What is left needs the project owner; see the roadmap
+- Public at https://github.com/ppeeou/specitect. CI runs on pushes to `main` and on pull requests
+- Not there yet: npm release. What is left needs the project owner; see the roadmap
 - Next: [docs/ROADMAP.md](docs/ROADMAP.md)
 
 ## Commands
@@ -59,7 +60,7 @@ docs                     documentation
 6. When the format changes, update `schema.ts`, `guide.ts`, SPEC_FORMAT.md and the examples together. `guide.test.ts` fails if the guide and the schema disagree.
 7. Theme variables and class names are public API. When they change, update THEMING.md and note the compatibility impact.
 8. Add icons only from the sources and under the terms in ASSETS.md. Never modify AWS icons.
-9. Commit, publish to npm or create a public repository only when the project owner asks.
+9. Commit, push or publish to npm only when the project owner asks. The repository is public, so a push is visible to everyone.
 
 ## Checking the picture
 
