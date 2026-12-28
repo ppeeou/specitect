@@ -515,3 +515,25 @@ test('a group name moves along the top of its group to stay clear of lines', asy
   }
   assert.ok(moved > 0, 'the examples contain groups whose name has to move');
 });
+
+test('labels without a free spot get more room instead of covering something', async () => {
+  const theme = buildTheme({ vars: { '--sp-font-size': '20px', '--sp-edge-font-size': '20px' } });
+  for (const file of exampleFiles) {
+    for (const direction of ['right', 'down'] as const) {
+      for (const compact of [false, true]) {
+        const { layout } = await render({ ...specOf(readExample(file)), direction }, { icons, theme, compact });
+        assertSound(layout, `${file} ${direction}`);
+        assert.deepEqual(layout.diagnostics, [], `${file} ${direction} compact=${compact}`);
+      }
+    }
+  }
+});
+
+test('more room for labels does not break a width limit', async () => {
+  const spec = specOf(readExample('saas-platform.specitect.yaml'));
+  const vars = { '--sp-edge-font-size': '20px', '--sp-font-size': '20px' };
+  const free = await render({ ...spec, direction: 'down' }, { icons, vars });
+  const limit = free.width - 1;
+  const limited = await render({ ...spec, direction: 'down' }, { icons, vars, maxWidth: limit });
+  assert.ok(limited.width <= limit);
+});

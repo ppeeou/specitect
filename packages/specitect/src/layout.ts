@@ -327,6 +327,8 @@ export interface LayoutOptions {
    * and taller.
    */
   groups?: 'same' | 'cross';
+  /** Extra room in px to reserve for the labels of these edges (by index), on top of what a label normally gets. */
+  labelRoom?: ReadonlyMap<number, number>;
 }
 
 export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistry, options: LayoutOptions = {}): Promise<Layout> {
@@ -435,12 +437,13 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
   const elkLabel = (i: number, down: boolean) => {
     const label = edgeLabels[i];
     if (!label) return [];
+    const room = options.labelRoom?.get(i) ?? 0;
     return [
       {
         id: `e${i}-label`,
         text: spec.edges[i]!.label ?? String(spec.edges[i]!.step),
-        width: down ? label.width : Math.max(1, label.width - 2 * spare),
-        height: down ? Math.max(1, label.height - 2 * spare) : label.height,
+        width: (down ? label.width : Math.max(1, label.width - 2 * spare)) + room,
+        height: (down ? Math.max(1, label.height - 2 * spare) : label.height) + room,
       },
     ];
   };
@@ -768,7 +771,7 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
         code: 'label-overlap',
         message: `The label "${out.edge.label ?? `step ${out.edge.step}`}" on the edge ${out.edge.from} -> ${out.edge.to} has no free spot and covers a node, a line or another label.`,
         path: `edges[${out.index}].label`,
-        hint: 'Shorten the label, or lower --sp-edge-label-max-width so it wraps into more lines.',
+        hint: 'More room was tried. Use the other direction, allow a wider diagram, or remove the label if the line explains itself.',
       });
     }
     const box = shift(best, 0, 0);

@@ -31,13 +31,14 @@ Results so far are in [docs/EVAL.md](../docs/EVAL.md). This folder holds what is
 
 ## The MCP server
 
-After `pnpm build`, one command runs a brief through Claude Code with only the MCP tools:
+After `pnpm build`, one command runs a brief through an agent with only the MCP tools:
 
 ```sh
-node eval/run-mcp.ts eval/briefs/rag.md /tmp/specitect-eval/rag haiku
+node eval/run-mcp.ts eval/briefs/rag.md /tmp/specitect-eval/rag haiku     # Claude Code
+node eval/run-mcp.ts eval/briefs/rag.md /tmp/specitect-eval/rag2 copilot  # GitHub Copilot CLI, which picks the model
 ```
 
-It needs a logged-in `claude` command and uses that account. The output folder gets `log.txt` (every call and answer),
+It needs a logged-in `claude` or `copilot` command and uses that account. The output folder gets `log.txt` (every call and answer),
 every version of the spec, and what the agent rendered. Run several briefs at the same time to save time.
 
 ## Prompt: repair from error messages only
@@ -64,5 +65,12 @@ subcommand except `validate` and `render`, so the agent cannot read the guide.
 | [multi-region.md](briefs/multi-region.md) | The failover drill | Singapore region (next year) |
 | [two-diagrams.md](briefs/two-diagrams.md) | The old PHP site. In the proposal view: product names, the network and the availability zones | Fraud check (undecided) |
 | [logical.md](briefs/logical.md) | The budget meeting. No vendor icon should appear: the brief names roles only | Search (phase 2) |
+| [online-boutique.md](briefs/online-boutique.md) | Connections the text does not state, such as what the frontend calls | |
+| [voting-app.md](briefs/voting-app.md) | Connections the text does not state | |
+
+The last two are the architecture sections of the READMEs of
+[microservices-demo](https://github.com/GoogleCloudPlatform/microservices-demo) and
+[example-voting-app](https://github.com/dockersamples/example-voting-app), without links and images.
+Both are under the Apache License 2.0, not the license of this repository.
 
 Until the `planned` tag existed (rounds 1 and 2), the items in the right column had to be left out.

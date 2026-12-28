@@ -330,6 +330,13 @@ function widthReason(layout: Layout): string {
   return reason;
 }
 
+/** How often a layout is repeated with more room for labels that cover something, and how much is added each time. */
+const LABEL_ROOM_ATTEMPTS = 4;
+const LABEL_ROOM_STEP = 16;
+
+/** Indexes of the edges whose label found no free spot. */
+const coveringLabels = (layout: Layout): number[] => layout.diagnostics.filter((d) => d.code === 'label-overlap').map((d) => Number(d.path!.slice('edges['.length, -'].label'.length)));
+
 function resolveTheme(options: RenderOptions): Theme {
   const theme = options.theme;
   if (theme && typeof theme === 'object' && !Array.isArray(theme)) return theme;
@@ -361,9 +368,9 @@ export async function render(input: Spec | SpecInput, options: RenderOptions = {
     spec = viewed.spec;
   }
   let compact = options.compact === true;
-  const arrange = (direction: Spec['direction'], crossed: boolean, spacing = 1) => {
+  const arrange = (direction: Spec['direction'], crossed: boolean, spacing = 1, labelRoom?: ReadonlyMap<number, number>) => {
     const arranged: Spec = direction === spec.direction ? spec : { ...spec, direction };
-    return computeLayout(arranged, tighten(theme, spacing), icons, { groups: crossed ? 'cross' : 'same' }).then((layout) => ({ spec: arranged, layout, compact: crossed, spacing }));
+    return computeLayout(arranged, tighten(theme, spacing), icons, { groups: crossed ? 'cross' : 'same', ...(labelRoom ? { labelRoom } : {}) }).then((layout) => ({ spec: arranged, layout, compact: crossed, spacing }));
   };
   let chosen = await arrange(spec.direction, compact);
   const limit = options.maxWidth;
@@ -407,6 +414,18 @@ export async function render(input: Spec | SpecInput, options: RenderOptions = {
       });
     }
   }
+  // A label without a free spot gets more room, and the diagram is laid out again. Shortening the
+  // label does not help its author: ELK then narrows the gap by the same amount.
+  const labelRoom = new Map<number, number>();
+  let current = chosen;
+  for (let attempt = 0; attempt < LABEL_ROOM_ATTEMPTS && chosen.layout.diagnostics.length > 0; attempt++) {
+    for (const index of coveringLabels(current.layout)) labelRoom.set(index, (labelRoom.get(index) ?? 0) + LABEL_ROOM_STEP);
+    current = await arrange(chosen.spec.direction, chosen.compact, chosen.spacing, new Map(labelRoom));
+    const fits = limit === undefined || current.layout.width <= Math.max(limit, chosen.layout.width);
+    if (fits && current.layout.diagnostics.length < chosen.layout.diagnostics.length) chosen = current;
+    if (current.layout.diagnostics.length === 0) break;
+  }
+
   const layout = chosen.layout;
   spec = chosen.spec;
   compact = chosen.compact;

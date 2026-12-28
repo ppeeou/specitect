@@ -172,7 +172,8 @@ ${operation.workflow}
   it connects to; a planned node without edges is fine. "To be reviewed next year" is planned.
   Leave an item out only when the source says it is out of scope or not to be drawn.
 - **When you cannot ask:** leave the unclear part out, and report the question and every
-  assumption you made.
+  assumption you made. When the source names a component but not what it connects to, draw the
+  component without edges and report the gap.
 - **Groups:** add a group only for a boundary the source names (a VPC, a subnet, a cluster, a
   region, a team). Do not wrap everything in a provider box such as "AWS" unless the source does.
 - **A second boundary:** a node is in one group. When the source also describes a boundary

@@ -205,9 +205,29 @@ Also reported:
 - A view cannot drop a tag or change a label, so `critical` also shows in a proposal.
 - An undecided item without a place in the flow (personal data filtering) was drawn as `planned` in one of six runs and only reported in the others.
 
+## Round 8: another client, other vendors, documents by others (2026-12-28)
+
+`eval/run-mcp.ts` also runs GitHub Copilot CLI (`copilot`). Copilot chose the model itself (`auto`): GPT-6 Luna (OpenAI) or MAI Code 2 Flash (Microsoft). Two new briefs were not written by the author of the guide: the architecture sections of two open-source READMEs, unchanged except for links and images.
+
+| Brief | Client, model | Result |
+|---|---|---|
+| Voting app (Docker) | Copilot, GPT-6 Luna | Valid on first `validate`, rendered once. Short prompt without a report. The spec was not saved |
+| RAG chatbot | Copilot, MAI Code 2 Flash | Valid, nothing invented, schedule drawn, Redis cache `planned`. Left out the employee who asks |
+| Two diagrams | Copilot, GPT-6 Luna | One YAML indentation error, repaired from the message in one step. Two views, markers hidden in the proposal. Put the database writer and reader into a group "Ticket database", which the brief does not name as a boundary. Six `render` calls, see below |
+| Online Boutique (Google) | Copilot, GPT-6 Luna | Valid on first `validate`. All 11 services, Redis and the European Central Bank |
+| Online Boutique (Google) | Claude Code, Haiku | Valid. All 11 services and Redis, a user added as an assumption and reported |
+
+Every run called `guide` first without being told to. No run invented a connection: the Online Boutique text does not say what the frontend calls, and both models left those services unconnected and reported it.
+
+| Finding | Change |
+|---|---|
+| GPT-6 Luna reworded and shortened labels twice because of `label-overlap`, as the hint said, and then deleted two of them. Shortening cannot work: the layout narrows the gap by the same amount | `render` now makes room itself. Over 168 renders (the examples and agent-written specs, both directions, compact or not, two font sizes) overlapping labels went from 72 to 1. Those diagrams grew by at most 86 px; diagrams without an overlap did not change. The hint no longer says to shorten. A second run of the brief with the same model needed two `render` calls instead of six and kept its labels |
+| Haiku: the guide does not say what to do with a component whose connections are not stated | The guide says to draw it without edges and to report it |
+
 ## Not verified
 
-- The MCP server was tried in Claude Code only, with models of one vendor. The prompt and the new brief come from the author of the guide.
+- Round 8 is six runs, with models Copilot chose. How much results vary between runs of one brief is unknown.
+
 
 - None of the changes from the second review were tried with an LLM.
 - `role`, `views` and `markers` were used in three runs, all on one brief (round 7).
@@ -215,7 +235,7 @@ Also reported:
 - `count`, `bidirectional` and edges to a group were not used by any run, so only the tests and the feature-tour example exercise them.
 - Added after round 3, see round 4 below: `sublabel`, `count`, `step`, `bidirectional`, and edges that end at a group.
 - Not addressed from the review: overlapping boundaries. A node still belongs to one group.
-- Ten runs and one repair run are a small sample, from two models of one vendor.
-- The briefs and the guide have the same author, so the briefs may be easier than real documents.
+- The runs with the CLI are a small sample, from two models of one vendor.
+- All briefs except the two of round 8 have the same author as the guide, so they may be easier than real documents.
 - Five of the ten diagrams from the runs were looked at; the rest were only validated and read.
 - `--flatten` output is wrong in macOS `sips`: it ignores attribute selectors such as `[data-kind="async"]`. Other converters were not tried.
