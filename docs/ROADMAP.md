@@ -43,5 +43,5 @@ Each of these needs the project owner: an approval, or access this work did not 
 - [x] Try the MCP server in a real client: Claude Code, twelve runs with only the MCP tools. What it showed and what changed is in [EVAL.md](EVAL.md), round 7 (2026-12-28)
 - [ ] Try the MCP server in clients of other vendors
 - [x] Run the CI workflow (`.github/workflows/ci.yml`). First run on 2026-12-27: Linux and Windows passed on Node 22 and 24, macOS on Node 22
-- [ ] Get a green CI run. In the first three runs five of six macOS jobs were cancelled because GitHub had no arm64 runner free; nothing failed in the code, and the same steps pass on an arm64 Mac with Node 24. macOS now runs once, on an Intel runner with Node 24, and does not decide the result (2026-12-28)
+- [x] Get a green CI run (2026-12-28, all five jobs). In the first three runs five of six macOS jobs were cancelled because GitHub had no arm64 runner free. macOS now runs once, on an Intel runner with Node 24, and does not decide the result. CI no longer covers arm64 macOS; the same steps passed on an arm64 Mac with Node 24
 - [ ] Check the name and trademarks again, then publish to npm with the project owner's approval. The GitHub repository is public since 2026-12-27
