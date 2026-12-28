@@ -120,3 +120,17 @@ test('the example gives a logical and a deployment diagram', async () => {
   assert.equal(deployment.direction, 'down');
   assert.ok(deployment.layout.nodes.some((n) => n.icon?.ref === 'aws:aurora'));
 });
+
+test('a view can hide markers, and an id shared with an element means the element', () => {
+  const marked = SOURCE.replace('views:\n', 'markers:\n  - id: az-a\n    label: Zone A\n  - id: db\n    label: Database team\nviews:\n')
+    .replace('  - id: metrics\n    label: Metrics', '  - id: metrics\n    label: Metrics\n    markers: [az-a, db]');
+  const view = (hide: string) => applyView(specOf(marked.replace('hide: [vpc, lb, metrics]', `hide: [${hide}]`)), 'logical').spec!;
+  const plain = view('az-a');
+  assert.deepEqual(plain.markers.map((m) => m.id), ['db']);
+  assert.deepEqual(plain.nodes.find((n) => n.id === 'metrics')!.markers, ['db']);
+  const shared = view('db');
+  assert.ok(!shared.nodes.some((n) => n.id === 'db'));
+  assert.deepEqual(shared.markers.map((m) => m.id), ['az-a', 'db']);
+  const typo = parse(marked.replace('hide: [vpc, lb, metrics]', 'hide: [az-b]'), { icons }).diagnostics[0]!;
+  assert.match(typo.hint!, /"az-a"/);
+});

@@ -94,7 +94,7 @@ A spec may describe several diagrams of the same system. Each node names both it
 | `title`, `description`, `direction` | | Default: the spec's own |
 | `icons` | | `product`(default) or `role`. `role` draws every node with the icon of its role |
 | `sublabels` | | `false` leaves the sublabels out |
-| `hide` | | Ids of nodes and groups to leave out. A hidden node is stepped over: what called it is joined to what it called. A hidden group is dissolved: what was inside moves to the group around it |
+| `hide` | | Ids of nodes, groups and markers to leave out. A hidden node is stepped over: what called it is joined to what it called. A hidden group is dissolved: what was inside moves to the group around it. A hidden marker loses its dots and its legend entry. An id that names both an element and a marker means the element |
 
 `specitect render <file> --view <id>` draws one view, `--all-views` draws each. Without either the whole spec is drawn. See [examples/order-views.specitect.yaml](../examples/order-views.specitect.yaml).
 

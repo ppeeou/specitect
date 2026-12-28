@@ -29,6 +29,17 @@ Results so far are in [docs/EVAL.md](../docs/EVAL.md). This folder holds what is
 > Report: whether it succeeded, every error or warning the tool reported, anything in the guide that was unclear,
 > missing or wrong, what you left out and why, your assumptions, and the questions you would have asked.
 
+## The MCP server
+
+After `pnpm build`, one command runs a brief through Claude Code with only the MCP tools:
+
+```sh
+node eval/run-mcp.ts eval/briefs/rag.md /tmp/specitect-eval/rag haiku
+```
+
+It needs a logged-in `claude` command and uses that account. The output folder gets `log.txt` (every call and answer),
+every version of the spec, and what the agent rendered. Run several briefs at the same time to save time.
+
 ## Prompt: repair from error messages only
 
 Copy `repair/broken.specitect.yaml` into the folder. The `specitect` script for this run must refuse every
@@ -51,6 +62,7 @@ subcommand except `validate` and `render`, so the agent cannot read the guide.
 | [microservices.md](briefs/microservices.md) | CI/CD (excluded on purpose); the meeting | Monitoring (undecided) |
 | [rag.md](briefs/rag.md) | Bedrock (explicitly not used) | Redis cache, personal data filtering (undecided) |
 | [multi-region.md](briefs/multi-region.md) | The failover drill | Singapore region (next year) |
+| [two-diagrams.md](briefs/two-diagrams.md) | The old PHP site. In the proposal view: product names, the network and the availability zones | Fraud check (undecided) |
 | [logical.md](briefs/logical.md) | The budget meeting. No vendor icon should appear: the brief names roles only | Search (phase 2) |
 
 Until the `planned` tag existed (rounds 1 and 2), the items in the right column had to be left out.

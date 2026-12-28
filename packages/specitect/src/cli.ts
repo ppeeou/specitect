@@ -188,7 +188,10 @@ async function main(argv: string[]): Promise<number> {
       if (!Number.isInteger(limit) || limit < 1) throw new UsageError('--limit expects a positive whole number.');
       const matches = icons.search(query, limit);
       if (values.json) print(JSON.stringify({ query, matches }, null, 2));
-      else if (matches.length === 0) print(`No icons match "${query}". Loaded packs: ${icons.prefixes().join(', ') || 'none'}.`);
+      else if (matches.length === 0) {
+        const partial = icons.searchByWord(query).map((m) => m.ref);
+        print(`No icons match "${query}".${partial.length ? ` Matching one of the words: ${partial.join(', ')}.` : ''} Loaded packs: ${icons.prefixes().join(', ') || 'none'}.`);
+      }
       else for (const m of matches) print(m.aliasOf ? `${m.ref}  (alias of ${m.aliasOf})` : m.ref);
       return 0;
     }

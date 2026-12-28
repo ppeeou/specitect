@@ -205,6 +205,20 @@ export class IconRegistry {
     return scored.slice(0, limit).map((s) => s.match);
   }
 
+  /**
+   * For a query of several words that finds nothing: what its single words find, best match of
+   * each word first. "ecs fargate" names no icon, but "ecs" and "fargate" each do.
+   */
+  searchByWord(query: string, limit = 5): IconMatch[] {
+    const split = query.indexOf(':');
+    const prefix = split >= 0 ? query.slice(0, split + 1) : '';
+    const words = query.slice(split + 1).split(/\s+/).filter((word) => word.length > 1);
+    if (words.length < 2) return [];
+    const found = words.map((word) => this.search(`${prefix}${word}`, limit));
+    const ranked = Array.from({ length: limit }, (_, i) => found.flatMap((matches) => matches[i] ?? [])).flat();
+    return [...new Map(ranked.map((match) => [match.ref, match])).values()].slice(0, limit);
+  }
+
   /** Likely intended icons for a reference that does not resolve. */
   suggest(ref: string, limit = 3): string[] {
     const split = ref.indexOf(':');

@@ -8,11 +8,11 @@ An [MCP](https://modelcontextprotocol.io) server for [Specitect](../../README.md
 |---|---|
 | `guide` | Returns the complete guide to the spec format. The server's instructions tell the agent to call it first |
 | `validate` | Checks a spec (`spec` text or `file` path) and reports every problem with its location, cause and fix |
-| `render` | Draws a valid spec. Writes `output` (`.svg` or `.png`) when given, and returns a PNG of the result so the agent can look at it. Options: `view`, `theme`, `vars`, `compact`, `max_width`, `preview` |
+| `render` | Draws a valid spec. Writes `output` (`.svg` or `.png`) when given, and returns a PNG of the result so the agent can look at it. Options: `save_spec`, `view`, `theme`, `vars`, `compact`, `max_width`, `preview` |
 | `icons` | Lists the icon packs, or finds icon names by words |
 | `theme` | Returns the CSS of a built-in theme to start a theme from |
 
-`render` writes only files ending in `.svg` or `.png`. The picture it returns is scaled so its longest side is at most 1600 px; `preview: false` leaves it out.
+`render` writes only files ending in `.svg` or `.png`, and with `save_spec` the spec itself, to a file ending in `.specitect.yaml`. Existing files are replaced. The picture it returns is scaled so its longest side is at most 1600 px; `preview: false` leaves it out.
 
 File paths are relative to the project folder (see Setup). The server uses the icon packs installed in that project first, then the three that come with this package (`aws`, `k8s`, `generic`).
 

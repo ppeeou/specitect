@@ -47,7 +47,39 @@ function readSpec(args: { spec?: string | undefined; file?: string | undefined }
   }
 }
 
-const report = (diagnostics: Diagnostic[], name: string) => (diagnostics.length ? `${formatDiagnostics(diagnostics, name)}\n` : '');
+/** Arguments of `render` that are easily written into the spec by mistake. None is a field of the format. */
+const RENDER_ARGUMENTS = ['output', 'save_spec', 'view', 'vars', 'compact', 'max_width', 'preview'];
+
+/** The core words its hints for the command line. Here they name the tools instead. */
+function forTools(diagnostic: Diagnostic): Diagnostic {
+  if (diagnostic.code === 'unknown-field' && diagnostic.path && RENDER_ARGUMENTS.includes(diagnostic.path)) {
+    return { ...diagnostic, hint: `"${diagnostic.path}" is an argument of the "render" tool. Take it out of the spec text and pass it next to "spec".` };
+  }
+  if (!diagnostic.hint) return diagnostic;
+  const hint = diagnostic.hint
+    .replace(/specitect icons ([\w:<>-]+)/, 'the "icons" tool, query "$1"')
+    .replace('--compact', '"compact"')
+    .replace('--max-width', '"max_width"')
+    .replace(/ or pass --icons <dir>=<prefix>/, ' or set SPECITECT_ICONS for the server');
+  return { ...diagnostic, hint };
+}
+
+/**
+ * After a long YAML text, models tend to go on in YAML and write the next arguments as top-level
+ * lines of the spec. A hint did not stop them from repeating it, and what they mean is clear, so
+ * `render` takes these lines out and uses them. The format stays strict: `validate` reports them.
+ */
+function liftArguments(source: string, given: Record<string, unknown>): { source: string; lifted: Partial<Record<'output' | 'save_spec' | 'view', string>> } {
+  const lifted: Partial<Record<'output' | 'save_spec' | 'view', string>> = {};
+  const rest = source.replace(/^(output|save_spec|view):[ \t]+(["']?)([^"'\s#][^"'\r\n#]*?)\2[ \t]*(?:\r?\n|$)/gm, (line, name: 'output' | 'save_spec' | 'view', _quote, value: string) => {
+    if (given[name] !== undefined || lifted[name] !== undefined) return line;
+    lifted[name] = value;
+    return '';
+  });
+  return { source: rest, lifted };
+}
+
+const report = (diagnostics: Diagnostic[], name: string) => (diagnostics.length ? `${formatDiagnostics(diagnostics.map(forTools), name)}\n` : '');
 
 export interface ServerOptions {
   /** The folder that file paths are relative to. Default: where the server runs. */
@@ -73,7 +105,7 @@ export async function createServer(options: ServerOptions = {}): Promise<McpServ
     },
     async () => {
       const packs = icons.list().map((pack) => ({ prefix: pack.prefix, count: pack.names().length, ...(pack.title ? { title: pack.title } : {}) }));
-      return text(guide({ packs }));
+      return text(guide({ packs, audience: 'mcp' }));
     },
   );
 
@@ -98,10 +130,11 @@ export async function createServer(options: ServerOptions = {}): Promise<McpServ
     {
       title: 'Draw the diagram',
       description:
-        'Draws a valid spec. Writes an SVG or PNG file when "output" is given, and returns a picture of the result so you can look at it. Also reports problems that only show once the diagram is laid out, such as a label with no free spot.',
+        'Draws a valid spec. Writes an SVG or PNG file when "output" is given and the spec itself when "save_spec" is given, and returns a picture of the result so you can look at it. Also reports problems that only show once the diagram is laid out, such as a label with no free spot.',
       inputSchema: {
         ...specInput,
-        output: z.string().optional().describe('File to write, ending in .svg or .png, relative to the folder the server runs in. Without it nothing is written.'),
+        output: z.string().optional().describe('File to write, ending in .svg or .png, relative to the folder the server runs in. Without it no picture file is written.'),
+        save_spec: z.string().optional().describe('File to write the spec text to, ending in .specitect.yaml, relative to the folder the server runs in. Use it with "spec" when you cannot write files yourself: the spec is the source of the diagram, and later calls can take it as "file". Written only when the spec is valid. Replaces an existing file.'),
         theme: z.array(z.string()).optional().describe(`Themes layered in order: a built-in name (${Object.keys(builtinThemes).join(', ')}), the path of a CSS file, or CSS text.`),
         vars: z.record(z.string(), z.string()).optional().describe('Theme variables to override, for example {"--sp-font-size": "16px"}.'),
         view: z.string().optional().describe('Id of one of the spec\'s views to draw instead of the whole spec.'),
@@ -111,11 +144,19 @@ export async function createServer(options: ServerOptions = {}): Promise<McpServ
       },
       annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
     },
-    async (args) => {
-      const input = readSpec(args, cwd);
+    async (given) => {
+      const input = readSpec(given, cwd);
       if ('error' in input) return failure(input.error);
+      const { source, lifted } = given.spec === undefined ? { source: input.source, lifted: {} } : liftArguments(input.source, given);
+      input.source = source;
+      const args = { ...given, ...lifted };
       const format = args.output === undefined ? undefined : extname(args.output).toLowerCase();
       if (format !== undefined && format !== '.svg' && format !== '.png') return failure('"output" must end in .svg or .png.');
+
+      if (args.save_spec !== undefined) {
+        if (args.spec === undefined) return failure('"save_spec" saves the text given as "spec". With "file" the spec is already saved.');
+        if (!/\.specitect\.ya?ml$/i.test(args.save_spec)) return failure('"save_spec" must end in .specitect.yaml.');
+      }
 
       let layers: string[];
       try {
@@ -137,9 +178,22 @@ export async function createServer(options: ServerOptions = {}): Promise<McpServ
       const drawn = await render(spec, base);
       const all = [...diagnostics, ...drawn.diagnostics];
       const lines = [report(all, input.name).trimEnd()].filter(Boolean);
+      const names = Object.keys(lifted).map((name) => `"${name}"`);
+      if (names.length) lines.push(`Took ${names.join(' and ')} out of the spec text and used ${names.length > 1 ? 'them as arguments' : 'it as an argument'} of "render". Next time pass ${names.length > 1 ? 'them' : 'it'} next to "spec".`);
 
       // A PNG needs variable values written out, and the preview is scaled to a size worth looking at.
       const png = async (scale: number) => svgToPng((await render(spec, { ...base, inlineVars: true, scale })).svg, HERE);
+
+      if (args.save_spec !== undefined) {
+        const target = resolve(cwd, args.save_spec);
+        try {
+          mkdirSync(dirname(target), { recursive: true });
+          writeFileSync(target, input.source);
+          lines.push(`Saved the spec to ${target}.`);
+        } catch (error) {
+          return failure(`Could not write "${args.save_spec}": ${(error as Error).message}`);
+        }
+      }
 
       if (args.output !== undefined) {
         const target = resolve(cwd, args.output);
@@ -147,7 +201,7 @@ export async function createServer(options: ServerOptions = {}): Promise<McpServ
           const data = format === '.png' ? await png(1) : drawn.svg;
           mkdirSync(dirname(target), { recursive: true });
           writeFileSync(target, data);
-          lines.push(`Wrote ${args.output}.`);
+          lines.push(`Wrote ${target}.`);
         } catch (error) {
           return failure(`Could not write "${args.output}": ${(error as Error).message}`);
         }
@@ -192,7 +246,10 @@ export async function createServer(options: ServerOptions = {}): Promise<McpServ
         return text(packs.length ? `${packs.join('\n')}\n\nSearch with a query, for example "queue" or "generic:".` : 'No icon packs are loaded.');
       }
       const matches = icons.search(args.query, args.limit ?? 20);
-      if (matches.length === 0) return text(`No icons match "${args.query}". Loaded packs: ${icons.prefixes().join(', ') || 'none'}. If nothing fits, leave "icon" out.`);
+      if (matches.length === 0) {
+        const partial = icons.searchByWord(args.query).map((match) => match.ref);
+        return text(`No icons match "${args.query}".${partial.length ? ` Matching one of the words: ${partial.join(', ')}.` : ''} Loaded packs: ${icons.prefixes().join(', ') || 'none'}. If nothing fits, leave "icon" out.`);
+      }
       return text(matches.map((match) => (match.aliasOf ? `${match.ref}  (alias of ${match.aliasOf})` : match.ref)).join('\n'));
     },
   );

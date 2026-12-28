@@ -6,7 +6,63 @@ const list = (values: readonly string[]) => values.map((v) => `\`${v}\``).join('
 export interface GuideOptions {
   /** Loaded icon packs, listed at the end so the reader knows which prefixes work. */
   packs?: { prefix: string; title?: string; count: number }[];
+  /** What the reader works with: the command line, or the tools of the MCP server. Default `cli`. */
+  audience?: 'cli' | 'mcp';
 }
+
+/** The parts of the guide that say how to operate Specitect. Everything else is the same for both audiences. */
+const OPERATION = {
+  cli: {
+    workflow: `1. Write the spec as YAML in a file named \`<name>.specitect.yaml\`.
+2. Run \`specitect validate <file>\`. Fix every error it reports and run it again.
+3. Run \`specitect render <file>\` to produce the SVG. It can report warnings that only show
+   once the diagram is laid out, such as a label with no free spot. Fix those and render again.
+   To look at the result yourself, render a PNG: \`specitect render <file> -o diagram.png\`.
+
+Add \`--json\` to any command for machine-readable output.`,
+    views: '`specitect render <file> --view <id>` draws one view, `--all-views` draws each to its own file.',
+    findIcons: `Find icon names with \`specitect icons <words>\`, for example \`specitect icons queue\`.
+\`specitect icons generic:\` lists a whole pack.`,
+    ownIcons: '\nA folder of your own SVG files can be added with `--icons <dir>=<prefix>`; `logo.svg` becomes `<prefix>:logo`.',
+    look: `- \`specitect render <file> --theme dark\` uses a built-in theme.
+- \`specitect render <file> --theme company.css\` uses your own.
+- \`specitect render <file> --set sp-font-size=16px\` changes one variable.
+- \`specitect render <file> --compact\` keeps the top level in the direction of the diagram and
+  lays the inside of every group out across it: narrower and taller, good for nested groups.
+- \`specitect render <file> --max-width 1200\` tries compact, the other direction and then
+  tighter spacing when the diagram is wider than that. If nothing fits, the warning names the
+  row of elements that makes it wide: split the diagram there.
+- \`specitect theme\` prints the base theme with every variable, as a starting point.`,
+  },
+  mcp: {
+    workflow: `1. Write the spec as YAML. Pass it to the tools as \`spec\`, or as \`file\` when it is saved in a file.
+2. Call \`validate\`. Fix every error it reports and call it again.
+3. Call \`render\` with \`output\` to write the SVG or PNG. It can report warnings that only show
+   once the diagram is laid out, such as a label with no free spot. It also returns a picture:
+   look at it, and fix the spec and render again if it does not read well.
+4. Keep the spec, because it is the source of the diagram. If you cannot write files yourself,
+   give \`render\` a \`save_spec\` path such as \`<name>.specitect.yaml\`.
+
+\`output\`, \`view\`, \`theme\` and the other options are arguments of the tool, next to \`spec\`. They are
+never written inside the spec.`,
+    views: 'Call `render` once for each view, with `view: <id>` and its own `output`.',
+    findIcons: `Find icon names with the \`icons\` tool, for example with the query \`queue\`.
+The query \`generic:\` lists a whole pack.`,
+    ownIcons: '',
+    look: `These are arguments of \`render\`:
+
+- \`theme: ["dark"]\` uses a built-in theme.
+- \`theme: ["company.css"]\` uses your own, as a path or as CSS text.
+- \`vars: {"--sp-font-size": "16px"}\` changes one variable.
+- \`compact: true\` keeps the top level in the direction of the diagram and lays the inside of
+  every group out across it: narrower and taller, good for nested groups.
+- \`max_width: 1200\` tries compact, the other direction and then tighter spacing when the
+  diagram is wider than that. If nothing fits, the warning names the row of elements that
+  makes it wide: split the diagram there.
+
+The \`theme\` tool returns the base theme with every variable, as a starting point.`,
+  },
+};
 
 /** A complete, valid spec. Tests parse it, so the guide cannot drift from the format. */
 export const GUIDE_EXAMPLE = `specitect: 1
@@ -76,6 +132,8 @@ export function guide(options: GuideOptions = {}): string {
     ? options.packs.map((p) => `- \`${p.prefix}\`: ${p.title ?? p.prefix}, ${p.count} icons`).join('\n')
     : '- No icon packs are loaded. Nodes are drawn as labeled boxes.';
 
+  const operation = OPERATION[options.audience ?? 'cli'];
+
   return `# Writing a Specitect spec
 
 Specitect turns a spec file into a system architecture diagram (SVG).
@@ -83,13 +141,7 @@ You describe what the system consists of. Specitect decides positions, sizes and
 
 ## Workflow
 
-1. Write the spec as YAML in a file named \`<name>.specitect.yaml\`.
-2. Run \`specitect validate <file>\`. Fix every error it reports and run it again.
-3. Run \`specitect render <file>\` to produce the SVG. It can report warnings that only show
-   once the diagram is laid out, such as a label with no free spot. Fix those and render again.
-   To look at the result yourself, render a PNG: \`specitect render <file> -o diagram.png\`.
-
-Add \`--json\` to any command for machine-readable output.
+${operation.workflow}
 
 ## Rules
 
@@ -112,8 +164,8 @@ Add \`--json\` to any command for machine-readable output.
 ## Modeling
 
 - **Left out on purpose:** leave out what the source excludes or calls out of scope, and
-  anything that is not architecture (schedules, people, costs). Say what you left out when you
-  report back.
+  anything that is not architecture (project dates, staffing, costs). A scheduler that starts a
+  job is architecture. Say what you left out when you report back.
 - **Planned or undecided:** a component the source describes as planned, optional or still to
   be decided is shown with the tag \`planned\` and the open point in its label, such as
   \`Answer cache (Redis, undecided)\`. It is drawn faded. Connect it only if the source says what
@@ -235,18 +287,17 @@ and a \`role\` (what it is), then describe each diagram under \`views\`:
 | \`direction\` | no | Default: the spec's direction |
 | \`icons\` | no | ${list(VIEW_ICONS)}. \`role\` draws every node with the icon of its role instead of its product. Default \`product\` |
 | \`sublabels\` | no | \`false\` leaves the sublabels out. Default \`true\` |
-| \`hide\` | no | Ids to leave out. A hidden node is stepped over: what called it is joined to what it called. A hidden group is dissolved: what was inside stays |
+| \`hide\` | no | Ids of nodes, groups or markers to leave out. A hidden node is stepped over: what called it is joined to what it called. A hidden group is dissolved: what was inside stays. A hidden marker loses its dots and its legend entry |
 
-A logical view is typically \`icons: role\`, \`sublabels: false\`, and hides the network groups.
-\`specitect render <file> --view <id>\` draws one view, \`--all-views\` draws each to its own file.
+A logical view is typically \`icons: role\`, \`sublabels: false\`, and hides the network groups
+and any marker that is about the deployment, such as an availability zone.
+${operation.views}
 
 ## Icons
 
-Find icon names with \`specitect icons <words>\`, for example \`specitect icons queue\`.
-\`specitect icons generic:\` lists a whole pack.
+${operation.findIcons}
 Use a name exactly as printed; the short aliases it prints, such as \`aws:sqs\`, are valid too.
-An unknown icon is a warning and the node is drawn without one.
-A folder of your own SVG files can be added with \`--icons <dir>=<prefix>\`; \`logo.svg\` becomes \`<prefix>:logo\`.
+An unknown icon is a warning and the node is drawn without one.${operation.ownIcons}
 
 ${packs}
 
@@ -275,15 +326,7 @@ ${GUIDE_EXAMPLE}${FENCE}
 
 The spec stays the same; the look comes from a theme, which is a CSS file.
 
-- \`specitect render <file> --theme dark\` uses a built-in theme.
-- \`specitect render <file> --theme company.css\` uses your own.
-- \`specitect render <file> --set sp-font-size=16px\` changes one variable.
-- \`specitect render <file> --compact\` keeps the top level in the direction of the diagram and
-  lays the inside of every group out across it: narrower and taller, good for nested groups.
-- \`specitect render <file> --max-width 1200\` tries compact, the other direction and then
-  tighter spacing when the diagram is wider than that. If nothing fits, the warning names the
-  row of elements that makes it wide: split the diagram there.
-- \`specitect theme\` prints the base theme with every variable, as a starting point.
+${operation.look}
 
 Sizes (fonts, icons, padding, spacing) are variables in the \`.specitect\` block of the theme.
 The diagram is laid out again for the new sizes, so nothing overlaps.

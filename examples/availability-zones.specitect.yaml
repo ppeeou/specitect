@@ -81,3 +81,8 @@ edges:
     to: db-replica
     label: replication
     kind: async
+views:
+  # The same diagram for readers who care about who owns what, not where it runs.
+  - id: ownership
+    title: Checkout by team
+    hide: [az-a, az-c]

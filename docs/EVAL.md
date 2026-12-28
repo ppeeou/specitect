@@ -179,11 +179,38 @@ Without options the widths are about the same as before; the gain there is that 
 
 Not addressed from this review: overlapping boundaries. Marking new against existing parts is left to a tag of the author's own and a theme rule, which the guide and THEMING.md now show.
 
+## Round 7: the MCP server (2026-12-28)
+
+Claude Code ran as a fresh process with only the five MCP tools: no shell, no files, no project instructions. The prompt gives the document and asks for an SVG. It names no tool and does not mention the guide, so the order of work can only come from the server. `eval/run-mcp.ts` runs it and records every call. Twelve runs: eleven Haiku, one Sonnet.
+
+Every run called `guide` first, looked up icons, and ended with a rendered diagram. No run invented a component. Where `validate` was called, the first spec was valid; Sonnet went straight to `render`, also without an error. The returned picture was used: two runs reported crossing lines from it.
+
+`eval/briefs/two-diagrams.md` is new and asks for a proposal and an operations diagram of one system with two availability zones. Haiku and Sonnet both answered with one spec, two `views`, a `role` on the nodes and `markers` for the zones, which no run had exercised before.
+
+| Finding | Change |
+|---|---|
+| The guide told an agent without a shell to run `specitect validate <file>` | `guide({ audience: 'mcp' })` describes the tools instead. The hints in messages name the tools too |
+| The spec was lost: the agent could not write files, so only the SVG remained | `render` takes `save_spec`. Every later run used it |
+| `Wrote a.svg.` did not say where, and both agents reported being unsure | The full path is printed |
+| A view could not hide markers, so the client's diagram showed the availability zones | `hide` takes marker ids. Both later runs used it |
+| "Leave out schedules" made an agent drop the EventBridge schedule that starts a job | The guide says project dates, and that a scheduler is architecture. All five later runs drew it |
+| `aws:ecs fargate` found no icon although each word does | The answer lists what the single words match |
+| Haiku wrote `output` as the last line of the spec text instead of as an argument, and repeated it up to three times | See below |
+
+The misplaced `output` took three attempts. A hint that names the mistake did not stop the repetition (2 of 3 Haiku runs still did it). Listing `spec` as the last argument did not either (2 of 4). Now `render` takes the lines out, uses them as arguments and says so. In the two runs after that, one made the mistake and still finished with a single `render`. `validate` stays strict.
+
+Reported and not changed:
+
+- A line that enters a group from above can pass behind the group's title. The title has a background and stays readable.
+- A view cannot drop a tag or change a label, so `critical` also shows in a proposal.
+- An undecided item without a place in the flow (personal data filtering) was drawn as `planned` in one of six runs and only reported in the others.
+
 ## Not verified
 
+- The MCP server was tried in Claude Code only, with models of one vendor. The prompt and the new brief come from the author of the guide.
+
 - None of the changes from the second review were tried with an LLM.
-- `role`, `views` and `markers` were added after all runs. Whether an LLM uses them well from the guide is untested.
-- The MCP server has not been used by an agent. All runs above used the CLI. Its tools return the same text, but the tool descriptions and the returned picture are untested with an LLM.
+- `role`, `views` and `markers` were used in three runs, all on one brief (round 7).
 - The two message changes made after round 3 and the guide changes made after round 5 have not been tried with an LLM.
 - `count`, `bidirectional` and edges to a group were not used by any run, so only the tests and the feature-tour example exercise them.
 - Added after round 3, see round 4 below: `sublabel`, `count`, `step`, `bidirectional`, and edges that end at a group.

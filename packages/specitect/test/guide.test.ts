@@ -4,10 +4,13 @@ import { DIRECTIONS, EDGE_KINDS, FIELDS, GROUP_KINDS, GUIDE_EXAMPLE, NODE_SIZES,
 import { icons } from './helpers.ts';
 
 const text = guide();
+const forTools = guide({ audience: 'mcp' });
 
 test('the guide documents every field and every allowed value', () => {
-  for (const field of new Set(Object.values(FIELDS).flat())) assert.ok(text.includes(`\`${field}\``), `field ${field}`);
-  for (const value of [...DIRECTIONS, ...GROUP_KINDS, ...EDGE_KINDS, ...NODE_SIZES, ...VIEW_ICONS]) assert.ok(text.includes(`\`${value}\``), `value ${value}`);
+  for (const version of [text, forTools]) {
+    for (const field of new Set(Object.values(FIELDS).flat())) assert.ok(version.includes(`\`${field}\``), `field ${field}`);
+    for (const value of [...DIRECTIONS, ...GROUP_KINDS, ...EDGE_KINDS, ...NODE_SIZES, ...VIEW_ICONS]) assert.ok(version.includes(`\`${value}\``), `value ${value}`);
+  }
 });
 
 test('the example in the guide is valid and uses real icons', () => {

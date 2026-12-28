@@ -298,12 +298,13 @@ function semantic(data: Obj, locate: Locate, icons: IconRegistry | undefined): D
 
   const parentOf = new Map<string, string>();
   const groupOfNode = new Map<string, string>();
+  const markerIds = new Map<string, number>();
   // A mistyped group reference leaves its target looking empty, so "empty group" would mislead.
   let brokenGroupReference = false;
-  /** `end`: an edge end, which may be a node or a group. */
-  const reference = (path: Path, target: unknown, wanted: 'group' | 'end') => {
+  /** `end`: an edge end, which may be a node or a group. `hide`: what a view leaves out, which may also be a marker. */
+  const reference = (path: Path, target: unknown, wanted: 'group' | 'end' | 'hide') => {
     if (typeof target !== 'string') return false;
-    const ids = wanted === 'group' ? groupIds : new Set([...nodeIds, ...groupIds]);
+    const ids = wanted === 'group' ? groupIds : new Set([...nodeIds, ...groupIds, ...(wanted === 'hide' ? markerIds.keys() : [])]);
     if (ids.has(target)) return true;
     if (wanted === 'group') brokenGroupReference = true;
     let hint: string;
@@ -316,13 +317,15 @@ function semantic(data: Obj, locate: Locate, icons: IconRegistry | undefined): D
       hint = `Defined groups: ${quoteList(ids)}.`;
     } else if (wanted === 'group') {
       hint = 'No groups are defined. Add one under "groups" or remove this field.';
+    } else if (wanted === 'hide') {
+      hint = `Defined ids: ${quoteList([...ids].slice(0, 20))}${ids.size > 20 ? ', ...' : ''}.`;
     } else {
       hint = `An edge ends at the id of a node or a group. Defined nodes: ${quoteList([...nodeIds].slice(0, 12))}${nodeIds.size > 12 ? ', ...' : ''}.`;
     }
     out.push({
       severity: 'error',
       code: 'unknown-reference',
-      message: `${wanted === 'group' ? 'Group' : 'Node or group'} "${target}" does not exist.`,
+      message: `${wanted === 'group' ? 'Group' : wanted === 'hide' ? 'Node, group or marker' : 'Node or group'} "${target}" does not exist.`,
       path: pathString(path),
       ...locate(path),
       hint,
@@ -414,7 +417,6 @@ function semantic(data: Obj, locate: Locate, icons: IconRegistry | undefined): D
   }
 
   // Markers: their own ids, and every marker a node lists must exist.
-  const markerIds = new Map<string, number>();
   const usedMarkers = new Set<string>();
   const markers = entries(data, 'markers');
   for (const { value, index } of markers) {
@@ -487,7 +489,7 @@ function semantic(data: Obj, locate: Locate, icons: IconRegistry | undefined): D
         });
       }
     }
-    if (Array.isArray(value.hide)) value.hide.forEach((target, i) => reference(['views', index, 'hide', i], target, 'end'));
+    if (Array.isArray(value.hide)) value.hide.forEach((target, i) => reference(['views', index, 'hide', i], target, 'hide'));
   }
 
   for (const { value, index } of groups) {

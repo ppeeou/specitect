@@ -6,6 +6,7 @@ import type { Spec } from './schema.ts';
 /**
  * The spec as one of its views shows it: hidden nodes removed (and stepped over when they sit
  * between others), hidden groups dissolved (what was inside moves to the group around them),
+ * hidden markers taken off the nodes and out of the legend,
  * and nodes drawn by role or by product. This is how one spec gives an abstract diagram and a concrete one.
  */
 export function applyView(spec: Spec, id: string): { spec?: Spec; diagnostics: Diagnostic[] } {
@@ -26,6 +27,9 @@ export function applyView(spec: Spec, id: string): { spec?: Spec; diagnostics: D
 
   const hidden = new Set(view.hide);
   const groupById = new Map(spec.groups.map((g) => [g.id, g]));
+  // Marker ids may repeat the id of a node or a group. Such an id in `hide` means the node or the group.
+  const elements = new Set([...spec.nodes.map((n) => n.id), ...groupById.keys()]);
+  const markerShown = (marker: string) => !hidden.has(marker) || elements.has(marker);
   /** The nearest group around `group` that the view still shows. */
   const visible = (group: string | undefined): string | undefined => {
     let current = group;
@@ -48,6 +52,7 @@ export function applyView(spec: Spec, id: string): { spec?: Spec; diagnostics: D
       const icon = view.icons === 'role' ? (n.role ? `${ROLE_PACK}:${n.role}` : undefined) : n.icon;
       return {
         ...rest,
+        markers: n.markers.filter(markerShown),
         ...(group === undefined ? {} : { group }),
         ...(icon === undefined ? {} : { icon }),
         ...(view.sublabels && n.sublabel !== undefined ? { sublabel: n.sublabel } : {}),
@@ -94,6 +99,7 @@ export function applyView(spec: Spec, id: string): { spec?: Spec; diagnostics: D
       groups,
       nodes,
       edges,
+      markers: spec.markers.filter((m) => markerShown(m.id)),
       views: [],
     }),
     diagnostics: [],
