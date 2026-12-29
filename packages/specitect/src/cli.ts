@@ -43,7 +43,9 @@ Render options
   --view <id>            Draw one of the spec's views. The output is named <input>.<view>.svg.
   --all-views            Draw every view of the spec, each to its own file.
   --compact              Lay the inside of groups out across the flow. Much narrower with nested groups.
-  --max-width <px>       If the diagram is wider than this, try compact, the other direction, then tighter spacing.
+  --max-width <px>       If the diagram is wider than this, try compact, the other direction,
+                         tighter spacing, then folding wide rows into two.
+  --no-fold              With --max-width: never fold rows. Flatter and faster, but may stay too wide.
   --scale <number>       Multiply the pixel size of the output.
   --fluid                No fixed pixel size; the SVG fills its container.
   --flatten              Write variable values into the CSS, for converters that lack CSS variables.
@@ -98,6 +100,7 @@ async function main(argv: string[]): Promise<number> {
       set: { type: 'string', multiple: true },
       scale: { type: 'string' },
       'max-width': { type: 'string' },
+      'no-fold': { type: 'boolean' },
       compact: { type: 'boolean' },
       png: { type: 'boolean' },
       view: { type: 'string' },
@@ -140,7 +143,7 @@ async function main(argv: string[]): Promise<number> {
     return registry;
   };
 
-  const failed = (diagnostics: Diagnostic[]) => hasErrors(diagnostics) || (values.strict === true && diagnostics.length > 0);
+  const failed = (diagnostics: Diagnostic[]) => hasErrors(diagnostics) || (values.strict === true && diagnostics.some((d) => d.severity === 'warning'));
   const needFiles = () => {
     if (args.length === 0) throw new UsageError(`"specitect ${command}" needs at least one spec file.`);
   };
@@ -263,7 +266,7 @@ async function main(argv: string[]): Promise<number> {
           }
           const png = values.png === true || /\.png$/i.test(values.output ?? '');
           // The PNG converter knows neither CSS variables nor a size in percent.
-          const options = { theme, icons, scale, ...(maxWidth ? { maxWidth } : {}), ...(values.compact ? { compact: true } : {}), ...(values.fluid && !png ? { fluid: true } : {}), ...(values.flatten || png ? { inlineVars: true } : {}) };
+          const options = { theme, icons, scale, ...(maxWidth ? { maxWidth } : {}), ...(values['no-fold'] ? { fold: false } : {}), ...(values.compact ? { compact: true } : {}), ...(values.fluid && !png ? { fluid: true } : {}), ...(values.flatten || png ? { inlineVars: true } : {}) };
           const rendered = await render(shown, options);
           // Some problems only show once everything is placed: a label with no free spot, a diagram that is too wide.
           all.push(...rendered.diagnostics.filter((d) => !theme.diagnostics.includes(d)));
@@ -306,9 +309,10 @@ async function main(argv: string[]): Promise<number> {
             direction: rendered.direction,
             compact: rendered.compact,
             spacing: rendered.spacing,
+            folded: rendered.folded,
             turned: rendered.direction !== shown.direction,
             // Whether --max-width changed anything, and whether that was enough.
-            rearranged: rendered.direction !== shown.direction || rendered.compact !== (values.compact === true) || rendered.spacing !== 1,
+            rearranged: rendered.direction !== shown.direction || rendered.compact !== (values.compact === true) || rendered.spacing !== 1 || rendered.folded,
             fits: !rendered.diagnostics.some((d) => d.code === 'too-wide'),
             nodes: shown.nodes.length,
             groups: shown.groups.length,
@@ -326,7 +330,7 @@ async function main(argv: string[]): Promise<number> {
         for (const r of results) {
           if (r.diagnostics.length) report(formatDiagnostics(r.diagnostics, r.file));
           if (!r.ok) report(`${r.file}${'view' in r && r.view ? ` [${r.view}]` : ''}: not rendered (${summarize(r.diagnostics)})`);
-          else if ('output' in r && r.output) report(`${r.file}${'view' in r && r.view ? ` [${r.view}]` : ''} -> ${r.output} (${r.width}x${r.height}, ${r.nodes} nodes, ${r.groups} groups, ${r.edges} edges${r.rearranged ? `, ${r.fits ? 'drawn' : 'narrowest is'} ${r.direction}${r.compact ? ' compact' : ''}${r.spacing !== 1 ? ` with spacing at ${Math.round(r.spacing * 100)}%` : ''}${r.fits ? ' to fit' : ''}` : ''})`);
+          else if ('output' in r && r.output) report(`${r.file}${'view' in r && r.view ? ` [${r.view}]` : ''} -> ${r.output} (${r.width}x${r.height}, ${r.nodes} nodes, ${r.groups} groups, ${r.edges} edges${r.rearranged ? `, ${r.fits ? 'drawn' : 'narrowest is'} ${r.direction}${r.compact ? ' compact' : ''}${r.spacing !== 1 ? ` with spacing at ${Math.round(r.spacing * 100)}%` : ''}${r.folded ? ' and wide rows folded' : ''}${r.fits ? ' to fit' : ''}` : ''})`);
         }
       }
       return ok ? 0 : 1;

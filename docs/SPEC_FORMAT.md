@@ -112,7 +112,11 @@ Warnings (the spec still renders; with `--strict` they fail the run):
 
 - Nonexistent icons or icon packs. Draw without icon.
 - Empty groups (not reported while a group reference is broken, since that is the likelier cause) and duplicate edges.
-- Found while drawing: a label with no free spot (`label-overlap`), a diagram wider than `--max-width` in every arrangement (`too-wide`, which names the row that makes it wide), `--compact` giving a wider diagram (`compact-wider`), and emoji left out of a PNG (`png-emoji`).
+- Found while drawing: a label with no free spot (`label-overlap`), a diagram wider than `--max-width` in every arrangement (`too-wide`, which names the row that makes it wide and the width that folding rows could reach), `--compact` giving a wider diagram (`compact-wider`), and emoji left out of a PNG (`png-emoji`).
+
+Notes (`info`; nothing is wrong, and `--strict` ignores them):
+
+- Wide rows were folded into two to meet `--max-width` (`rows-folded`, with the size before and after).
 
 All issues are reported at once. Each entry has location, fixed code, cause, and fix suggestion.
 

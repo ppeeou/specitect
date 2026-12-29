@@ -1,0 +1,54 @@
+# 20 nodes, many edges between groups, and a VPC that is wide on its own.
+specitect: 1
+title: Photo sharing service
+direction: down
+groups:
+  - { id: aws, label: AWS }
+  - { id: vpc, label: VPC, kind: network, parent: aws }
+  - { id: app, label: Application subnet, kind: zone, parent: vpc }
+  - { id: data, label: Data subnet, kind: zone, parent: vpc }
+nodes:
+  - { id: app-user, label: Mobile app }
+  - { id: cdn, label: CloudFront, icon: aws:cloudfront, group: aws }
+  - { id: images, label: Image store, sublabel: S3, icon: aws:s3, group: aws }
+  - { id: alb, label: Load balancer, icon: aws:elb, group: vpc }
+  - { id: api, label: API service, icon: aws:ecs, group: app }
+  - { id: feed, label: Feed service, icon: aws:ecs, group: app }
+  - { id: upload, label: Upload service, icon: aws:ecs, group: app }
+  - { id: search, label: Search service, icon: aws:ecs, group: app }
+  - { id: notify, label: Notification service, icon: aws:ecs, group: app }
+  - { id: resize, label: Resize worker, icon: aws:ecs, group: app }
+  - { id: index, label: Index worker, icon: aws:ecs, group: app }
+  - { id: users-db, label: Users DB, sublabel: Aurora PostgreSQL, icon: aws:rds, group: data }
+  - { id: feed-cache, label: Feed cache, sublabel: ElastiCache, icon: aws:elasticache, group: data }
+  - { id: photo-db, label: Photo metadata, sublabel: DynamoDB, icon: aws:dynamodb, group: data }
+  - { id: search-index, label: Search index, sublabel: OpenSearch, group: data }
+  - { id: events, label: Event bus, sublabel: MSK, group: data }
+  - { id: sessions, label: Session store, sublabel: ElastiCache, icon: aws:elasticache, group: data }
+  - { id: push, label: Push provider, tags: [external] }
+  - { id: login, label: Login provider, tags: [external] }
+  - { id: metrics, label: Metrics, sublabel: CloudWatch, group: aws }
+edges:
+  - { from: app-user, to: cdn, label: view photos }
+  - { from: cdn, to: images, label: origin }
+  - { from: app-user, to: alb, label: HTTPS }
+  - { from: alb, to: api }
+  - { from: api, to: login, label: verify login }
+  - { from: api, to: sessions, label: session, kind: data }
+  - { from: api, to: users-db, label: read/write, kind: data }
+  - { from: api, to: feed }
+  - { from: api, to: upload }
+  - { from: api, to: search }
+  - { from: feed, to: feed-cache, label: cached feed, kind: data }
+  - { from: feed, to: photo-db, label: read, kind: data }
+  - { from: upload, to: images, label: original, kind: data }
+  - { from: upload, to: photo-db, label: save, kind: data }
+  - { from: upload, to: events, label: photo uploaded, kind: async }
+  - { from: events, to: resize, kind: async }
+  - { from: events, to: index, kind: async }
+  - { from: events, to: notify, kind: async }
+  - { from: resize, to: images, label: thumbnails, kind: data }
+  - { from: index, to: search-index, label: update, kind: data }
+  - { from: search, to: search-index, label: query, kind: data }
+  - { from: notify, to: push, label: send }
+  - { from: api, to: metrics, kind: async }

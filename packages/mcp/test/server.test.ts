@@ -50,7 +50,7 @@ test('the five tools are listed with descriptions and input schemas', async () =
   assert.deepEqual(tools.map((t) => t.name).sort(), ['guide', 'icons', 'render', 'theme', 'validate']);
   for (const tool of tools) assert.ok(tool.description && tool.description.length > 40, tool.name);
   const render = tools.find((t) => t.name === 'render')!;
-  assert.deepEqual(Object.keys(render.inputSchema.properties ?? {}).sort(), ['compact', 'file', 'max_width', 'output', 'preview', 'save_spec', 'spec', 'theme', 'vars', 'view']);
+  assert.deepEqual(Object.keys(render.inputSchema.properties ?? {}).sort(), ['compact', 'file', 'fold', 'max_width', 'output', 'preview', 'save_spec', 'spec', 'theme', 'vars', 'view']);
   assert.equal(tools.find((t) => t.name === 'validate')!.annotations?.readOnlyHint, true);
 });
 

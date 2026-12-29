@@ -48,7 +48,7 @@ function readSpec(args: { spec?: string | undefined; file?: string | undefined }
 }
 
 /** Arguments of `render` that are easily written into the spec by mistake. None is a field of the format. */
-const RENDER_ARGUMENTS = ['output', 'save_spec', 'view', 'vars', 'compact', 'max_width', 'preview'];
+const RENDER_ARGUMENTS = ['output', 'save_spec', 'view', 'vars', 'compact', 'max_width', 'fold', 'preview'];
 
 /** The core words its hints for the command line. Here they name the tools instead. */
 function forTools(diagnostic: Diagnostic): Diagnostic {
@@ -60,6 +60,7 @@ function forTools(diagnostic: Diagnostic): Diagnostic {
     .replace(/specitect icons ([\w:<>-]+)/, 'the "icons" tool, query "$1"')
     .replace('--compact', '"compact"')
     .replace('--max-width', '"max_width"')
+    .replace('--no-fold', '"fold": false')
     .replace(/ or pass --icons <dir>=<prefix>/, ' or set SPECITECT_ICONS for the server');
   return { ...diagnostic, hint };
 }
@@ -139,7 +140,8 @@ export async function createServer(options: ServerOptions = {}): Promise<McpServ
         vars: z.record(z.string(), z.string()).optional().describe('Theme variables to override, for example {"--sp-font-size": "16px"}.'),
         view: z.string().optional().describe('Id of one of the spec\'s views to draw instead of the whole spec.'),
         compact: z.boolean().optional().describe('Lay the inside of groups out across the flow: narrower and taller.'),
-        max_width: z.number().positive().optional().describe('Widest acceptable diagram in px. If it is wider, compact, the other direction and then tighter spacing are tried. If nothing fits, the report says what makes it wide.'),
+        max_width: z.number().positive().optional().describe('Widest acceptable diagram in px. If it is wider, compact, the other direction, tighter spacing and then folding wide rows into two are tried. If nothing fits, the report says what makes it wide.'),
+        fold: z.boolean().optional().describe('With "max_width": whether wide rows may be folded into two. Default true. Set false for a flatter diagram that may stay too wide.'),
         preview: z.boolean().optional().describe('Return a picture of the result. Default true. Set false to save tokens when you do not need to look.'),
       },
       annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
@@ -174,7 +176,7 @@ export async function createServer(options: ServerOptions = {}): Promise<McpServ
         const known = spec.views.map((v) => v.id);
         return failure(`The spec has no view "${args.view}". ${known.length ? `Its views are: ${known.join(', ')}.` : 'It defines no views.'}`);
       }
-      const base: RenderOptions = { theme, icons, ...(args.view ? { view: args.view } : {}), ...(args.compact ? { compact: true } : {}), ...(args.max_width ? { maxWidth: args.max_width } : {}) };
+      const base: RenderOptions = { theme, icons, ...(args.view ? { view: args.view } : {}), ...(args.compact ? { compact: true } : {}), ...(args.max_width ? { maxWidth: args.max_width } : {}), ...(args.fold === false ? { fold: false } : {}) };
       const drawn = await render(spec, base);
       const all = [...diagnostics, ...drawn.diagnostics];
       const lines = [report(all, input.name).trimEnd()].filter(Boolean);
@@ -207,7 +209,7 @@ export async function createServer(options: ServerOptions = {}): Promise<McpServ
         }
       }
 
-      const arrangement = `${drawn.direction}${drawn.compact ? ', compact' : ''}${drawn.spacing !== 1 ? `, spacing at ${Math.round(drawn.spacing * 100)}%` : ''}`;
+      const arrangement = `${drawn.direction}${drawn.compact ? ', compact' : ''}${drawn.spacing !== 1 ? `, spacing at ${Math.round(drawn.spacing * 100)}%` : ''}${drawn.folded ? ', wide rows folded' : ''}`;
       lines.push(
         `${input.name}${args.view ? ` [${args.view}]` : ''}: rendered ${drawn.width}x${drawn.height} px (${arrangement}), ${drawn.layout.nodes.length} nodes, ${drawn.layout.groups.length} groups, ${drawn.layout.edges.length} edges, ${summarize(all)}.`,
       );

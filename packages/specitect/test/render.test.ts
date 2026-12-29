@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { buildTheme, createPack, parse, render } from '../src/index.ts';
 import type { Box, Layout, Spec } from '../src/index.ts';
@@ -314,6 +315,47 @@ test('maxWidth tightens the spacing when rearranging is not enough, and keeps te
   assert.deepEqual([b.width, b.height, b.label.fontSize], [a.width, a.height, a.label.fontSize]);
 });
 
+for (const [name, before] of [['wide-vpc', 1238], ['large-shop', 1218]] as const) {
+  test(`maxWidth folds wide rows when no arrangement fits: ${name}`, async () => {
+    const spec = specOf(readFileSync(new URL(`fixtures/${name}.specitect.yaml`, import.meta.url), 'utf8'));
+    const result = await render(spec, { icons, maxWidth: 1000 });
+    assert.ok(result.folded && result.width <= 1000, `${result.width} px, ${before} px without folding`);
+    // Folding costs height, and the result says how much.
+    assert.deepEqual(result.diagnostics.map((d) => [d.severity, d.code]), [['info', 'rows-folded']]);
+    assert.ok(result.diagnostics[0]!.message.includes(`The diagram is ${result.width} x ${result.height} px; without folding it is ${before} x `), result.diagnostics[0]!.message);
+    assertSound(result.layout, name);
+    // Without folding the diagram stays flatter and too wide, and folding is not offered.
+    const flat = await render(spec, { icons, maxWidth: 1000, fold: false });
+    assert.deepEqual([flat.folded, flat.width], [false, before]);
+    assert.ok(flat.height < result.height);
+    assert.deepEqual(flat.diagnostics.map((d) => d.code), ['too-wide']);
+    assert.doesNotMatch(flat.diagnostics[0]!.hint!, /[Ff]old/);
+    // The ordering that folds a row is not an edge of the diagram.
+    assert.equal(result.svg.match(/class="sp-edge-line"/g)!.length, spec.edges.length);
+  });
+}
+
+test('render stops when its signal is aborted', async () => {
+  const spec = specOf(readFileSync(new URL('fixtures/large-shop.specitect.yaml', import.meta.url), 'utf8'));
+  const controller = new AbortController();
+  const work = render(spec, { icons, maxWidth: 1000, signal: controller.signal });
+  setTimeout(() => controller.abort(new Error('newer text')), 50);
+  await assert.rejects(work, /newer text/);
+});
+
+test('rows are not folded when an arrangement fits, and unconnected nodes stay out of it', async () => {
+  const saas = await render(specOf(readExample('saas-platform.specitect.yaml')), { icons, maxWidth: 1000 });
+  assert.ok(saas.width <= 1000 && !saas.folded);
+  const row = [1, 2, 3, 4, 5, 6].map((i) => `  - id: store-${i}\n    label: Store number ${i}`).join('\n');
+  const edges = [1, 2, 3, 4, 5, 6].map((i) => `  - from: api\n    to: store-${i}`).join('\n');
+  const spec = specOf(`specitect: 1\ntitle: Fan\ndirection: down\nnodes:\n  - id: api\n    label: API\n${row}\n  - id: idea\n    label: Idea\n  - id: plan\n    label: Plan\nedges:\n${edges}\n`);
+  const fan = await render(spec, { maxWidth: 340 });
+  assert.ok(fan.folded && fan.width <= 340, `${fan.width} px`);
+  assertSound(fan.layout, 'fan');
+  const bottom = Math.max(...fan.layout.nodes.filter((n) => n.node.id.startsWith('store')).map((n) => n.y + n.height));
+  for (const n of fan.layout.nodes) if (n.node.id === 'idea' || n.node.id === 'plan') assert.ok(n.y > bottom);
+});
+
 test('when nothing fits, the warning names the row that makes the diagram wide', async () => {
   const row = [1, 2, 3, 4, 5].map((i) => `  - id: store-${i}\n    label: Store number ${i}\n    group: data`).join('\n');
   const edges = [1, 2, 3, 4, 5].map((i) => `  - from: api\n    to: store-${i}`).join('\n');
@@ -321,7 +363,18 @@ test('when nothing fits, the warning names the row that makes the diagram wide',
   const result = await render(spec, { maxWidth: 150 });
   const warning = result.diagnostics.find((d) => d.code === 'too-wide')!;
   assert.match(warning.message, /is \d+ px wide in its narrowest arrangement, more than the 150 px asked for\./);
-  assert.match(warning.hint!, /^Inside "data", the widest row holds ("[a-z0-9-]+", )+"[a-z0-9-]+" and is \d+ px wide\. Put fewer elements side by side, or split the diagram\.$/);
+  assert.match(warning.hint!, /^Inside "data", the widest row holds ("[a-z0-9-]+", )+"[a-z0-9-]+" and is \d+ px wide\. Put fewer elements side by side, or split the diagram\. /);
+  // Folding would not reach the limit, so it is not done, but the width it can reach is named and holds.
+  assert.equal(result.folded, false);
+  const [, width, size] = /--max-width (\d+) would give (\d+ x \d+) px\.$/.exec(warning.hint!)!;
+  const folded = await render(spec, { maxWidth: Number(width) });
+  assert.ok(folded.folded);
+  assert.equal(`${folded.width} x ${folded.height}`, size);
+  // Labels wider than the limit in a chain: there is no row to fold.
+  const chain = specOf('specitect: 1\ntitle: Chain\nnodes:\n  - id: a\n    label: A\n  - id: b\n    label: B\nedges:\n  - from: a\n    to: b\n');
+  const narrow = await render(chain, { maxWidth: 50 });
+  assert.ok(!narrow.folded);
+  assert.match(narrow.diagnostics.find((d) => d.code === 'too-wide')!.hint!, /^The element "[ab]" alone is \d+ px wide\. Put fewer elements side by side, or split the diagram\.$/);
   assert.equal(result.spacing, 0.55);
 });
 

@@ -8,7 +8,7 @@ An [MCP](https://modelcontextprotocol.io) server for [Specitect](https://github.
 |---|---|
 | `guide` | Returns the complete guide to the spec format. The server's instructions tell the agent to call it first |
 | `validate` | Checks a spec (`spec` text or `file` path) and reports every problem with its location, cause and fix |
-| `render` | Draws a valid spec. Writes `output` (`.svg` or `.png`) when given, and returns a PNG of the result so the agent can look at it. Options: `save_spec`, `view`, `theme`, `vars`, `compact`, `max_width`, `preview` |
+| `render` | Draws a valid spec. Writes `output` (`.svg` or `.png`) when given, and returns a PNG of the result so the agent can look at it. Options: `save_spec`, `view`, `theme`, `vars`, `compact`, `max_width`, `fold`, `preview` |
 | `icons` | Lists the icon packs, or finds icon names by words |
 | `theme` | Returns the CSS of a built-in theme to start a theme from |
 

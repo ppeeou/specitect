@@ -329,6 +329,11 @@ export interface LayoutOptions {
   groups?: 'same' | 'cross';
   /** Extra room in px to reserve for the labels of these edges (by index), on top of what a label normally gets. */
   labelRoom?: ReadonlyMap<number, number>;
+  /**
+   * Pairs of siblings (nodes or groups in the same container) of which the second is placed in a
+   * later layer than the first. This is how a row that is too wide is folded into two.
+   */
+  later?: readonly (readonly [string, string])[];
 }
 
 export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistry, options: LayoutOptions = {}): Promise<Layout> {
@@ -548,6 +553,11 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
       from = to;
     });
     pieceCount[i] = n;
+  });
+
+  // An ordering that is not in the spec is an edge that only ELK sees. It is never drawn.
+  (options.later ?? []).forEach(([first, second], i) => {
+    addPiece(cross ? containerOf(first) : ROOT, { id: `later${i}`, sources: [first], targets: [second] });
   });
 
   const flow = (container: string) => ({

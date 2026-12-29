@@ -1,4 +1,5 @@
-export type Severity = 'error' | 'warning';
+/** `info` is not a problem: it says what a choice cost, and `--strict` ignores it. */
+export type Severity = 'error' | 'warning' | 'info';
 
 /**
  * One problem found in a spec or theme.
@@ -21,20 +22,22 @@ export function hasErrors(diagnostics: Diagnostic[]): boolean {
   return diagnostics.some((d) => d.severity === 'error');
 }
 
+const SEVERITIES: Severity[] = ['error', 'warning', 'info'];
+
 export function sortDiagnostics(diagnostics: Diagnostic[]): Diagnostic[] {
   return [...diagnostics].sort(
     (a, b) =>
       (a.line ?? Infinity) - (b.line ?? Infinity) ||
       (a.column ?? Infinity) - (b.column ?? Infinity) ||
-      (a.severity === b.severity ? 0 : a.severity === 'error' ? -1 : 1),
+      SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity),
   );
 }
 
 export function summarize(diagnostics: Diagnostic[]): string {
-  const errors = diagnostics.filter((d) => d.severity === 'error').length;
-  const warnings = diagnostics.length - errors;
+  const count = (severity: Severity) => diagnostics.filter((d) => d.severity === severity).length;
   const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
-  return `${plural(errors, 'error')}, ${plural(warnings, 'warning')}`;
+  const notes = count('info');
+  return `${plural(count('error'), 'error')}, ${plural(count('warning'), 'warning')}${notes ? `, ${plural(notes, 'note')}` : ''}`;
 }
 
 /** Human-readable report. Every entry has a location, a cause and, when known, a fix. */

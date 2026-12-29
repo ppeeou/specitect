@@ -1,0 +1,79 @@
+# 32 nodes in seven groups: more than reads well in one row or one column.
+specitect: 1
+title: Online shop
+direction: down
+groups:
+  - { id: cloud, label: AWS }
+  - { id: edge, label: Edge, parent: cloud }
+  - { id: vpc, label: VPC, kind: network, parent: cloud }
+  - { id: core, label: Services, parent: vpc }
+  - { id: workers, label: Workers, parent: vpc }
+  - { id: stores, label: Data stores, parent: vpc }
+  - { id: ops, label: Operations, parent: cloud }
+nodes:
+  - { id: shopper, label: Shopper }
+  - { id: admin, label: Shop admin }
+  - { id: dns, label: Route 53, icon: aws:route-53, group: edge }
+  - { id: cdn, label: CloudFront, icon: aws:cloudfront, group: edge }
+  - { id: waf, label: WAF, icon: aws:waf, group: edge }
+  - { id: gateway, label: API gateway, icon: aws:api-gateway, group: vpc }
+  - { id: auth, label: Auth service, icon: aws:ecs, group: vpc }
+  - { id: catalog, label: Catalog, icon: aws:ecs, group: core }
+  - { id: cart, label: Cart, icon: aws:ecs, group: core }
+  - { id: checkout, label: Checkout, icon: aws:ecs, group: core }
+  - { id: orders, label: Orders, icon: aws:ecs, group: core }
+  - { id: payments, label: Payments, icon: aws:ecs, group: core }
+  - { id: shipping, label: Shipping, icon: aws:ecs, group: core }
+  - { id: reviews, label: Reviews, icon: aws:ecs, group: core }
+  - { id: pricing, label: Pricing, icon: aws:ecs, group: core }
+  - { id: mailer, label: Mailer, icon: aws:lambda, group: workers }
+  - { id: invoicer, label: Invoicer, icon: aws:lambda, group: workers }
+  - { id: indexer, label: Indexer, icon: aws:lambda, group: workers }
+  - { id: exporter, label: Exporter, icon: aws:lambda, group: workers }
+  - { id: catalog-db, label: Catalog DB, icon: aws:rds, group: stores }
+  - { id: cart-cache, label: Cart cache, icon: aws:elasticache, group: stores }
+  - { id: orders-db, label: Orders DB, icon: aws:rds, group: stores }
+  - { id: queue, label: Event queue, icon: aws:sqs, group: stores }
+  - { id: search, label: Search index, group: stores }
+  - { id: files, label: File store, icon: aws:s3, group: stores }
+  - { id: reviews-db, label: Reviews DB, icon: aws:dynamodb, group: stores }
+  - { id: logs, label: Logs, icon: aws:cloudwatch, group: ops }
+  - { id: traces, label: Traces, group: ops }
+  - { id: alerts, label: Alerts, group: ops }
+  - { id: psp, label: Payment provider }
+  - { id: carrier, label: Carrier API }
+  - { id: email, label: Email provider }
+edges:
+  - { from: shopper, to: dns, label: HTTPS }
+  - { from: dns, to: cdn }
+  - { from: cdn, to: waf }
+  - { from: waf, to: gateway }
+  - { from: admin, to: gateway, label: manage }
+  - { from: gateway, to: auth, label: verify }
+  - { from: gateway, to: catalog }
+  - { from: gateway, to: cart }
+  - { from: gateway, to: checkout }
+  - { from: gateway, to: reviews }
+  - { from: cart, to: pricing, label: price }
+  - { from: catalog, to: catalog-db, label: read, kind: data }
+  - { from: cart, to: cart-cache, label: read/write, kind: data }
+  - { from: checkout, to: orders, label: place order }
+  - { from: checkout, to: payments, label: pay }
+  - { from: orders, to: orders-db, label: save, kind: data }
+  - { from: orders, to: queue, label: order placed, kind: async }
+  - { from: payments, to: psp, label: charge }
+  - { from: shipping, to: carrier, label: book }
+  - { from: queue, to: shipping, kind: async }
+  - { from: queue, to: mailer, kind: async }
+  - { from: queue, to: invoicer, kind: async }
+  - { from: queue, to: indexer, kind: async }
+  - { from: mailer, to: email, label: send }
+  - { from: invoicer, to: files, label: store PDF, kind: data }
+  - { from: indexer, to: search, label: update, kind: data }
+  - { from: catalog, to: search, label: query, kind: data }
+  - { from: exporter, to: files, label: export, kind: data }
+  - { from: orders-db, to: exporter, label: nightly, kind: data }
+  - { from: reviews, to: reviews-db, label: read/write, kind: data }
+  - { from: gateway, to: logs, kind: async }
+  - { from: gateway, to: traces, kind: async }
+  - { from: logs, to: alerts }

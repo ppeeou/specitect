@@ -24,6 +24,7 @@ for (const { name } of examples) example.append(new Option(name, name));
 
 let last: RenderResult | undefined;
 let run = 0;
+let drawing: AbortController | undefined;
 
 /** Put the caret on a line of the spec, for a problem that was clicked. */
 function goTo(line: number, column: number) {
@@ -56,9 +57,10 @@ function showProblems(diagnostics: Diagnostic[]) {
     }),
   );
   const errors = diagnostics.filter((d) => d.severity === 'error').length;
-  const warnings = diagnostics.length - errors;
+  const warnings = diagnostics.filter((d) => d.severity === 'warning').length;
+  const notes = diagnostics.length - errors - warnings;
   summary.className = errors ? 'bad' : '';
-  summary.textContent = diagnostics.length === 0 ? 'No problems.' : `${errors} error${errors === 1 ? '' : 's'}, ${warnings} warning${warnings === 1 ? '' : 's'}.`;
+  summary.textContent = diagnostics.length === 0 ? 'No problems.' : `${errors} error${errors === 1 ? '' : 's'}, ${warnings} warning${warnings === 1 ? '' : 's'}${notes ? `, ${notes} note${notes === 1 ? '' : 's'}` : ''}.`;
 }
 
 /** The views of the spec in the View menu, keeping the choice when it still exists. */
@@ -71,6 +73,9 @@ function showViews(ids: string[]) {
 
 async function update() {
   const mine = ++run;
+  // Fitting a large diagram to a width takes seconds, so work for an older text is stopped.
+  drawing?.abort();
+  drawing = new AbortController();
   saveState();
   const parsed = parse(source.value, { icons });
   showViews(parsed.spec?.views.map((v) => v.id) ?? []);
@@ -81,9 +86,11 @@ async function update() {
     return;
   }
   const limit = Number(maxWidth.value);
+  if (limit > 0) status.textContent = 'Drawing...';
   try {
     const result = await render(parsed.spec, {
       icons,
+      signal: drawing.signal,
       theme: [theme.value, css.value].filter((layer) => layer.trim() !== ''),
       ...(compact.checked ? { compact: true } : {}),
       ...(limit > 0 ? { maxWidth: limit } : {}),
@@ -95,7 +102,7 @@ async function update() {
     canvas.classList.remove('stale');
     document.body.classList.toggle('dark-preview', theme.value === 'dark');
     showProblems([...parsed.diagnostics, ...result.diagnostics]);
-    const arrangement = [result.direction, result.compact ? 'compact' : '', result.spacing !== 1 ? `spacing ${Math.round(result.spacing * 100)}%` : ''].filter(Boolean).join(', ');
+    const arrangement = [result.direction, result.compact ? 'compact' : '', result.spacing !== 1 ? `spacing ${Math.round(result.spacing * 100)}%` : '', result.folded ? 'rows folded' : ''].filter(Boolean).join(', ');
     status.textContent = `${result.width} x ${result.height} px, ${result.layout.nodes.length} nodes, ${result.layout.groups.length} groups, ${result.layout.edges.length} edges (${arrangement})`;
   } catch (error) {
     if (mine !== run) return;

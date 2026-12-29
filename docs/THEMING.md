@@ -57,7 +57,8 @@ Notes:
 | `--scale 2` | Double pixel size only. The canvas remains the same |
 | `--fluid` | Remove fixed size to fit container width |
 | `--compact` | The top level keeps the direction of the diagram and the inside of every group runs across it. Narrower and taller; two regions stand side by side with each one running top-down |
-| `--max-width 1200` | If the diagram is wider than this, other arrangements are tried and the first that fits is used: compact, the other direction, the other direction compact, then all of these again with the spacing (`--sp-gap`, `--sp-layer-gap`, `--sp-group-padding`, `--sp-canvas-padding`) at 75% and at 55%. Text, icons and node padding keep their size. If none fits, the narrowest is used and a `too-wide` warning names the row of elements that makes it wide |
+| `--max-width 1200` | If the diagram is wider than this, other arrangements are tried and the first that fits is used: compact, the other direction, the other direction compact, then all of these again with the spacing (`--sp-gap`, `--sp-layer-gap`, `--sp-group-padding`, `--sp-canvas-padding`) at 75% and at 55%. Text, icons and node padding keep their size. If that is not enough, the widest rows are folded into two at the tighter spacing, which makes the diagram taller and takes a few seconds for 20 nodes and more. A `rows-folded` note gives the size with and without folding. If nothing fits, the narrowest unfolded diagram is used and a `too-wide` warning names the row of elements that makes it wide and the width that folding could reach |
+| `--no-fold` | With `--max-width`: rows are never folded, so the diagram stays flatter, is drawn faster and may stay too wide. In the library `fold: false` |
 | `size: sm \| md \| lg` in spec | Relative size of individual nodes |
 | Size variables | Change font, icons, spacing, and recalculate layout |
 

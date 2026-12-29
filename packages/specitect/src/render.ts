@@ -26,10 +26,16 @@ export interface RenderOptions {
   /**
    * Widest acceptable diagram, in px. If the diagram is wider, other arrangements are tried
    * in this order and the first that fits is used: compact, the other direction, the other
-   * direction compact; then all of them again with the spacing tightened to 75% and to 55%.
-   * If none fits, the narrowest is used and a warning says what makes it wide.
+   * direction compact; then all of them again with the spacing tightened to 75% and to 55%;
+   * then with the widest rows folded into two, which makes the diagram taller.
+   * If none fits, the narrowest unfolded one is used and a warning says what makes it wide and
+   * how far folding would get. A folded diagram comes with a `rows-folded` note on its cost.
    */
   maxWidth?: number;
+  /** `false`: never fold wide rows to meet `maxWidth`. The diagram stays flatter and may stay too wide. Default true. */
+  fold?: boolean;
+  /** Stops the work when aborted, by rejecting with the signal's reason. For editors that draw again on every change. */
+  signal?: AbortSignal;
   /** Multiplies the pixel size of the output. The viewBox, and so the drawing, is unchanged. */
   scale?: number;
   /** Omit the fixed pixel size so the SVG fills its container. */
@@ -49,6 +55,8 @@ export interface RenderResult {
   compact: boolean;
   /** 1, or the factor by which `maxWidth` tightened the theme's spacing. */
   spacing: number;
+  /** Whether rows were folded into two to meet `maxWidth`. */
+  folded: boolean;
   layout: Layout;
   /** Theme problems, layout problems such as a label with no free spot, and spec warnings when a plain object was passed. */
   diagnostics: Diagnostic[];
@@ -330,6 +338,114 @@ function widthReason(layout: Layout): string {
   return reason;
 }
 
+/** Pairs of siblings of which the second goes in a later layer. See `LayoutOptions.later`. */
+type Later = readonly (readonly [string, string])[];
+
+interface Arranged {
+  spec: Spec;
+  layout: Layout;
+  compact: boolean;
+  spacing: number;
+  later: Later;
+}
+
+type Arrange = (direction: Spec['direction'], crossed: boolean, spacing?: number, labelRoom?: ReadonlyMap<number, number>, later?: Later) => Promise<Arranged>;
+
+/** Spacing factors at which rows are folded. At the theme's own spacing a folded diagram gets very tall. */
+const FOLD_SPACING = [0.75, 0.55];
+/** How many rows are looked at in each round, widest first, and how many layouts are tried per spacing. */
+const FOLD_ROWS = 3;
+const FOLD_BUDGET = 120;
+/** What a px of height counts against a px of width: enough to prefer a fold that does not send lines far around. */
+const FOLD_HEIGHT_WEIGHT = 0.1;
+
+/**
+ * Ways to fold a row of siblings into two. Only containers that flow top-down have rows that
+ * folding makes narrower. A row is what one horizontal line passes through, so no two elements
+ * of it are joined by a path (the later one would be further down), and an ordering between
+ * them cannot close a cycle.
+ */
+function foldsOf({ spec, layout, compact }: Arranged): Later[] {
+  const connected = new Set(spec.edges.flatMap((e) => [e.from, e.to]));
+  const rows: { items: { id: string; x: number; width: number }[]; width: number }[] = [];
+  for (const container of [undefined, ...layout.groups.map((g) => g.group.id)]) {
+    const flowsDown = (spec.direction === 'down') !== (compact && container !== undefined);
+    if (!flowsDown) continue;
+    const items = [
+      ...layout.groups.filter((g) => g.group.parent === container).map((g) => ({ id: g.group.id, x: g.x, y: g.y, width: g.width, height: g.height })),
+      // Unconnected top-level nodes are placed below the diagram, not by ELK.
+      ...layout.nodes.filter((n) => n.node.group === container && (container !== undefined || connected.has(n.node.id))).map((n) => ({ id: n.node.id, x: n.x, y: n.y, width: n.width, height: n.height })),
+    ];
+    const seen = new Set<string>();
+    for (const item of items) {
+      const line = item.y + item.height / 2;
+      const row = items.filter((other) => other.y <= line && line <= other.y + other.height).sort((a, b) => a.x - b.x);
+      const key = row.map((r) => r.id).join(' ');
+      if (row.length < 2 || seen.has(key)) continue;
+      seen.add(key);
+      const last = row[row.length - 1]!;
+      rows.push({ items: row, width: last.x + last.width - row[0]!.x });
+    }
+  }
+  return rows
+    .sort((a, b) => b.width - a.width)
+    .slice(0, FOLD_ROWS)
+    .flatMap(({ items }) => {
+      const half = Math.ceil(items.length / 2);
+      const moves = [
+        // Every other element: the lines to the second row pass between those of the first.
+        items.filter((_, i) => i % 2 === 1),
+        items.filter((_, i) => i % 2 === 0),
+        items.slice(half),
+        items.slice(0, half),
+        ...(items.length > 2 ? items.map((item) => [item]) : []),
+      ];
+      return moves.map((move): Later => {
+        const stay = items.filter((item) => !move.includes(item));
+        const center = (item: { x: number; width: number }) => item.x + item.width / 2;
+        return move.map((item) => [stay.reduce((a, b) => (Math.abs(center(b) - center(item)) < Math.abs(center(a) - center(item)) ? b : a)).id, item.id] as const);
+      });
+    });
+}
+
+/**
+ * Fold the widest rows, one after the other, until the diagram fits. ELK has no working way to
+ * limit the width of a layer when groups are nested, but it keeps an order given as an edge.
+ * Of the folds of a round that fit, the flattest diagram is taken; if none fits,
+ * the narrowest, with a little weight on the height.
+ */
+async function foldToFit(start: Arranged, limit: number, arrangements: [Spec['direction'], boolean][], arrange: Arrange): Promise<Arranged> {
+  const cost = (layout: Layout) => layout.width + FOLD_HEIGHT_WEIGHT * layout.height;
+  const better = (a: Layout, b: Layout): boolean => {
+    const [aFits, bFits] = [a.width <= limit, b.width <= limit];
+    if (aFits !== bFits) return aFits;
+    return aFits ? a.height < b.height : cost(a) < cost(b);
+  };
+  let narrowest = start;
+  for (const spacing of FOLD_SPACING) {
+    let best: Arranged | undefined;
+    // The narrowest arrangement first: it needs the fewest folds, and the budget is shared.
+    const starts = await Promise.all(arrangements.map(([direction, crossed]) => arrange(direction, crossed, spacing)));
+    let budget = FOLD_BUDGET;
+    for (let current of starts.sort((a, b) => a.layout.width - b.layout.width)) {
+      while (current.layout.width > limit && budget > 0) {
+        let next = current;
+        for (const fold of foldsOf(current)) {
+          if (budget-- <= 0) break;
+          const candidate = await arrange(current.spec.direction, current.compact, spacing, undefined, [...current.later, ...fold]);
+          if (candidate.layout.width < current.layout.width && (next === current || better(candidate.layout, next.layout))) next = candidate;
+        }
+        if (next === current) break;
+        current = next;
+      }
+      if (current.layout.width < narrowest.layout.width) narrowest = current;
+      if (current.layout.width <= limit && (!best || current.layout.height < best.layout.height)) best = current;
+    }
+    if (best) return best;
+  }
+  return narrowest;
+}
+
 /** How often a layout is repeated with more room for labels that cover something, and how much is added each time. */
 const LABEL_ROOM_ATTEMPTS = 4;
 const LABEL_ROOM_STEP = 16;
@@ -368,12 +484,15 @@ export async function render(input: Spec | SpecInput, options: RenderOptions = {
     spec = viewed.spec;
   }
   let compact = options.compact === true;
-  const arrange = (direction: Spec['direction'], crossed: boolean, spacing = 1, labelRoom?: ReadonlyMap<number, number>) => {
+  const arrange: Arrange = async (direction, crossed, spacing = 1, labelRoom, later = []) => {
+    options.signal?.throwIfAborted();
     const arranged: Spec = direction === spec.direction ? spec : { ...spec, direction };
-    return computeLayout(arranged, tighten(theme, spacing), icons, { groups: crossed ? 'cross' : 'same', ...(labelRoom ? { labelRoom } : {}) }).then((layout) => ({ spec: arranged, layout, compact: crossed, spacing }));
+    return computeLayout(arranged, tighten(theme, spacing), icons, { groups: crossed ? 'cross' : 'same', later, ...(labelRoom ? { labelRoom } : {}) }).then((layout) => ({ spec: arranged, layout, compact: crossed, spacing, later }));
   };
   let chosen = await arrange(spec.direction, compact);
   const limit = options.maxWidth;
+  /** The size the diagram would have without folded rows, when they were folded. */
+  let unfolded: string | undefined;
   if (limit !== undefined && chosen.layout.width > limit) {
     const other = spec.direction === 'right' ? 'down' : 'right';
     const hasGroups = spec.groups.length > 0;
@@ -394,12 +513,21 @@ export async function render(input: Spec | SpecInput, options: RenderOptions = {
     }
     chosen = narrowest;
     if (chosen.layout.width > limit) {
-      diagnostics.push({
-        severity: 'warning',
-        code: 'too-wide',
-        message: `The diagram is ${chosen.layout.width} px wide in its narrowest arrangement, more than the ${limit} px asked for.`,
-        hint: `${widthReason(chosen.layout)} Put fewer elements side by side, or split the diagram.`,
-      });
+      const size = ({ layout }: Arranged) => `${layout.width} x ${layout.height} px`;
+      const folded = options.fold === false ? narrowest : await foldToFit(narrowest, limit, arrangements, arrange);
+      if (folded.layout.width <= limit) {
+        chosen = folded;
+        unfolded = size(narrowest);
+      } else {
+        // Folding makes a diagram taller. That is only worth it when it then fits.
+        const reachable = folded.layout.width < narrowest.layout.width ? ` Folding wide rows does not reach ${limit} px either, so it was not done: --max-width ${folded.layout.width} would give ${size(folded)}.` : '';
+        diagnostics.push({
+          severity: 'warning',
+          code: 'too-wide',
+          message: `The diagram is ${chosen.layout.width} px wide in its narrowest arrangement, more than the ${limit} px asked for.`,
+          hint: `${widthReason(chosen.layout)} Put fewer elements side by side, or split the diagram.${reachable}`,
+        });
+      }
     }
   }
   if (options.compact === true && limit === undefined && spec.groups.length > 0) {
@@ -420,7 +548,7 @@ export async function render(input: Spec | SpecInput, options: RenderOptions = {
   let current = chosen;
   for (let attempt = 0; attempt < LABEL_ROOM_ATTEMPTS && chosen.layout.diagnostics.length > 0; attempt++) {
     for (const index of coveringLabels(current.layout)) labelRoom.set(index, (labelRoom.get(index) ?? 0) + LABEL_ROOM_STEP);
-    current = await arrange(chosen.spec.direction, chosen.compact, chosen.spacing, new Map(labelRoom));
+    current = await arrange(chosen.spec.direction, chosen.compact, chosen.spacing, new Map(labelRoom), chosen.later);
     const fits = limit === undefined || current.layout.width <= Math.max(limit, chosen.layout.width);
     if (fits && current.layout.diagnostics.length < chosen.layout.diagnostics.length) chosen = current;
     if (current.layout.diagnostics.length === 0) break;
@@ -429,6 +557,14 @@ export async function render(input: Spec | SpecInput, options: RenderOptions = {
   const layout = chosen.layout;
   spec = chosen.spec;
   compact = chosen.compact;
+  if (unfolded !== undefined) {
+    diagnostics.push({
+      severity: 'info',
+      code: 'rows-folded',
+      message: `Wide rows were folded into two to fit ${limit} px. The diagram is ${layout.width} x ${layout.height} px; without folding it is ${unfolded}.`,
+      hint: 'If it is too tall or lines run far around, give --max-width a larger value, turn folding off with --no-fold, or split the diagram.',
+    });
+  }
   diagnostics.push(...layout.diagnostics);
-  return { svg: toSvg(spec, layout, tighten(theme, chosen.spacing), options), width: layout.width, height: layout.height, direction: spec.direction, compact, spacing: chosen.spacing, layout, diagnostics };
+  return { svg: toSvg(spec, layout, tighten(theme, chosen.spacing), options), width: layout.width, height: layout.height, direction: spec.direction, compact, spacing: chosen.spacing, folded: chosen.later.length > 0, layout, diagnostics };
 }

@@ -29,9 +29,10 @@ Add \`--json\` to any command for machine-readable output.`,
 - \`specitect render <file> --set sp-font-size=16px\` changes one variable.
 - \`specitect render <file> --compact\` keeps the top level in the direction of the diagram and
   lays the inside of every group out across it: narrower and taller, good for nested groups.
-- \`specitect render <file> --max-width 1200\` tries compact, the other direction and then
-  tighter spacing when the diagram is wider than that. If nothing fits, the warning names the
-  row of elements that makes it wide: split the diagram there.
+- \`specitect render <file> --max-width 1200\` tries compact, the other direction,
+  tighter spacing and folding wide rows when the diagram is wider than that. Folding makes it
+  taller; \`--no-fold\` turns that off. If nothing fits, the warning names the row of elements
+  that makes it wide: split the diagram there.
 - \`specitect theme\` prints the base theme with every variable, as a starting point.`,
   },
   mcp: {
@@ -56,9 +57,9 @@ The query \`generic:\` lists a whole pack.`,
 - \`vars: {"--sp-font-size": "16px"}\` changes one variable.
 - \`compact: true\` keeps the top level in the direction of the diagram and lays the inside of
   every group out across it: narrower and taller, good for nested groups.
-- \`max_width: 1200\` tries compact, the other direction and then tighter spacing when the
-  diagram is wider than that. If nothing fits, the warning names the row of elements that
-  makes it wide: split the diagram there.
+- \`max_width: 1200\` tries compact, the other direction, tighter spacing and folding wide rows
+  when the diagram is wider than that. Folding makes it taller; \`fold: false\` turns that off.
+  If nothing fits, the warning names the row of elements that makes it wide: split the diagram there.
 
 The \`theme\` tool returns the base theme with every variable, as a starting point.`,
   },
