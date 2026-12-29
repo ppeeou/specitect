@@ -27,7 +27,9 @@ Publishing needs the project owner. A published version cannot be replaced, and 
    pnpm -r publish
    ```
 
-   npm may hold a release for approval, as it did with 0.1.0: `latest` is then `0.0.0-stage` for a new package. Approve every package under "Staged Packages" on npmjs.com. It can take a few minutes until all five show the new version.
+   npm may hold a release for approval, as it did with 0.1.0: `latest` is then `0.0.0-stage` for a new package. Approve every package under "Staged Packages" on npmjs.com.
+
+   The command is done when it has printed `Published package` for all five; it waits for the authentication in the browser before the first. It can then take five minutes until all five show the new version, one after the other. `npm view <package> version` shows it.
 
 6. Tag and push: `git tag -a v<version> <published commit> -m v<version> && git push origin v<version>`.
 7. Try it from the registry in an empty folder: `npx -y specitect@latest --version`.
