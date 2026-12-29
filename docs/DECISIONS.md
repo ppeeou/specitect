@@ -61,11 +61,10 @@ Dependencies: `elkjs` 0.12.2 (EPL-2.0 OR GPL-3.0-or-later), `yaml` 2.9.1 (ISC), 
 - npm, PyPI, GitHub account: all unused. No other GitHub repository with this name.
 - `specitect.com`, `specitect.dev`: no registration found. `.io`: not determined.
 - Trademark registries: **not checked**. A web search on 2026-12-28 found no product, company or trademark called "Specitect". It is not a search of the registries (USPTO, EUIPO, KIPRIS, WIPO), which someone has to do by hand. One similar name in software turned up: SpeciTec SA (Geneva), private banking software, which claims "SpeciTec" as a trademark.
-- The name has not been reserved on npm or PyPI. The five npm names were still free on 2026-12-29. Check again right before publishing.
+- The five npm names and the npm organization `specitect` belong to the project since 2026-12-29. The name has not been reserved on PyPI.
 - The JSON Schema `$id` in `schema.ts` is under the GitHub repository. It is a name, not a page. It used `specitect.dev` before, a domain the project does not own (changed 2026-12-28).
 
 ## Open
 
-- When to publish to npm. Needs the project owner's approval.
 - ~~The copyright holder named in LICENSE.~~ Decided 2026-12-29: it stays "Specitect contributors".
 - Whether `role` should also drive anything besides icons, for example default styling per role.

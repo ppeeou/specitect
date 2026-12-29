@@ -2,12 +2,12 @@
 
 A library and CLI that draws system architecture diagrams from a spec with a fixed grammar. Start here.
 
-## Current state (2026-12-28)
+## Current state (2026-12-29)
 
 - Works: spec parsing and validation, layout (normal and compact), views, markers, SVG and PNG output, CSS themes, AWS, Kubernetes and generic icon packs, CLI, MCP server, browser editor, guide for LLMs
 - Checked: 196 tests, type check and build pass. The guide, error messages and MCP server were tried with real LLMs from three vendors ([docs/EVAL.md](docs/EVAL.md))
 - Public at https://github.com/ppeeou/specitect. CI runs on pushes to `main` and on pull requests
-- Not there yet: npm release (0.1.0 is prepared, see [docs/RELEASING.md](docs/RELEASING.md)). What is left needs the project owner; see the roadmap
+- On npm since 2026-12-29: 0.1.0 of the five public packages. How to release: [docs/RELEASING.md](docs/RELEASING.md)
 - Next: [docs/ROADMAP.md](docs/ROADMAP.md)
 
 ## Commands

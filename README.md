@@ -45,7 +45,18 @@ edges:
 
 ## Getting Started
 
-It's not yet published to npm. Run it from the repository. Node 22.18 or higher and pnpm are required.
+Node 20 or later.
+
+```sh
+npm install --save-dev specitect @specitect/icons-aws @specitect/icons-k8s @specitect/icons-generic
+npm install --save-dev @resvg/resvg-js   # only for PNG output
+npx specitect guide                      # how to write specs
+npx specitect render app.specitect.yaml  # app.svg
+```
+
+The icon packs are optional: install the ones you need.
+
+To run it from this repository instead, Node 22.18 or later and pnpm are required:
 
 ```sh
 pnpm install
