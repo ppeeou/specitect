@@ -2,7 +2,9 @@
 
 All packages share one version. Until 1.0 a minor version may change the spec format, theme variables or class names; such changes are listed here.
 
-## Unreleased
+## 0.2.1 (2026-12-29)
+
+The spec format, theme variables and class names are unchanged. Diagrams that are not compact are drawn as before.
 
 - Compact layouts (`--compact`, or chosen by `--max-width`): lines that cross a group border take the short way, from any side of a node, instead of following the flow inside the group first. Elements stay where they are; lines and their labels move.
 

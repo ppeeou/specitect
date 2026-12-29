@@ -1,6 +1,6 @@
 {
   "name": "specitect",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Write the spec. Get the architecture. Renders system architecture diagrams from a fixed-grammar spec.",
   "license": "MIT",
   "keywords": [
