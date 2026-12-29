@@ -1,6 +1,6 @@
 {
   "name": "@specitect/mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server for Specitect: lets an agent read the guide, validate a spec, render a diagram and look at it.",
   "license": "MIT",
   "keywords": [
