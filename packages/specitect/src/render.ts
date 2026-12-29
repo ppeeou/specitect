@@ -2,7 +2,7 @@ import { formatDiagnostics } from './diagnostics.ts';
 import type { Diagnostic } from './diagnostics.ts';
 import { toRegistry } from './icons.ts';
 import type { IconPack, IconRegistry } from './icons.ts';
-import { computeLayout } from './layout.ts';
+import { computeLayout, crossedNames } from './layout.ts';
 import type { Layout, PlacedIcon, Point, TextBlock } from './layout.ts';
 import { isValidated, parse } from './parse.ts';
 import { applyView } from './views.ts';
@@ -349,7 +349,13 @@ interface Arranged {
   later: Later;
 }
 
-type Arrange = (direction: Spec['direction'], crossed: boolean, spacing?: number, labelRoom?: ReadonlyMap<number, number>, later?: Later) => Promise<Arranged>;
+/** Extra room for what a line or a node covers. See `LayoutOptions`. */
+interface Room {
+  labelRoom: Map<number, number>;
+  groupWidth: Map<string, number>;
+}
+
+type Arrange = (direction: Spec['direction'], crossed: boolean, spacing?: number, room?: Room, later?: Later) => Promise<Arranged>;
 
 /** Spacing factors at which rows are folded. At the theme's own spacing a folded diagram gets very tall. */
 const FOLD_SPACING = [0.75, 0.55];
@@ -446,8 +452,8 @@ async function foldToFit(start: Arranged, limit: number, arrangements: [Spec['di
   return narrowest;
 }
 
-/** How often a layout is repeated with more room for labels that cover something, and how much is added each time. */
-const LABEL_ROOM_ATTEMPTS = 4;
+/** How often a layout is repeated with more room where something is covered, and how much a label gets each time. */
+const ROOM_ATTEMPTS = 4;
 const LABEL_ROOM_STEP = 16;
 
 /** Indexes of the edges whose label found no free spot. */
@@ -484,10 +490,10 @@ export async function render(input: Spec | SpecInput, options: RenderOptions = {
     spec = viewed.spec;
   }
   let compact = options.compact === true;
-  const arrange: Arrange = async (direction, crossed, spacing = 1, labelRoom, later = []) => {
+  const arrange: Arrange = async (direction, crossed, spacing = 1, room, later = []) => {
     options.signal?.throwIfAborted();
     const arranged: Spec = direction === spec.direction ? spec : { ...spec, direction };
-    return computeLayout(arranged, tighten(theme, spacing), icons, { groups: crossed ? 'cross' : 'same', later, ...(labelRoom ? { labelRoom } : {}) }).then((layout) => ({ spec: arranged, layout, compact: crossed, spacing, later }));
+    return computeLayout(arranged, tighten(theme, spacing), icons, { groups: crossed ? 'cross' : 'same', later, ...room }).then((layout) => ({ spec: arranged, layout, compact: crossed, spacing, later }));
   };
   let chosen = await arrange(spec.direction, compact);
   const limit = options.maxWidth;
@@ -520,7 +526,7 @@ export async function render(input: Spec | SpecInput, options: RenderOptions = {
         unfolded = size(narrowest);
       } else {
         // Folding makes a diagram taller. That is only worth it when it then fits.
-        const reachable = folded.layout.width < narrowest.layout.width ? ` Folding wide rows does not reach ${limit} px either, so it was not done: --max-width ${folded.layout.width} would give ${size(folded)}.` : '';
+        const reachable = folded.layout.width < narrowest.layout.width ? ` Folding wide rows does not reach ${limit} px either, so it was not done: --max-width ${folded.layout.width} would give about ${size(folded)}.` : '';
         diagnostics.push({
           severity: 'warning',
           code: 'too-wide',
@@ -542,16 +548,24 @@ export async function render(input: Spec | SpecInput, options: RenderOptions = {
       });
     }
   }
-  // A label without a free spot gets more room, and the diagram is laid out again. Shortening the
-  // label does not help its author: ELK then narrows the gap by the same amount.
-  const labelRoom = new Map<number, number>();
+  // A label without a free spot gets more room, a group whose name is crossed by a line gets wider,
+  // and the diagram is laid out again. Shortening the label does not help its author: ELK then
+  // narrows the gap by the same amount.
+  const room: Room = { labelRoom: new Map(), groupWidth: new Map() };
+  const flaws = (layout: Layout) => ({ labels: layout.diagnostics.length, names: crossedNames(layout) });
   let current = chosen;
-  for (let attempt = 0; attempt < LABEL_ROOM_ATTEMPTS && chosen.layout.diagnostics.length > 0; attempt++) {
-    for (const index of coveringLabels(current.layout)) labelRoom.set(index, (labelRoom.get(index) ?? 0) + LABEL_ROOM_STEP);
-    current = await arrange(chosen.spec.direction, chosen.compact, chosen.spacing, new Map(labelRoom), chosen.later);
+  let found = flaws(current.layout);
+  let fewest = found;
+  for (let attempt = 0; attempt < ROOM_ATTEMPTS && (found.labels > 0 || found.names.size > 0); attempt++) {
+    for (const index of coveringLabels(current.layout)) room.labelRoom.set(index, (room.labelRoom.get(index) ?? 0) + LABEL_ROOM_STEP);
+    for (const [id, width] of found.names) room.groupWidth.set(id, Math.max(width, room.groupWidth.get(id) ?? 0));
+    current = await arrange(chosen.spec.direction, chosen.compact, chosen.spacing, room, chosen.later);
+    found = flaws(current.layout);
     const fits = limit === undefined || current.layout.width <= Math.max(limit, chosen.layout.width);
-    if (fits && current.layout.diagnostics.length < chosen.layout.diagnostics.length) chosen = current;
-    if (current.layout.diagnostics.length === 0) break;
+    if (fits && (found.labels < fewest.labels || (found.labels === fewest.labels && found.names.size < fewest.names.size))) {
+      chosen = current;
+      fewest = found;
+    }
   }
 
   const layout = chosen.layout;
@@ -561,7 +575,7 @@ export async function render(input: Spec | SpecInput, options: RenderOptions = {
     diagnostics.push({
       severity: 'info',
       code: 'rows-folded',
-      message: `Wide rows were folded into two to fit ${limit} px. The diagram is ${layout.width} x ${layout.height} px; without folding it is ${unfolded}.`,
+      message: `Wide rows were folded into two to fit ${limit} px. The diagram is ${layout.width} x ${layout.height} px; without folding it is about ${unfolded}.`,
       hint: 'If it is too tall or lines run far around, give --max-width a larger value, turn folding off with --no-fold, or split the diagram.',
     });
   }

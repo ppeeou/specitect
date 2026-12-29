@@ -24,12 +24,12 @@ Verified: every example renders in four themes without overlap or overflow, with
 ### Layout quality
 - [x] Compact layout (`--compact`): the inside of every group runs across the flow, and `--max-width` tries it
 - [x] `--max-width` folds rows that are too wide into two, inside groups too (2026-12-29). Two test specs of 20 and 32 nodes with nested groups, 1238 and 1218 px at best before, now fit 1000 px
+- [x] A group whose name is crossed by a line, with no free part beside it, is widened until the name fits (2026-12-29)
 - [x] Compact is wider, not narrower, for diagrams with few groups and many edges between them. `--max-width` skips it then, and `--compact` on its own warns (`compact-wider`)
 
 Open, each tried and not solved. What was tried is in ARCHITECTURE.md, "What did not work":
 - [ ] In compact layouts an edge leaves a group on the side that faces the outer flow, which adds a detour inside the group
 - [ ] Large diagrams (30 nodes and more) are tall: 32 nodes are 1188 x 2520 at best. Folding rows makes a diagram narrower, not flatter. It needs a long chain of layers wrapped into columns, or a limit on the height
-- [ ] In a group barely wider than its title, a line that enters from above passes behind the title. In wider groups the title moves out of the way (2026-12-28). Solving the rest needs wider groups, so a layout change
 
 ### Expressiveness
 - [x] Text that is visible in an image (`sublabel`), replica counts (`count`), a numbered flow (`step`), edges in both directions (`bidirectional`), edges that end at a group

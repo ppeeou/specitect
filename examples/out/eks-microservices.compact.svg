@@ -118,7 +118,7 @@
 <rect class="sp-group-box" x="200" y="166.5" width="711" height="966" rx="12"/>
 </g>
 <g class="sp-group" data-id="public-subnet" data-kind="zone" data-depth="2">
-<rect class="sp-group-box" x="291.5" y="204.5" width="144" height="157" rx="12"/>
+<rect class="sp-group-box" x="291.5" y="204.5" width="190" height="157" rx="12"/>
 </g>
 <g class="sp-group" data-id="private-subnet" data-kind="zone" data-depth="2">
 <rect class="sp-group-box" x="220" y="458.5" width="671" height="654" rx="12"/>
@@ -186,8 +186,8 @@
 <text class="sp-group-label" font-size="13" text-anchor="start" x="220" y="189.83">VPC</text>
 </g>
 <g class="sp-group" data-id="public-subnet" data-kind="zone" data-depth="2">
-<rect class="sp-group-label-bg" x="307.5" y="212.5" width="93.72" height="21.55" rx="3"/>
-<text class="sp-group-label" font-size="13" text-anchor="start" x="311.5" y="227.83">Public subnet</text>
+<rect class="sp-group-label-bg" x="371.5" y="212.5" width="93.72" height="21.55" rx="3"/>
+<text class="sp-group-label" font-size="13" text-anchor="start" x="375.5" y="227.83">Public subnet</text>
 </g>
 <g class="sp-group" data-id="private-subnet" data-kind="zone" data-depth="2">
 <rect class="sp-group-label-bg" x="236" y="466.5" width="99.73" height="21.55" rx="3"/>

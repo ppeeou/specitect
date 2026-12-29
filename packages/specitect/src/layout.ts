@@ -319,6 +319,41 @@ function snapToLine(box: Box, points: Point[]): Box {
 
 const shift = <T extends Point>(item: T, dx: number, dy: number): T => ({ ...item, x: round(item.x + dx), y: round(item.y + dy) });
 
+/** Space between a line and the name of a group beside it. */
+const NAME_GAP = 8;
+
+/** What lies on the strip along the top of a group that holds its name, and whether the name fits at an x. */
+function nameStrip(group: GroupLayout, edges: EdgeLayout[]): { taken: Box[]; free: (x: number) => boolean } {
+  const { header } = group;
+  const strip: Box = { x: group.x, y: header.y, width: group.width, height: header.height };
+  const taken: Box[] = [];
+  for (const { points, label } of edges) {
+    if (label && overlaps(label.box, strip)) taken.push(label.box);
+    for (let i = 0; i < points.length - 1; i++) {
+      const [p, q] = [points[i]!, points[i + 1]!];
+      if (segmentCrosses(p, q, strip)) taken.push({ x: Math.min(p.x, q.x), y: Math.min(p.y, q.y), width: Math.abs(p.x - q.x), height: Math.abs(p.y - q.y) });
+    }
+  }
+  return { taken, free: (x) => !taken.some((box) => overlaps({ ...header, x }, box, 2)) };
+}
+
+/**
+ * The groups whose name is crossed by a line because no part of the strip is long enough, each
+ * with the width that would leave room for the name to the right of the last line.
+ */
+export function crossedNames(layout: Layout): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const group of layout.groups) {
+    const { header } = group;
+    const { taken, free } = nameStrip(group, layout.edges);
+    if (free(header.x)) continue;
+    const last = Math.max(...taken.map((box) => box.x + box.width));
+    // The name has not moved, so its distance from the left border is the inset of the group.
+    out.set(group.group.id, Math.ceil(last - group.x + NAME_GAP + header.width + (header.x - group.x)));
+  }
+  return out;
+}
+
 /** Compute positions for every element. Sizes come from the theme, never from the spec. */
 export interface LayoutOptions {
   /**
@@ -329,6 +364,8 @@ export interface LayoutOptions {
   groups?: 'same' | 'cross';
   /** Extra room in px to reserve for the labels of these edges (by index), on top of what a label normally gets. */
   labelRoom?: ReadonlyMap<number, number>;
+  /** Smallest width in px of these groups (by id), when more than their content needs. */
+  groupWidth?: ReadonlyMap<string, number>;
   /**
    * Pairs of siblings (nodes or groups in the same container) of which the second is placed in a
    * later layer than the first. This is how a row that is too wide is folded into two.
@@ -580,10 +617,12 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
     const group = measuredGroups.get(id)!;
     const kids = children.get(id) ?? [];
     if (kids.length === 0) return { id, width: group.width, height: group.height };
+    const minWidth = Math.max(group.width, options.groupWidth?.get(id) ?? 0);
     const frame = {
       'elk.padding': `[top=${group.top},left=${t.groupPadding},bottom=${t.groupPadding},right=${t.groupPadding}]`,
       'elk.nodeSize.constraints': 'MINIMUM_SIZE',
-      'elk.nodeSize.minimum': `(${group.width},${group.height})`,
+      // With INCLUDE_CHILDREN and a top-down flow ELK reads the two sizes the other way round.
+      'elk.nodeSize.minimum': !cross && mainDown ? `(${group.height},${minWidth})` : `(${minWidth},${group.height})`,
     };
     if (!cross) return { id, layoutOptions: { ...spacing, ...frame }, children: kids.map(toElk) };
     return {
@@ -815,20 +854,11 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
   // name on the left, the name moves right to the first free part of the strip, if there is one.
   for (const group of groups) {
     const { header } = group;
-    const inset = header.x - group.x;
-    const strip: Box = { x: group.x, y: header.y, width: group.width, height: header.height };
-    const taken: Box[] = [];
-    for (const { points, label } of edges) {
-      if (label && overlaps(label.box, strip)) taken.push(label.box);
-      for (let i = 0; i < points.length - 1; i++) {
-        const [p, q] = [points[i]!, points[i + 1]!];
-        if (segmentCrosses(p, q, strip)) taken.push({ x: Math.min(p.x, q.x), y: Math.min(p.y, q.y), width: Math.abs(p.x - q.x), height: Math.abs(p.y - q.y) });
-      }
-    }
-    const free = (x: number) => !taken.some((box) => overlaps({ ...header, x }, box, 2));
+    const { taken, free } = nameStrip(group, edges);
     if (free(header.x)) continue;
+    const inset = header.x - group.x;
     const x = taken
-      .map((box) => box.x + box.width + 8)
+      .map((box) => box.x + box.width + NAME_GAP)
       .filter((start) => start > header.x && start + header.width <= group.x + group.width - inset && free(start))
       .sort((a, b) => a - b)[0];
     if (x === undefined) continue;

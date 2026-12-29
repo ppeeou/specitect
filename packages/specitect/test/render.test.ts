@@ -322,7 +322,7 @@ for (const [name, before] of [['wide-vpc', 1238], ['large-shop', 1218]] as const
     assert.ok(result.folded && result.width <= 1000, `${result.width} px, ${before} px without folding`);
     // Folding costs height, and the result says how much.
     assert.deepEqual(result.diagnostics.map((d) => [d.severity, d.code]), [['info', 'rows-folded']]);
-    assert.ok(result.diagnostics[0]!.message.includes(`The diagram is ${result.width} x ${result.height} px; without folding it is ${before} x `), result.diagnostics[0]!.message);
+    assert.ok(result.diagnostics[0]!.message.includes(`The diagram is ${result.width} x ${result.height} px; without folding it is about ${before} x `), result.diagnostics[0]!.message);
     assertSound(result.layout, name);
     // Without folding the diagram stays flatter and too wide, and folding is not offered.
     const flat = await render(spec, { icons, maxWidth: 1000, fold: false });
@@ -366,7 +366,7 @@ test('when nothing fits, the warning names the row that makes the diagram wide',
   assert.match(warning.hint!, /^Inside "data", the widest row holds ("[a-z0-9-]+", )+"[a-z0-9-]+" and is \d+ px wide\. Put fewer elements side by side, or split the diagram\. /);
   // Folding would not reach the limit, so it is not done, but the width it can reach is named and holds.
   assert.equal(result.folded, false);
-  const [, width, size] = /--max-width (\d+) would give (\d+ x \d+) px\.$/.exec(warning.hint!)!;
+  const [, width, size] = /--max-width (\d+) would give about (\d+ x \d+) px\.$/.exec(warning.hint!)!;
   const folded = await render(spec, { maxWidth: Number(width) });
   assert.ok(folded.folded);
   assert.equal(`${folded.width} x ${folded.height}`, size);
@@ -567,6 +567,35 @@ test('a group name moves along the top of its group to stay clear of lines', asy
     }
   }
   assert.ok(moved > 0, 'the examples contain groups whose name has to move');
+});
+
+test('no line passes behind a group name, in narrow groups either', async () => {
+  for (const file of exampleFiles) {
+    const spec = specOf(readExample(file));
+    for (const options of [{}, { compact: true }, { maxWidth: 1000 }]) {
+      const { layout } = await render(spec, { icons, ...options });
+      for (const g of layout.groups) {
+        assert.ok(inside(g.header, g), `${file}: the name of ${g.group.id} leaves its group`);
+        for (const e of layout.edges) {
+          for (let i = 0; i < e.points.length - 1; i++) {
+            assert.ok(!overlaps(g.header, lineBox(e.points[i]!, e.points[i + 1]!)), `${file} ${JSON.stringify(options)}: ${e.edge.from} -> ${e.edge.to} crosses the name of ${g.group.id}`);
+          }
+        }
+      }
+    }
+  }
+});
+
+test('a group is at least as wide as its name, in every direction', async () => {
+  for (const direction of ['down', 'right']) {
+    for (const compact of [false, true]) {
+      const spec = specOf(`specitect: 1\ntitle: Names\ndirection: ${direction}\ngroups:\n  - id: net\n    label: Production application subnet (private)\nnodes:\n  - id: user\n    label: User\n  - id: app\n    label: App\n    group: net\nedges:\n  - from: user\n    to: app\n`);
+      const { layout } = await render(spec, { compact });
+      const group = layout.groups[0]!;
+      assert.ok(inside(group.header, group), `${direction}, compact ${compact}: ${group.header.width} px in ${group.width} px`);
+      assert.ok(group.height < 200, `${direction}, compact ${compact}: ${group.height} px high`);
+    }
+  }
 });
 
 test('labels without a free spot get more room instead of covering something', async () => {
