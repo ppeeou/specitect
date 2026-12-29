@@ -1,8 +1,26 @@
 {
   "name": "specitect",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Write the spec. Get the architecture. Renders system architecture diagrams from a fixed-grammar spec.",
   "license": "MIT",
+  "keywords": [
+    "architecture",
+    "diagram",
+    "svg",
+    "yaml",
+    "cli",
+    "llm",
+    "agent",
+    "aws",
+    "kubernetes"
+  ],
+  "homepage": "https://github.com/ppeeou/specitect#readme",
+  "bugs": "https://github.com/ppeeou/specitect/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ppeeou/specitect.git",
+    "directory": "packages/specitect"
+  },
   "type": "module",
   "bin": {
     "specitect": "./dist/cli.js"
@@ -35,22 +53,22 @@
     "zod": "^4.6.7"
   },
   "peerDependencies": {
-    "@specitect/icons-aws": "workspace:*",
-    "@specitect/icons-k8s": "workspace:*",
     "@resvg/resvg-js": "^2.6.2",
-    "@specitect/icons-generic": "workspace:*"
+    "@specitect/icons-aws": "workspace:^",
+    "@specitect/icons-generic": "workspace:^",
+    "@specitect/icons-k8s": "workspace:^"
   },
   "peerDependenciesMeta": {
-    "@specitect/icons-aws": {
-      "optional": true
-    },
-    "@specitect/icons-k8s": {
-      "optional": true
-    },
     "@resvg/resvg-js": {
       "optional": true
     },
+    "@specitect/icons-aws": {
+      "optional": true
+    },
     "@specitect/icons-generic": {
+      "optional": true
+    },
+    "@specitect/icons-k8s": {
       "optional": true
     }
   },

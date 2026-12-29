@@ -33,3 +33,5 @@ jobs:
       - run: pnpm test
       # The core must stay free of Node-only modules.
       - run: pnpm --filter specitect check:browser
+      # What npm users would get: pack, install elsewhere, use.
+      - run: pnpm check:packages

@@ -2,13 +2,14 @@ import { LineCounter, isMap, isScalar, isSeq, parseDocument } from 'yaml';
 import type { Document } from 'yaml';
 import { closest, hasErrors, sortDiagnostics } from './diagnostics.ts';
 import type { Diagnostic } from './diagnostics.ts';
-import type { IconRegistry } from './icons.ts';
+import { toRegistry } from './icons.ts';
+import type { IconPack, IconRegistry } from './icons.ts';
 import { FIELDS, ICON_PATTERN, ROLE_PACK, STYLED_TAGS, specSchema } from './schema.ts';
 import type { Spec } from './schema.ts';
 
 export interface ParseOptions {
   /** When given, icon references are checked and unknown ones are reported as warnings. */
-  icons?: IconRegistry;
+  icons?: IconRegistry | Iterable<IconPack>;
 }
 
 export interface ParseResult {
@@ -568,6 +569,7 @@ export function isValidated(spec: unknown): spec is Spec {
 }
 
 function check(data: unknown, locate: Locate, options: ParseOptions): ParseResult {
+  const icons = options.icons && toRegistry(options.icons);
   if (!isObj(data)) {
     return {
       diagnostics: [
@@ -585,7 +587,7 @@ function check(data: unknown, locate: Locate, options: ParseOptions): ParseResul
   const result = specSchema.safeParse(data);
   const diagnostics: Diagnostic[] = [];
   if (!result.success) {
-    const found = result.error.issues.flatMap((issue) => structural(issue as unknown as Issue, data, locate, options.icons));
+    const found = result.error.issues.flatMap((issue) => structural(issue as unknown as Issue, data, locate, icons));
     // "name" instead of "label" is one mistake, so report it once: drop the "label is missing" that it explains.
     const explained = new Set(found.flatMap((d) => (d.explains ? [d.explains] : [])));
     for (const { explains: _explains, ...diagnostic } of found) {
@@ -593,7 +595,7 @@ function check(data: unknown, locate: Locate, options: ParseOptions): ParseResul
       diagnostics.push(diagnostic);
     }
   }
-  diagnostics.push(...semantic(data, locate, options.icons));
+  diagnostics.push(...semantic(data, locate, icons));
 
   const sorted = sortDiagnostics(diagnostics);
   if (result.success && !hasErrors(sorted)) {

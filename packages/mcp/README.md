@@ -1,6 +1,6 @@
 # @specitect/mcp
 
-An [MCP](https://modelcontextprotocol.io) server for [Specitect](../../README.md). It gives an agent the tools to write an architecture diagram without a shell: read the guide, check a spec, draw it and look at the result.
+An [MCP](https://modelcontextprotocol.io) server for [Specitect](https://github.com/ppeeou/specitect#readme). It gives an agent the tools to write an architecture diagram without a shell: read the guide, check a spec, draw it and look at the result.
 
 ## Tools
 
@@ -18,28 +18,22 @@ File paths are relative to the project folder (see Setup). The server uses the i
 
 ## Setup
 
-The package is not published yet. From a checkout of this repository:
-
-```sh
-pnpm install && pnpm build
-```
-
-Then register the server with your MCP client. Most clients take this shape, for example in a project's `.mcp.json`:
+Register the server with your MCP client. Most clients take this shape, for example in a project's `.mcp.json`:
 
 ```json
 {
   "mcpServers": {
     "specitect": {
-      "command": "node",
-      "args": ["/path/to/specitect/packages/mcp/dist/server.js"]
+      "command": "npx",
+      "args": ["-y", "@specitect/mcp"]
     }
   }
 }
 ```
 
-Once published, the command becomes `npx` with the arguments `["-y", "@specitect/mcp"]`.
+From a checkout of the repository, run `pnpm install && pnpm build` and use `"command": "node"` with `"args": ["/path/to/specitect/packages/mcp/dist/server.js"]`.
 
-This repository has such a file, [.mcp.json](../../.mcp.json), so that the server can be tried here after `pnpm build`. It uses `${CLAUDE_PROJECT_DIR:-.}` instead of an absolute path.
+The repository has such a file, [.mcp.json](https://github.com/ppeeou/specitect/blob/main/.mcp.json), so that the server can be tried here after `pnpm build`. It uses `${CLAUDE_PROJECT_DIR:-.}` instead of an absolute path.
 
 Icon folders can be added with the environment variable `SPECITECT_ICONS`, as `<dir>=<prefix>` entries separated by commas, for a company's own icons or a vendor set that may not be redistributed (Azure, Google Cloud).
 

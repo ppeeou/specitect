@@ -1,8 +1,23 @@
 {
   "name": "@specitect/icons-aws",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "AWS Architecture Icons for Specitect. Unofficial.",
   "license": "CC-BY-ND-2.0 AND MIT",
+  "keywords": [
+    "specitect",
+    "icons",
+    "aws"
+  ],
+  "homepage": "https://github.com/ppeeou/specitect/tree/main/packages/icons-aws#readme",
+  "bugs": "https://github.com/ppeeou/specitect/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ppeeou/specitect.git",
+    "directory": "packages/icons-aws"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "exports": {
     ".": {

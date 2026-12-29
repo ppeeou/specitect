@@ -1,6 +1,6 @@
 # @specitect/icons-generic
 
-Vendor-neutral concept icons for [Specitect](../../README.md): `generic:database`, `generic:queue`, `generic:service` and so on. Use them for logical diagrams, where the source names a role and not a product.
+Vendor-neutral concept icons for [Specitect](https://github.com/ppeeou/specitect#readme): `generic:database`, `generic:queue`, `generic:service` and so on. Use them for logical diagrams, where the source names a role and not a product.
 
 They are drawn for this project and MIT licensed, so they can be changed freely, unlike the AWS icons.
 

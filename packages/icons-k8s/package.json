@@ -1,8 +1,23 @@
 {
   "name": "@specitect/icons-k8s",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Kubernetes icons for Specitect. Unofficial.",
   "license": "(Apache-2.0 OR CC-BY-4.0) AND MIT",
+  "keywords": [
+    "specitect",
+    "icons",
+    "kubernetes"
+  ],
+  "homepage": "https://github.com/ppeeou/specitect/tree/main/packages/icons-k8s#readme",
+  "bugs": "https://github.com/ppeeou/specitect/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ppeeou/specitect.git",
+    "directory": "packages/icons-k8s"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "exports": {
     ".": {

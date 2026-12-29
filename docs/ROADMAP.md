@@ -44,4 +44,5 @@ Each of these needs the project owner: an approval, or access this work did not 
 - [x] Try the MCP server in a client of another vendor: GitHub Copilot CLI, same round
 - [x] Run the CI workflow (`.github/workflows/ci.yml`). First run on 2026-12-27: Linux and Windows passed on Node 22 and 24, macOS on Node 22
 - [x] Get a green CI run (2026-12-28, all five jobs). In the first three runs five of six macOS jobs were cancelled because GitHub had no arm64 runner free. macOS now runs once, on an Intel runner with Node 24, and does not decide the result. CI no longer covers arm64 macOS; the same steps passed on an arm64 Mac with Node 24
+- [x] Prepare the npm packages: metadata, readmes, version 0.1.0, and `pnpm check:packages`, which installs and uses them outside the repository and runs in CI (2026-12-28)
 - [ ] Check the name and trademarks again, then publish to npm with the project owner's approval. The GitHub repository is public since 2026-12-27

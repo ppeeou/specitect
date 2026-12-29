@@ -1,6 +1,6 @@
 # @specitect/icons-k8s
 
-Kubernetes icons for [Specitect](../../README.md). Use them as `k8s:<name>`, for example `k8s:pod`.
+Kubernetes icons for [Specitect](https://github.com/ppeeou/specitect#readme). Use them as `k8s:<name>`, for example `k8s:pod`.
 
 This is an unofficial package. Kubernetes and its logo are registered trademarks of The Linux Foundation.
 

@@ -41,7 +41,7 @@ The core does not depend on icon packs. If no pack is present, it draws boxes wi
 ## API
 
 ```ts
-parse(source: string | object, options?: { icons?: IconRegistry }): { spec?: Spec; diagnostics: Diagnostic[] }
+parse(source: string | object, options?: { icons?: IconRegistry | Iterable<IconPack> }): { spec?: Spec; diagnostics: Diagnostic[] }
 render(spec: Spec | object, options?: RenderOptions): Promise<{ svg, width, height, direction, layout, diagnostics }>
 buildTheme(input?: { layers?: string[]; vars?: Record<string, string> }): Theme
 ```

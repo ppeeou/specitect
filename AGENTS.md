@@ -5,9 +5,9 @@ A library and CLI that draws system architecture diagrams from a spec with a fix
 ## Current state (2026-12-28)
 
 - Works: spec parsing and validation, layout (normal and compact), views, markers, SVG and PNG output, CSS themes, AWS, Kubernetes and generic icon packs, CLI, MCP server, browser editor, guide for LLMs
-- Checked: 195 tests, type check and build pass. The guide, error messages and MCP server were tried with real LLMs from three vendors ([docs/EVAL.md](docs/EVAL.md))
+- Checked: 196 tests, type check and build pass. The guide, error messages and MCP server were tried with real LLMs from three vendors ([docs/EVAL.md](docs/EVAL.md))
 - Public at https://github.com/ppeeou/specitect. CI runs on pushes to `main` and on pull requests
-- Not there yet: npm release. What is left needs the project owner; see the roadmap
+- Not there yet: npm release (0.1.0 is prepared, see [docs/RELEASING.md](docs/RELEASING.md)). What is left needs the project owner; see the roadmap
 - Next: [docs/ROADMAP.md](docs/ROADMAP.md)
 
 ## Commands
@@ -17,6 +17,7 @@ pnpm install
 pnpm build && pnpm typecheck && pnpm test    # run after every change. The MCP package uses the built core
 pnpm --filter specitect check:browser        # the core must bundle for a browser
 pnpm specitect <command>                      # runs the CLI from source, no build needed
+pnpm check:packages                           # packs, installs and uses the npm packages (after a build)
 pnpm examples                                 # regenerates examples/out
 ```
 
@@ -49,6 +50,7 @@ docs                     documentation
 | [docs/PRIOR_ART.md](docs/PRIOR_ART.md) | What was taken from similar tools |
 | [docs/EVAL.md](docs/EVAL.md) | LLM evaluation of the guide and error messages |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Remaining work |
+| [docs/RELEASING.md](docs/RELEASING.md) | How to publish to npm |
 
 ## Rules
 

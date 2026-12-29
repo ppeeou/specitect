@@ -110,7 +110,7 @@ export const FIELDS = {
 /** JSON Schema of the spec format, for editors and for LLM structured output. */
 export function jsonSchema(): Record<string, unknown> {
   return {
-    $id: 'https://specitect.dev/schema/v1.json',
+    $id: 'https://github.com/ppeeou/specitect/schema/v1.json',
     title: 'Specitect spec',
     ...z.toJSONSchema(specSchema, { io: 'input' }),
   };

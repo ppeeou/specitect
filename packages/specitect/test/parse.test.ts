@@ -192,3 +192,11 @@ test('unknown icon pack lists the available packs', () => {
   const d = only(parse(VALID.replace('label: API', 'label: API\n    icon: gcp:run'), { icons }).diagnostics, 'unknown-icon-pack');
   assert.match(d.hint!, /aws, k8s, generic/);
 });
+
+test('icons can be given as a list of packs, as the README shows', () => {
+  const packs = icons.list();
+  const withIcon = (ref: string) => VALID.replace('label: API', `label: API\n    icon: ${ref}`);
+  assert.deepEqual(parse(withIcon('aws:ecs'), { icons: packs }).diagnostics, []);
+  const broken = withIcon('aws:nope-nope');
+  only(parse(broken, { icons: packs }).diagnostics, 'unknown-icon');
+});

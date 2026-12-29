@@ -1,6 +1,6 @@
 # @specitect/icons-aws
 
-AWS Architecture Icons for [Specitect](../../README.md). Use them as `aws:<name>`, for example `aws:lambda`.
+AWS Architecture Icons for [Specitect](https://github.com/ppeeou/specitect#readme). Use them as `aws:<name>`, for example `aws:lambda`.
 
 This is an unofficial package. It is not affiliated with or endorsed by Amazon Web Services.
 AWS and the service names are trademarks of Amazon.com, Inc. or its affiliates.

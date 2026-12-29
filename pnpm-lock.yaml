@@ -197,16 +197,16 @@ importers:
         specifier: ^1.32.3
         version: 1.32.3(zod@4.6.7)
       '@specitect/icons-aws':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../icons-aws
       '@specitect/icons-generic':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../icons-generic
       '@specitect/icons-k8s':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../icons-k8s
       specitect:
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../specitect
       zod:
         specifier: ^4.6.7
