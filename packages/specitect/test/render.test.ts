@@ -392,6 +392,34 @@ for (const file of exampleFiles) {
   });
 }
 
+test('compact: a line takes the short way out of a group instead of following the flow inside it', async () => {
+  const { layout } = await render(specOf(readExample('feature-tour.specitect.yaml')), { icons, compact: true });
+  const presence = layout.edges.find((e) => e.edge.from === 'chat' && e.edge.to === 'presence')!;
+  assert.equal(presence.points.length, 2, 'straight from the side of one node to the side of the other');
+  const dr = await render(specOf(readExample('multi-region-dr.specitect.yaml')), { icons, compact: true });
+  const replication = dr.layout.edges.find((e) => e.edge.from === 'seoul-s3' && e.edge.to === 'tokyo-s3')!;
+  const bottom = Math.max(...dr.layout.nodes.filter((n) => n.node.group).map((n) => n.y + n.height));
+  assert.ok(replication.points.every((p) => p.y < bottom), 'not below the last node');
+});
+
+test('compact: lines end on their nodes and keep clear of the others', async () => {
+  const fixtures = ['wide-vpc', 'large-shop'].map((name) => readFileSync(new URL(`fixtures/${name}.specitect.yaml`, import.meta.url), 'utf8'));
+  for (const source of [...exampleFiles.map(readExample), ...fixtures]) {
+    const spec = specOf(source);
+    const { layout } = await render(spec, { icons, compact: true });
+    const boxes = new Map<string, Box>([...layout.nodes.map((n) => [n.node.id, n] as const), ...layout.groups.map((g) => [g.group.id, g] as const)]);
+    for (const e of layout.edges) {
+      const name = `${spec.title}: ${e.edge.from} -> ${e.edge.to}`;
+      const ends = [[e.points[0]!, e.edge.from], [e.points[e.points.length - 1]!, e.edge.to]] as const;
+      for (const [p, id] of ends) assert.ok(overlaps(lineBox(p, p), boxes.get(id)!), `${name} does not reach ${id}`);
+      for (const n of layout.nodes) {
+        const inner = { x: n.x + 1, y: n.y + 1, width: n.width - 2, height: n.height - 2 };
+        for (let i = 0; i < e.points.length - 1; i++) assert.ok(!overlaps(lineBox(e.points[i]!, e.points[i + 1]!), inner), `${name} runs through ${n.node.id}`);
+      }
+    }
+  }
+});
+
 test('compact says so when it is wider than the normal layout', async () => {
   const source = `specitect: 1
 title: Few groups, edges straight across

@@ -3,6 +3,7 @@ import type { ElkExtendedEdge, ElkNode } from 'elkjs/lib/elk-api.js';
 import type { Diagnostic } from './diagnostics.ts';
 import type { Icon, IconRegistry } from './icons.ts';
 import { textWidth, wrapText } from './measure.ts';
+import { shortenRoutes } from './route.ts';
 import { MARKER_COLORS, ROLE_PACK } from './schema.ts';
 import type { Spec, SpecEdge, SpecGroup, SpecNode } from './schema.ts';
 import type { Theme } from './theme.ts';
@@ -371,6 +372,8 @@ export interface LayoutOptions {
    * later layer than the first. This is how a row that is too wide is folded into two.
    */
   later?: readonly (readonly [string, string])[];
+  /** With `groups: 'cross'`: look for shorter ways for the edges that cross a group border. Sizes and positions stay the same. */
+  shorten?: boolean;
 }
 
 export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistry, options: LayoutOptions = {}): Promise<Layout> {
@@ -776,6 +779,41 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
   // nodes, of labels placed before, and of the lines of other edges, which the label would hide.
   const diagnostics: Diagnostic[] = [];
   const placedLabels: Box[] = [];
+  /** Where a label is wanted: the room ELK reserved, or on the new route of its edge. */
+  const wanted = edges.map(({ index, points }): Box | undefined => {
+    const label = edgeLabels[index];
+    const elkLabel = routed.get(`e${index}#${labelPiece[index]}`)?.labels?.[0];
+    if (!label || !elkLabel) return undefined;
+    const reserved: Box = {
+      x: (elkLabel.x ?? 0) + ((elkLabel.width ?? 0) - label.width) / 2,
+      y: (elkLabel.y ?? 0) + dy + ((elkLabel.height ?? 0) - label.height) / 2,
+      width: label.width,
+      height: label.height,
+    };
+    return cross && options.shorten ? snapToLine(reserved, points) : reserved;
+  });
+  if (cross && options.shorten) {
+    const within = (id: string, group: string): boolean => {
+      for (let c = containerOf(id); c !== ROOT; c = containerOf(c)) if (c === group) return true;
+      return false;
+    };
+    const routes = edges.map((e) => {
+      const free = pieceCount[e.index]! > 1 && nodeById.has(e.edge.from) && nodeById.has(e.edge.to);
+      const label = wanted[e.index];
+      return { points: e.points, free, from: e.edge.from, to: e.edge.to, ...(label ? { label } : {}) };
+    });
+    shortenRoutes({
+      nodes: new Map(nodes.map((n) => [n.node.id, { x: n.x, y: n.y, width: n.width, height: n.height }])),
+      groups: groups.map((g) => ({ box: { x: g.x, y: g.y, width: g.width, height: g.height }, name: g.header, members: new Set(nodes.filter((n) => within(n.node.id, g.group.id)).map((n) => n.node.id)) })),
+      edges: routes,
+      area: { x: pad / 2, y: dy + pad / 2, width: (result.width ?? 0) - pad, height: (result.height ?? 0) - pad },
+      labelSpots,
+    });
+    routes.forEach((route, i) => {
+      edges[i]!.points = route.points.map((p) => shift(p, 0, 0));
+      if (route.label) wanted[i] = route.label;
+    });
+  }
   const conflicts = (box: Box, own: number): number => {
     let count = 0;
     for (const node of nodes) if (overlaps(box, node)) count++;
@@ -793,14 +831,8 @@ export async function computeLayout(spec: Spec, theme: Theme, icons: IconRegistr
   };
   for (const out of edges) {
     const label = edgeLabels[out.index];
-    const elkLabel = routed.get(`e${out.index}#${labelPiece[out.index]}`)?.labels?.[0];
-    if (!label || !elkLabel) continue;
-    const reserved: Box = {
-      x: (elkLabel.x ?? 0) + ((elkLabel.width ?? 0) - label.width) / 2,
-      y: (elkLabel.y ?? 0) + dy + ((elkLabel.height ?? 0) - label.height) / 2,
-      width: label.width,
-      height: label.height,
-    };
+    const reserved = wanted[out.index];
+    if (!label || !reserved) continue;
     let best = snapToLine(reserved, out.points);
     let fewest = conflicts(best, out.index);
     if (fewest > 0) {

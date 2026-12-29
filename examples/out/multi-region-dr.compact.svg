@@ -124,12 +124,12 @@
 <path class="sp-edge-arrow" d="M180 123.5L171 127.28L171 119.72Z"/>
 </g>
 <g class="sp-edge" data-from="route53" data-to="seoul-alb" data-kind="sync">
-<path class="sp-edge-line" d="M284 140L291 140Q298 140 298 147L298 166Q298 174 306 174L373 174Q381 174 389 174L502 174Q510 174 510 182L510 216.6"/>
-<path class="sp-edge-arrow" d="M510 222L506.22 213L513.78 213Z"/>
+<path class="sp-edge-line" d="M258 173L258 238.75Q258 246.75 266 246.75L452.6 246.75"/>
+<path class="sp-edge-arrow" d="M458 246.75L449 250.53L449 242.97Z"/>
 </g>
 <g class="sp-edge" data-from="route53" data-to="tokyo-alb" data-kind="sync">
-<path class="sp-edge-line" d="M284 107L831 107Q839 107 847 107L1006.25 107Q1014.25 107 1014.25 115L1014.25 149.6"/>
-<path class="sp-edge-arrow" d="M1014.25 155L1010.47 146L1018.03 146Z"/>
+<path class="sp-edge-line" d="M284 123.5L980.25 123.5Q988.25 123.5 988.25 131.5L988.25 149.6"/>
+<path class="sp-edge-arrow" d="M988.25 155L984.47 146L992.03 146Z"/>
 </g>
 <g class="sp-edge" data-from="seoul-alb" data-to="seoul-api" data-kind="sync">
 <path class="sp-edge-line" d="M510 321L510 363.6"/>
@@ -164,12 +164,12 @@
 <path class="sp-edge-arrow" d="M1071 683L1067.22 674L1074.78 674Z"/>
 </g>
 <g class="sp-edge" data-from="seoul-aurora" data-to="tokyo-aurora" data-kind="async">
-<path class="sp-edge-line" d="M476 843L476 883Q476 891 484 891L702 891Q709 891 716 891L716 891Q723 891 723 898L723 921Q723 929 731 929L811 929Q819 929 819 921L819 576.5Q819 568.5 827 568.5L831 568.5Q839 568.5 847 568.5L851 568.5Q859 568.5 859 576.5L859 655Q859 663 867 663L937.37 663Q944.67 663 944.67 670.3L944.67 677.6"/>
-<path class="sp-edge-arrow" d="M944.67 683L940.89 674L948.45 674Z"/>
+<path class="sp-edge-line" d="M528 741.5L566 741.5Q574 741.5 574 733.5L574 720.25Q574 712.25 582 712.25L869.93 712.25"/>
+<path class="sp-edge-arrow" d="M875.33 712.25L866.33 716.03L866.33 708.47Z"/>
 </g>
 <g class="sp-edge" data-from="seoul-s3" data-to="tokyo-s3" data-kind="async">
-<path class="sp-edge-line" d="M637 843L637 897Q637 905 645 905L701 905Q709 905 717 905L797 905Q805 905 805 897L805 562.5Q805 554.5 813 554.5L831 554.5Q839 554.5 847 554.5L861 554.5Q869 554.5 869 562.5L869 641Q869 649 877 649L1097.67 649Q1105.67 649 1105.67 657L1105.67 677.6"/>
-<path class="sp-edge-arrow" d="M1105.67 683L1101.89 674L1109.45 674Z"/>
+<path class="sp-edge-line" d="M689 813.75L819 813.75Q827 813.75 827 821.75L827 824Q827 832 835 832L1054.33 832Q1062.33 832 1062.33 824L1062.33 805.4"/>
+<path class="sp-edge-arrow" d="M1062.33 800L1066.11 809L1058.55 809Z"/>
 </g>
 </g>
 <g class="sp-group-labels">
@@ -253,12 +253,12 @@
 </g>
 <g class="sp-edge-labels">
 <g class="sp-edge" data-from="route53" data-to="seoul-alb" data-kind="sync">
-<rect class="sp-edge-label-bg" x="302" y="164.5" width="61" height="19" rx="3"/>
-<text class="sp-edge-label" font-size="12" text-anchor="middle" x="332.5" y="178.2">normally</text>
+<rect class="sp-edge-label-bg" x="318" y="237.25" width="61" height="19" rx="3"/>
+<text class="sp-edge-label" font-size="12" text-anchor="middle" x="348.5" y="250.95">normally</text>
 </g>
 <g class="sp-edge" data-from="route53" data-to="tokyo-alb" data-kind="sync">
-<rect class="sp-edge-label-bg" x="491" y="97.5" width="108" height="19" rx="3"/>
-<text class="sp-edge-label" font-size="12" text-anchor="middle" x="545" y="111.2">when Seoul fails</text>
+<rect class="sp-edge-label-bg" x="582.13" y="114" width="108" height="19" rx="3"/>
+<text class="sp-edge-label" font-size="12" text-anchor="middle" x="636.13" y="127.7">when Seoul fails</text>
 </g>
 <g class="sp-edge" data-from="seoul-api" data-to="seoul-aurora" data-kind="data">
 <rect class="sp-edge-label-bg" x="440.5" y="683" width="71" height="19" rx="3"/>
@@ -277,12 +277,12 @@
 <text class="sp-edge-label" font-size="12" text-anchor="middle" x="1071" y="572.7">read</text>
 </g>
 <g class="sp-edge" data-from="seoul-aurora" data-to="tokyo-aurora" data-kind="async">
-<rect class="sp-edge-label-bg" x="723" y="934" width="102" height="35" rx="3"/>
-<text class="sp-edge-label" font-size="12" text-anchor="middle"><tspan x="774" y="947.6">global database</tspan><tspan x="774" y="963.8">replication</tspan></text>
+<rect class="sp-edge-label-bg" x="694" y="694.75" width="102" height="35" rx="3"/>
+<text class="sp-edge-label" font-size="12" text-anchor="middle"><tspan x="745" y="708.35">global database</tspan><tspan x="745" y="724.55">replication</tspan></text>
 </g>
 <g class="sp-edge" data-from="seoul-s3" data-to="tokyo-s3" data-kind="async">
-<rect class="sp-edge-label-bg" x="595.5" y="855" width="83" height="35" rx="3"/>
-<text class="sp-edge-label" font-size="12" text-anchor="middle"><tspan x="637" y="868.6">cross-region</tspan><tspan x="637" y="884.8">replication</tspan></text>
+<rect class="sp-edge-label-bg" x="743" y="796.25" width="83" height="35" rx="3"/>
+<text class="sp-edge-label" font-size="12" text-anchor="middle"><tspan x="784.5" y="809.85">cross-region</tspan><tspan x="784.5" y="826.05">replication</tspan></text>
 </g>
 </g>
 </svg>

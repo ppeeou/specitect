@@ -2,6 +2,10 @@
 
 All packages share one version. Until 1.0 a minor version may change the spec format, theme variables or class names; such changes are listed here.
 
+## Unreleased
+
+- Compact layouts (`--compact`, or chosen by `--max-width`): lines that cross a group border take the short way, from any side of a node, instead of following the flow inside the group first. Elements stay where they are; lines and their labels move.
+
 ## 0.2.0 (2026-12-29)
 
 The spec format, theme variables and class names are unchanged. Update all installed packages together: `npm install specitect@latest @specitect/icons-aws@latest` and so on.
